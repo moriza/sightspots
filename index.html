@@ -291,6 +291,53 @@
     border-radius: 6px;
   }
 
+  /* ── Desktop history layout (≥ 900px) ───────────────────────── */
+  @media (min-width: 900px) {
+    #app {
+      max-width: 100%;
+      box-shadow: none;
+    }
+    /* Header */
+    .history-header {
+      padding: 18px 48px;
+    }
+    .header-app-name {
+      font-size: 20px;
+    }
+    /* Hide mobile-only Start Walk button */
+    .start-walk-btn {
+      display: none;
+    }
+    /* Walk list */
+    .walk-list-wrap {
+      max-width: 1140px;
+      margin: 0 auto;
+      width: 100%;
+      padding: 36px 48px 48px;
+    }
+    .walk-list-label {
+      font-size: 12px;
+      margin-bottom: 20px;
+      padding: 0 0 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    /* Responsive grid */
+    .walk-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 16px;
+    }
+    .walk-cards-grid .walk-card {
+      margin-bottom: 0;
+    }
+    /* Larger empty state */
+    .empty-state {
+      padding: 100px 32px;
+    }
+    .desktop-empty-msg { display: block !important; }
+    .mobile-empty-msg  { display: none  !important; }
+  }
+
   /* ════════════════════════════════════════════════════════════════
      SCREEN 2 — ACTIVE WALK
   ════════════════════════════════════════════════════════════════ */
@@ -2157,12 +2204,13 @@ async function renderHistory() {
           </svg>
         </div>
         <h3>No walks yet</h3>
-        <p>Tap <strong>Start Walk</strong> to begin your first adventure.</p>
+        <p class="desktop-empty-msg" style="display:none">Record your first walk using the SightSpots mobile app.</p>
+        <p class="mobile-empty-msg">Tap <strong>Start Walk</strong> to begin your first adventure.</p>
       </div>`;
     return;
   }
 
-  let html = '<div class="walk-list-label">Past Walks</div>';
+  let html = '<div class="walk-list-label">Past Walks</div><div class="walk-cards-grid">';
   walks.forEach((walk, idx) => {
     const distKm = walk.distance || calcDistance(walk.route);
     const distMi = kmToMi(distKm);
@@ -2210,6 +2258,7 @@ async function renderHistory() {
         </div>
       </div>`;
   });
+  html += '</div>'; // close .walk-cards-grid
   wrap.innerHTML = html;
 
   wrap.querySelectorAll('.walk-card').forEach(card => {
