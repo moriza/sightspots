@@ -375,6 +375,77 @@
     border-radius: 6px;
   }
 
+  /* Shared badge on walk card */
+  .walk-shared-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 10px;
+    font-weight: 600;
+    color: #059669;
+    background: #ECFDF5;
+    border: 1px solid #A7F3D0;
+    border-radius: 5px;
+    padding: 2px 7px;
+  }
+
+  /* Share toggle row in detail screen */
+  .detail-share-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 0 10px;
+    border-top: 1px solid var(--border);
+    margin-top: 6px;
+  }
+  .detail-share-text {}
+  .detail-share-label {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    display: block;
+  }
+  .detail-share-sub {
+    font-size: 12px;
+    color: var(--text-lt);
+    display: block;
+    margin-top: 2px;
+  }
+  .share-toggle {
+    position: relative;
+    width: 44px;
+    height: 26px;
+    flex-shrink: 0;
+  }
+  .share-toggle input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+    position: absolute;
+  }
+  .share-toggle-slider {
+    position: absolute;
+    inset: 0;
+    background: #D1D5DB;
+    border-radius: 13px;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .share-toggle-slider::before {
+    content: '';
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    left: 3px;
+    top: 3px;
+    background: white;
+    border-radius: 50%;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    transition: transform 0.2s;
+  }
+  .share-toggle input:checked + .share-toggle-slider { background: #111; }
+  .share-toggle input:checked + .share-toggle-slider::before { transform: translateX(18px); }
+
   /* ── Desktop history layout (≥ 900px) ───────────────────────── */
   @media (min-width: 900px) {
     #app {
@@ -1800,6 +1871,7 @@
         </div>
       </div>
       <div id="detail-camera-roll-area"></div>
+      <div id="detail-share-area"></div>
       <div id="detail-story-area"></div>
     </div>
   </div>
@@ -2128,7 +2200,9 @@ function normalizeWalk(row) {
     distance:    parseFloat(row.distance) || 0, // km
     photo_count: row.photo_count || 0,
     route:       row.route       || [],
-    uploaded:    row.uploaded    || false
+    uploaded:    row.uploaded    || false,
+    isShared:    row.is_shared   || false,
+    deviceId:    row.device_id   || null
   };
 }
 
@@ -2148,8 +2222,8 @@ function normalizePhoto(row) {
 async function getWalks() {
   let query = sb.from('walks').select('*').order('created_at', { ascending: false });
   if (window.innerWidth < 900) {
-    // Mobile: only show this device's walks
-    query = query.eq('device_id', DEVICE_ID);
+    // Mobile: show own walks + any walks shared by other devices
+    query = query.or(`device_id.eq.${DEVICE_ID},is_shared.eq.true`);
   }
   // Desktop: show all walks (viewer mode)
   const { data, error } = await query;
@@ -2174,6 +2248,14 @@ async function addWalk(walk) {
 
 async function updateWalk(walkId, updates) {
   const { error } = await sb.from('walks').update(updates).eq('id', walkId);
+  if (error) throw error;
+}
+
+async function updateWalkShared(walkId, isShared) {
+  const { error } = await sb.from('walks')
+    .update({ is_shared: isShared })
+    .eq('id', walkId)
+    .eq('device_id', DEVICE_ID); // only owner can share
   if (error) throw error;
 }
 
@@ -2337,8 +2419,22 @@ async function renderHistory() {
          </div>`
       : `<span class="walk-card-date">${formatDate(walk.startTime)}</span>`;
 
+    const isOwn = walk.deviceId === DEVICE_ID;
+    const sharedBadge = walk.isShared
+      ? `<span class="walk-shared-badge">
+           <svg width="9" height="9" viewBox="0 0 10 10" fill="none">
+             <circle cx="2" cy="5" r="1.5" fill="#059669"/>
+             <circle cx="8" cy="2" r="1.5" fill="#059669"/>
+             <circle cx="8" cy="8" r="1.5" fill="#059669"/>
+             <line x1="2" y1="5" x2="8" y2="2" stroke="#059669" stroke-width="1"/>
+             <line x1="2" y1="5" x2="8" y2="8" stroke="#059669" stroke-width="1"/>
+           </svg>
+           Shared
+         </span>`
+      : '';
+
     html += `
-      <div class="walk-card" data-walkid="${walk.id}" style="animation-delay:${idx * 0.04}s">
+      <div class="walk-card" data-walkid="${walk.id}" data-own="${isOwn}" style="animation-delay:${idx * 0.04}s">
         <div class="walk-card-top">
           ${cardTitle}
           ${uploadedBadge}
@@ -2366,6 +2462,7 @@ async function renderHistory() {
             </svg>
             ${count} photo${count !== 1 ? 's' : ''}
           </div>
+          ${sharedBadge}
         </div>
       </div>`;
   });
@@ -2374,7 +2471,9 @@ async function renderHistory() {
 
   wrap.querySelectorAll('.walk-card').forEach(card => {
     card.addEventListener('click', () => {
-      if (window.innerWidth >= 900) {
+      const isOwn = card.dataset.own === 'true';
+      if (window.innerWidth >= 900 || !isOwn) {
+        // Desktop always goes to story; mobile goes to story for shared walks from other devices
         openStory(card.dataset.walkid);
       } else {
         openDetail(card.dataset.walkid);
@@ -2873,6 +2972,34 @@ async function openDetail(walkId) {
     });
   } else {
     cameraRollArea.innerHTML = '';
+  }
+
+  // Share toggle (own walks only)
+  const shareArea = document.getElementById('detail-share-area');
+  if (walk.deviceId === DEVICE_ID) {
+    shareArea.innerHTML = `
+      <div class="detail-share-row">
+        <div class="detail-share-text">
+          <span class="detail-share-label">Share this walk</span>
+          <span class="detail-share-sub">Visible to other devices when on</span>
+        </div>
+        <label class="share-toggle">
+          <input type="checkbox" id="detail-share-toggle" ${walk.isShared ? 'checked' : ''}>
+          <span class="share-toggle-slider"></span>
+        </label>
+      </div>`;
+    document.getElementById('detail-share-toggle').addEventListener('change', async (e) => {
+      const newVal = e.target.checked;
+      try {
+        await updateWalkShared(walk.id, newVal);
+        walk.isShared = newVal;
+      } catch(err) {
+        console.error('Share toggle failed:', err);
+        e.target.checked = !newVal; // revert on error
+      }
+    });
+  } else {
+    shareArea.innerHTML = '';
   }
 
   // View Story button
