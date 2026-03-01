@@ -2146,10 +2146,13 @@ function normalizePhoto(row) {
 
 /* ─── Walks ───────────────────────────────────────────────────── */
 async function getWalks() {
-  const { data, error } = await sb.from('walks')
-    .select('*')
-    .eq('device_id', DEVICE_ID)
-    .order('created_at', { ascending: false });
+  let query = sb.from('walks').select('*').order('created_at', { ascending: false });
+  if (window.innerWidth < 900) {
+    // Mobile: only show this device's walks
+    query = query.eq('device_id', DEVICE_ID);
+  }
+  // Desktop: show all walks (viewer mode)
+  const { data, error } = await query;
   if (error) { console.error('getWalks:', error); return []; }
   return (data || []).map(normalizeWalk);
 }
