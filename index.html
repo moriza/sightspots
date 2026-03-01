@@ -1961,6 +1961,12 @@ const CONFIG = {
 ════════════════════════════════════════════════════════════════ */
 const sb = supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY);
 
+/* ── Device identity (no login required) ─────────────────────── */
+if (!localStorage.getItem('device_id')) {
+  localStorage.setItem('device_id', crypto.randomUUID());
+}
+const DEVICE_ID = localStorage.getItem('device_id');
+
 /* ════════════════════════════════════════════════════════════════
    STATE
 ════════════════════════════════════════════════════════════════ */
@@ -2046,6 +2052,7 @@ function normalizePhoto(row) {
 async function getWalks() {
   const { data, error } = await sb.from('walks')
     .select('*')
+    .eq('device_id', DEVICE_ID)
     .order('created_at', { ascending: false });
   if (error) { console.error('getWalks:', error); return []; }
   return (data || []).map(normalizeWalk);
@@ -2054,6 +2061,7 @@ async function getWalks() {
 async function addWalk(walk) {
   const { error } = await sb.from('walks').insert({
     id:          walk.id,
+    device_id:   DEVICE_ID,
     started_at:  walk.startTime,
     ended_at:    walk.endTime,
     duration:    Math.round((new Date(walk.endTime) - new Date(walk.startTime)) / 1000),
@@ -2080,7 +2088,7 @@ async function deleteWalk(walkId) {
     }
   } catch (e) { console.warn('Storage cleanup error:', e); }
   // Delete walk row — photos cascade via FK
-  const { error } = await sb.from('walks').delete().eq('id', walkId);
+  const { error } = await sb.from('walks').delete().eq('id', walkId).eq('device_id', DEVICE_ID);
   if (error) throw error;
 }
 
@@ -2310,6 +2318,7 @@ async function startWalk() {
   try {
     await sb.from('walks').insert({
       id:         activeWalk.id,
+      device_id:  DEVICE_ID,
       started_at: activeWalk.startTime,
       uploaded:   false
     });
