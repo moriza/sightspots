@@ -2898,7 +2898,7 @@ function storyInitMap() {
     color: '#3B82F6', weight: 4, opacity: 0.95, lineJoin: 'round'
   }).addTo(storyMap);
 
-  // Photo pins — thumbnails on desktop, clean dots on mobile
+  // Photo pins — dot pins on both desktop and mobile
   const isMobile    = window.innerWidth < 900;
   const coordCount  = {};
   storyPhotos.forEach((photo, idx) => {
@@ -2909,9 +2909,6 @@ function storyInitMap() {
     const pinLng = n > 1 ? photo.lng + (n - 1) * 0.00006 : photo.lng;
     if (pinLat == null || isNaN(pinLat)) return;
 
-    // Mobile only: dot pins on map. Desktop uses the right-panel gallery instead.
-    if (!isMobile) return;
-
     const icon = L.divIcon({
       className: '',
       html: `<div class="story-m-dot-pin" id="story-pin-${idx}"></div>`,
@@ -2920,9 +2917,17 @@ function storyInitMap() {
 
     const marker = L.marker([pinLat, pinLng], { icon, zIndexOffset: 500 }).addTo(storyMap);
     marker.on('click', () => {
-      storyMPhotoIdx = idx;
-      storySetActivePhoto(idx);
-      storyMShowCard(idx, false);
+      if (isMobile) {
+        storyMPhotoIdx = idx;
+        storySetActivePhoto(idx);
+        storyMShowCard(idx, false);
+      } else {
+        storySetActivePhoto(idx);
+        if (storyGalleryView === 'carousel') {
+          storyCarouselIdx = idx;
+          storyRenderGallery('carousel');
+        }
+      }
     });
     storyPhotoMarkers.push(marker);
   });
