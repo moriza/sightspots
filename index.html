@@ -2266,7 +2266,13 @@ async function renderHistory() {
   wrap.innerHTML = html;
 
   wrap.querySelectorAll('.walk-card').forEach(card => {
-    card.addEventListener('click', () => openDetail(card.dataset.walkid));
+    card.addEventListener('click', () => {
+      if (window.innerWidth >= 900) {
+        openStory(card.dataset.walkid);
+      } else {
+        openDetail(card.dataset.walkid);
+      }
+    });
   });
 }
 
