@@ -1,0 +1,2041 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>SightSpots</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  /* ─── CSS Variables ─────────────────────────────────────────────── */
+  :root {
+    --blue:    #3B82F6;
+    --blue-dk: #2563EB;
+    --blue-lt: #EFF6FF;
+    --green:   #10B981;
+    --green-lt:#D1FAE5;
+    --red:     #EF4444;
+    --text:    #1F2937;
+    --text-md: #4B5563;
+    --text-lt: #9CA3AF;
+    --bg:      #FFFFFF;
+    --bg-soft: #F9FAFB;
+    --border:  #E5E7EB;
+    --shadow:  0 1px 3px rgba(0,0,0,0.10), 0 1px 2px rgba(0,0,0,0.06);
+    --shadow-md: 0 4px 6px rgba(0,0,0,0.07), 0 2px 4px rgba(0,0,0,0.06);
+    --shadow-lg: 0 10px 25px rgba(0,0,0,0.12), 0 4px 10px rgba(0,0,0,0.08);
+    --radius: 12px;
+    --font: 'DM Sans', sans-serif;
+    --mono: 'DM Mono', monospace;
+    --max-w: 480px;
+    --header-h: 56px;
+    --footer-h: 64px;
+    --statsbar-h: 52px;
+  }
+
+  /* ─── Reset & Base ──────────────────────────────────────────────── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html {
+    height: 100%;
+    font-family: var(--font);
+    background: #F1F5F9;
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    background: #F1F5F9;
+  }
+  button { font-family: var(--font); cursor: pointer; border: none; background: none; }
+  img { display: block; max-width: 100%; }
+
+  /* ─── App Shell ─────────────────────────────────────────────────── */
+  #app {
+    width: 100%;
+    max-width: var(--max-w);
+    height: 100vh;          /* explicit height — critical for child absolute positioning */
+    position: relative;
+    background: var(--bg);
+    overflow: hidden;       /* clip only #app's own overflow, not the map */
+    box-shadow: 0 0 40px rgba(0,0,0,0.12);
+    flex-shrink: 0;
+  }
+
+  /* ─── Screen Visibility ─────────────────────────────────────────── */
+  /* Screens fill #app exactly — position:absolute stacks them */
+  .screen {
+    display: none;
+    position: absolute;
+    inset: 0;               /* top:0 right:0 bottom:0 left:0 — gives real pixel height */
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .screen.active { display: flex; }
+
+  /* ════════════════════════════════════════════════════════════════
+     SCREEN 1 — HISTORY
+  ════════════════════════════════════════════════════════════════ */
+  #screen-history {
+    background: #F5F5F3;
+  }
+
+  /* Header */
+  .history-header {
+    background: #FFFFFF;
+    padding: 14px 20px;
+    flex-shrink: 0;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .brand-logo {
+    height: 30px;
+    width: auto;
+    display: block;
+    flex-shrink: 0;
+  }
+  .header-app-name {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: -0.4px;
+  }
+
+  /* Start Walk Button */
+  .start-walk-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: calc(100% - 40px);
+    margin: 16px 20px;
+    padding: 15px 24px;
+    background: #111111;
+    color: #fff;
+    font-size: 16px;
+    font-weight: 600;
+    border-radius: var(--radius);
+    box-shadow: 0 4px 16px rgba(0,0,0,0.18);
+    transition: transform 0.12s, box-shadow 0.12s, background 0.12s;
+    flex-shrink: 0;
+    min-height: 52px;
+  }
+  .start-walk-btn:active {
+    transform: scale(0.97);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    background: #2a2a2a;
+  }
+  .walk-btn-icon {
+    width: 22px;
+    height: 22px;
+    flex-shrink: 0;
+    filter: brightness(0) invert(1);
+  }
+
+  /* Walk List */
+  .walk-list-wrap {
+    flex: 1;
+    overflow-y: auto;
+    padding: 0 16px 24px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .walk-list-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-lt);
+    padding: 4px 4px 10px;
+  }
+
+  /* Empty state */
+  .empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 32px;
+    gap: 12px;
+    text-align: center;
+  }
+  .empty-state-icon {
+    width: 64px;
+    height: 64px;
+    background: #E8E8E5;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 4px;
+  }
+  .empty-state h3 {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .empty-state p {
+    font-size: 14px;
+    color: var(--text-lt);
+    line-height: 1.5;
+  }
+
+  /* Walk Card */
+  .walk-card {
+    background: var(--bg);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    padding: 14px 16px;
+    margin-bottom: 10px;
+    cursor: pointer;
+    transition: transform 0.12s, box-shadow 0.12s;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    animation: cardIn 0.25s ease both;
+  }
+  @keyframes cardIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .walk-card:active { transform: scale(0.98); box-shadow: var(--shadow-md); }
+  .walk-card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .walk-card-date {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .walk-card-title-col {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+  }
+  .walk-card-name {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .walk-card-date-sub {
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--text-lt);
+  }
+  .badge-uploaded {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--green-lt);
+    color: var(--green);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .walk-card-stats {
+    display: flex;
+    gap: 16px;
+  }
+  .walk-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+  .walk-stat-val {
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+  }
+  .walk-stat-lbl {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--text-lt);
+  }
+  .walk-card-bottom {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .photo-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--bg-soft);
+    border: 1px solid var(--border);
+    color: var(--text-md);
+    font-size: 12px;
+    font-weight: 500;
+    padding: 3px 8px;
+    border-radius: 6px;
+  }
+
+  /* ════════════════════════════════════════════════════════════════
+     SCREEN 2 — ACTIVE WALK
+  ════════════════════════════════════════════════════════════════ */
+  #screen-walk {
+    background: #000;
+  }
+
+  #walk-map {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Stats Bar */
+  .statsbar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 10;
+    background: rgba(255,255,255,0.95);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(0,0,0,0.06);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+    height: var(--statsbar-h);
+    gap: 8px;
+  }
+  .statsbar-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1px;
+    min-width: 0;
+  }
+  .statsbar-val {
+    font-family: var(--mono);
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+    white-space: nowrap;
+  }
+  .statsbar-lbl {
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--text-lt);
+  }
+  .statsbar-div {
+    width: 1px;
+    height: 28px;
+    background: var(--border);
+    flex-shrink: 0;
+  }
+  .end-walk-btn {
+    background: #FEF2F2;
+    color: var(--red);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 8px 14px;
+    border-radius: 8px;
+    border: 1px solid #FECACA;
+    min-height: 36px;
+    min-width: 76px;
+    white-space: nowrap;
+    transition: background 0.12s, transform 0.1s;
+    flex-shrink: 0;
+  }
+  .end-walk-btn:active { background: #FEE2E2; transform: scale(0.96); }
+
+  /* Camera Button */
+  .camera-btn-wrap {
+    position: absolute;
+    bottom: 32px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 10;
+  }
+  .camera-btn {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: #111111;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.45), 0 2px 6px rgba(0,0,0,0.2);
+    transition: transform 0.12s, box-shadow 0.12s, opacity 0.15s;
+    position: relative;
+  }
+  .camera-btn:active { transform: scale(0.92); box-shadow: 0 2px 10px rgba(59,130,246,0.4); }
+  .camera-btn input[type="file"] {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+    font-size: 0;
+  }
+
+  /* Geolocation error */
+  .geo-error {
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    padding: 40px 32px;
+    text-align: center;
+  }
+  .geo-error h3 { font-size: 18px; font-weight: 600; }
+  .geo-error p { font-size: 14px; color: var(--text-md); line-height: 1.6; }
+  .geo-error button {
+    background: #111111;
+    color: #fff;
+    font-size: 15px;
+    font-weight: 600;
+    padding: 12px 28px;
+    border-radius: var(--radius);
+    min-height: 48px;
+  }
+
+  /* Pulsing dot */
+  .location-dot-wrap {
+    position: relative;
+    width: 20px;
+    height: 20px;
+  }
+  .location-dot {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--blue);
+    border: 2px solid #fff;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.3);
+    z-index: 2;
+  }
+  .location-dot-ring {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: rgba(59,130,246,0.35);
+    animation: sonar 2s ease-out infinite;
+  }
+  @keyframes sonar {
+    0%   { transform: translate(-50%,-50%) scale(1);   opacity: 1; }
+    100% { transform: translate(-50%,-50%) scale(3.5); opacity: 0; }
+  }
+
+  /* ════════════════════════════════════════════════════════════════
+     SCREEN 3 — WALK DETAIL
+  ════════════════════════════════════════════════════════════════ */
+  #screen-detail {
+    background: #000;
+  }
+
+  #detail-map {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+  }
+
+  .detail-header {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 10;
+    background: rgba(255,255,255,0.95);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(0,0,0,0.06);
+    height: var(--header-h);
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+    gap: 12px;
+  }
+  .back-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg-soft);
+    border: 1px solid var(--border);
+    flex-shrink: 0;
+    transition: background 0.12s;
+  }
+  .back-btn:active { background: var(--border); }
+  .detail-title-wrap {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    padding: 4px 0;
+  }
+  .detail-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+  }
+  .detail-title-pencil {
+    flex-shrink: 0;
+    opacity: 0.3;
+    transition: opacity 0.15s;
+  }
+  .detail-title-wrap:active .detail-title-pencil { opacity: 0.7; }
+  .detail-title-input {
+    flex: 1;
+    font-family: var(--font);
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+    border: none;
+    border-bottom: 2px solid #111;
+    background: transparent;
+    outline: none;
+    min-width: 0;
+    padding: 2px 0;
+  }
+  /* Modal name input */
+  .modal-name-wrap {
+    padding: 4px 20px 8px;
+  }
+  .modal-name-input {
+    width: 100%;
+    font-family: var(--font);
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--text);
+    border: none;
+    border-bottom: 2px solid var(--border);
+    background: transparent;
+    outline: none;
+    padding: 8px 2px;
+    text-align: center;
+    transition: border-color 0.15s;
+  }
+  .modal-name-input::placeholder {
+    color: var(--text-lt);
+    font-weight: 400;
+    font-size: 15px;
+  }
+  .modal-name-input:focus {
+    border-bottom-color: #111;
+  }
+  .delete-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #FEF2F2;
+    border: 1px solid #FECACA;
+    flex-shrink: 0;
+    transition: background 0.12s;
+    color: var(--red);
+  }
+  .delete-btn:active { background: #FEE2E2; }
+
+  .detail-footer {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 10;
+    background: rgba(255,255,255,0.97);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-top: 1px solid rgba(0,0,0,0.06);
+    padding: 12px 16px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .detail-stats-row {
+    display: flex;
+    justify-content: space-around;
+    gap: 8px;
+  }
+  .detail-stat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    flex: 1;
+  }
+  .detail-stat-val {
+    font-family: var(--mono);
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--text);
+  }
+  .detail-stat-lbl {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-lt);
+  }
+  .detail-camera-roll-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 12px;
+    background: #111111;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+    border-radius: 10px;
+    border: none;
+    min-height: 48px;
+    transition: background 0.12s, transform 0.1s;
+    white-space: nowrap;
+    width: 100%;
+  }
+  .detail-camera-roll-btn:active { background: #2a2a2a; transform: scale(0.98); }
+
+  /* ════════════════════════════════════════════════════════════════
+     END-OF-WALK MODAL
+  ════════════════════════════════════════════════════════════════ */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: rgba(0,0,0,0.55);
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s;
+  }
+  .modal-overlay.open {
+    opacity: 1;
+    pointer-events: all;
+  }
+  .modal-sheet {
+    background: var(--bg);
+    border-radius: 20px 20px 0 0;
+    padding: 0 0 32px;
+    width: 100%;
+    max-width: var(--max-w);
+    transform: translateY(40px);
+    transition: transform 0.3s cubic-bezier(0.32, 0.72, 0, 1);
+  }
+  .modal-overlay.open .modal-sheet { transform: translateY(0); }
+
+  .modal-handle {
+    width: 36px;
+    height: 4px;
+    background: var(--border);
+    border-radius: 999px;
+    margin: 12px auto 20px;
+  }
+  .modal-title {
+    font-size: 22px;
+    font-weight: 700;
+    text-align: center;
+    padding: 0 24px;
+    letter-spacing: -0.4px;
+  }
+  .modal-subtitle {
+    font-size: 14px;
+    color: var(--text-md);
+    text-align: center;
+    margin-top: 4px;
+    padding: 0 24px;
+  }
+  .modal-stats {
+    display: flex;
+    justify-content: center;
+    gap: 0;
+    margin: 20px 24px;
+    background: var(--bg-soft);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    overflow: hidden;
+  }
+  .modal-stat {
+    flex: 1;
+    padding: 14px 8px;
+    text-align: center;
+    border-right: 1px solid var(--border);
+  }
+  .modal-stat:last-child { border-right: none; }
+  .modal-stat-val {
+    font-family: var(--mono);
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--text);
+  }
+  .modal-stat-lbl {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--text-lt);
+    margin-top: 2px;
+  }
+  .modal-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 0 20px;
+    margin-top: 4px;
+  }
+  .modal-btn-primary {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 15px;
+    background: #111111;
+    color: #fff;
+    font-size: 15px;
+    font-weight: 600;
+    border-radius: var(--radius);
+    min-height: 52px;
+    transition: background 0.12s, transform 0.1s;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.22);
+  }
+  .modal-btn-primary:active { background: #2a2a2a; transform: scale(0.98); }
+  .modal-btn-secondary {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 15px;
+    background: var(--bg);
+    color: var(--text-md);
+    font-size: 15px;
+    font-weight: 500;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    min-height: 52px;
+    transition: background 0.12s, transform 0.1s;
+  }
+  .modal-btn-secondary:active { background: var(--bg-soft); transform: scale(0.98); }
+
+
+  /* ════════════════════════════════════════════════════════════════
+     LIGHTBOX
+  ════════════════════════════════════════════════════════════════ */
+  .lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    background: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 0 20px 24px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+  }
+  .lightbox.open { opacity: 1; pointer-events: all; }
+  .lightbox-topbar {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 4px 4px;
+    flex-shrink: 0;
+  }
+  .lightbox-counter {
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-lt);
+  }
+  .lightbox-close {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--bg-soft);
+    color: var(--text);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    line-height: 1;
+    transition: background 0.12s;
+    flex-shrink: 0;
+  }
+  .lightbox-close:active { background: var(--border); }
+  .lightbox-img-wrap {
+    width: 100%;
+    max-width: 420px;
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.12);
+    transform: scale(0.95);
+    transition: transform 0.25s cubic-bezier(0.34,1.56,0.64,1);
+    flex-shrink: 0;
+  }
+  .lightbox.open .lightbox-img-wrap { transform: scale(1); }
+  .lightbox-img-wrap img {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+  @keyframes lbSlideFromRight {
+    from { opacity: 0; transform: translateX(32px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+  @keyframes lbSlideFromLeft {
+    from { opacity: 0; transform: translateX(-32px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+  .lightbox-img-wrap.lb-next { animation: lbSlideFromRight 0.22s ease; }
+  .lightbox-img-wrap.lb-prev { animation: lbSlideFromLeft  0.22s ease; }
+  .lightbox-meta {
+    text-align: center;
+  }
+  .lightbox-ts {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--text-md);
+    margin-bottom: 3px;
+  }
+  .lightbox-coords {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-lt);
+  }
+  .lightbox-dots {
+    display: flex;
+    gap: 6px;
+    justify-content: center;
+    align-items: center;
+    min-height: 8px;
+  }
+  .lb-dot {
+    height: 6px;
+    width: 6px;
+    border-radius: 999px;
+    background: var(--border);
+    transition: width 0.2s ease, background 0.2s ease;
+    flex-shrink: 0;
+  }
+  .lb-dot.active {
+    width: 18px;
+    background: #111;
+  }
+
+  /* ════════════════════════════════════════════════════════════════
+     CONFIRM DIALOG
+  ════════════════════════════════════════════════════════════════ */
+  .confirm-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 300;
+    background: rgba(0,0,0,0.5);
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+  }
+  .confirm-overlay.open { opacity: 1; pointer-events: all; }
+  .confirm-box {
+    background: var(--bg);
+    border-radius: 16px;
+    padding: 24px;
+    width: 100%;
+    max-width: 320px;
+    box-shadow: var(--shadow-lg);
+    transform: scale(0.92);
+    transition: transform 0.22s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  .confirm-overlay.open .confirm-box { transform: scale(1); }
+  .confirm-title {
+    font-size: 17px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .confirm-msg {
+    font-size: 14px;
+    color: var(--text-md);
+    line-height: 1.5;
+    margin-bottom: 20px;
+  }
+  .confirm-actions {
+    display: flex;
+    gap: 10px;
+  }
+  .confirm-cancel {
+    flex: 1;
+    padding: 12px;
+    background: var(--bg-soft);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-md);
+    min-height: 44px;
+  }
+  .confirm-delete {
+    flex: 1;
+    padding: 12px;
+    background: var(--red);
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #fff;
+    min-height: 44px;
+  }
+
+  /* ════════════════════════════════════════════════════════════════
+     LEAFLET OVERRIDES
+  ════════════════════════════════════════════════════════════════ */
+  .photo-pin-wrap {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 3px solid #fff;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+    cursor: pointer;
+    background: #e2e8f0;
+    transition: transform 0.12s;
+  }
+  .photo-pin-wrap:active { transform: scale(1.08); }
+  .photo-pin-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .leaflet-container { font-family: var(--font); }
+
+  /* ─── Utility ───────────────────────────────────────────────────── */
+  .hidden { display: none !important; }
+  .sr-only {
+    position: absolute; width: 1px; height: 1px;
+    padding: 0; margin: -1px; overflow: hidden;
+    clip: rect(0,0,0,0); border: 0;
+  }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ══════════════════════════════════════
+       SCREEN 1 — HISTORY
+  ══════════════════════════════════════ -->
+  <div id="screen-history" class="screen active">
+    <div class="history-header">
+      <img src="public/modomatic-logo.png" class="brand-logo" alt="SightSpots">
+      <span class="header-app-name">SightSpot</span>
+    </div>
+
+    <button id="start-walk-btn" class="start-walk-btn">
+      <img src="public/walk_Icon.svg" class="walk-btn-icon" alt="">
+      Start Walk
+    </button>
+
+    <div class="walk-list-wrap" id="walk-list-wrap">
+      <!-- populated by JS -->
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       SCREEN 2 — ACTIVE WALK
+  ══════════════════════════════════════ -->
+  <div id="screen-walk" class="screen">
+    <div id="walk-map"></div>
+
+    <div class="statsbar" id="statsbar">
+      <div class="statsbar-item">
+        <span class="statsbar-val" id="stat-time">00:00:00</span>
+        <span class="statsbar-lbl">Duration</span>
+      </div>
+      <div class="statsbar-div"></div>
+      <div class="statsbar-item">
+        <span class="statsbar-val" id="stat-km">0.00</span>
+        <span class="statsbar-lbl">km</span>
+      </div>
+      <div class="statsbar-div"></div>
+      <div class="statsbar-item">
+        <span class="statsbar-val" id="stat-mi">0.00</span>
+        <span class="statsbar-lbl">miles</span>
+      </div>
+      <div class="statsbar-div"></div>
+      <button id="end-walk-btn" class="end-walk-btn">End Walk</button>
+    </div>
+
+    <div class="camera-btn-wrap">
+      <button class="camera-btn" aria-label="Take photo">
+        <input type="file" accept="image/*" capture="environment" id="camera-input" aria-label="Camera">
+        <svg width="26" height="26" viewBox="0 0 26 26" fill="none">
+          <rect x="2" y="6" width="22" height="16" rx="3" stroke="white" stroke-width="1.8"/>
+          <circle cx="13" cy="14" r="4" stroke="white" stroke-width="1.8"/>
+          <path d="M9 6l1.5-2.5h5L17 6" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="20" cy="9.5" r="1" fill="white"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Geolocation error (hidden by default) -->
+    <div id="geo-error" class="geo-error hidden">
+      <div class="empty-state-icon">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+          <circle cx="14" cy="14" r="11" stroke="#3B82F6" stroke-width="2"/>
+          <path d="M14 9v5M14 17.5v.5" stroke="#3B82F6" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <h3>Location Access Needed</h3>
+      <p>SightSpots needs your location to track your walk. Please enable location permissions in your browser settings and try again.</p>
+      <button id="geo-retry-btn">Try Again</button>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       SCREEN 3 — WALK DETAIL
+  ══════════════════════════════════════ -->
+  <div id="screen-detail" class="screen">
+    <div id="detail-map"></div>
+
+    <div class="detail-header">
+      <button class="back-btn" id="detail-back-btn" aria-label="Go back">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+          <path d="M11.25 4.5L6.75 9l4.5 4.5" stroke="#1F2937" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+      <div class="detail-title-wrap" id="detail-title-wrap">
+        <span class="detail-title" id="detail-title"></span>
+        <svg class="detail-title-pencil" width="12" height="12" viewBox="0 0 12 12" fill="none">
+          <path d="M8.5 1.5l2 2-7.5 7.5H1V9L8.5 1.5z" stroke="#6B7280" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <button class="delete-btn" id="detail-delete-btn" aria-label="Delete walk">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+          <path d="M3 5h12M7 5V3.5h4V5M6 5l.75 9h4.5L12 5" stroke="#EF4444" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="detail-footer" id="detail-footer">
+      <div class="detail-stats-row" id="detail-stats-row">
+        <div class="detail-stat">
+          <span class="detail-stat-val" id="detail-duration">–</span>
+          <span class="detail-stat-lbl">Duration</span>
+        </div>
+        <div class="detail-stat">
+          <span class="detail-stat-val" id="detail-km">–</span>
+          <span class="detail-stat-lbl">km</span>
+        </div>
+        <div class="detail-stat">
+          <span class="detail-stat-val" id="detail-mi">–</span>
+          <span class="detail-stat-lbl">miles</span>
+        </div>
+        <div class="detail-stat">
+          <span class="detail-stat-val" id="detail-photos">–</span>
+          <span class="detail-stat-lbl">Photos</span>
+        </div>
+      </div>
+      <div id="detail-camera-roll-area"></div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       END-OF-WALK MODAL
+  ══════════════════════════════════════ -->
+  <div id="modal-overlay" class="modal-overlay">
+    <div class="modal-sheet">
+      <div class="modal-handle"></div>
+      <div class="modal-title">Walk Complete!</div>
+      <div class="modal-name-wrap">
+        <input type="text" id="modal-name-input" class="modal-name-input"
+               placeholder="Name this walk… (optional)" maxlength="60" autocomplete="off">
+      </div>
+      <div class="modal-stats">
+        <div class="modal-stat">
+          <div class="modal-stat-val" id="modal-duration">–</div>
+          <div class="modal-stat-lbl">Duration</div>
+        </div>
+        <div class="modal-stat">
+          <div class="modal-stat-val" id="modal-dist">–</div>
+          <div class="modal-stat-lbl">Distance</div>
+        </div>
+        <div class="modal-stat">
+          <div class="modal-stat-val" id="modal-photos">–</div>
+          <div class="modal-stat-lbl">Photos</div>
+        </div>
+      </div>
+      <div id="modal-actions-wrap">
+        <div class="modal-actions">
+          <button id="modal-camera-roll-btn" class="modal-btn-primary" style="gap:6px;display:flex;align-items:center;justify-content:center;">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <rect x="1" y="4" width="14" height="10" rx="2" stroke="white" stroke-width="1.4"/>
+              <circle cx="8" cy="9" r="2.5" stroke="white" stroke-width="1.4"/>
+              <path d="M5.5 4l.75-1.5h3.5L10.5 4" stroke="white" stroke-width="1.4" stroke-linecap="round"/>
+            </svg>
+            Save to Camera Roll
+          </button>
+          <button id="modal-save-btn" class="modal-btn-secondary">Done</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       LIGHTBOX
+  ══════════════════════════════════════ -->
+  <div id="lightbox" class="lightbox">
+    <div class="lightbox-topbar">
+      <div class="lightbox-counter" id="lightbox-counter"></div>
+      <button class="lightbox-close" id="lightbox-close">&#x2715;</button>
+    </div>
+    <div class="lightbox-img-wrap" id="lightbox-img-wrap">
+      <img id="lightbox-img" src="" alt="Photo">
+    </div>
+    <div class="lightbox-meta">
+      <div class="lightbox-ts" id="lightbox-ts"></div>
+      <div class="lightbox-coords" id="lightbox-coords"></div>
+    </div>
+    <div class="lightbox-dots" id="lightbox-dots"></div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       CONFIRM DIALOG
+  ══════════════════════════════════════ -->
+  <div id="confirm-overlay" class="confirm-overlay">
+    <div class="confirm-box">
+      <div class="confirm-title">Delete Walk?</div>
+      <div class="confirm-msg">This will permanently delete this walk and all its photos. This action cannot be undone.</div>
+      <div class="confirm-actions">
+        <button class="confirm-cancel" id="confirm-cancel">Cancel</button>
+        <button class="confirm-delete" id="confirm-delete">Delete</button>
+      </div>
+    </div>
+  </div>
+
+</div><!-- #app -->
+
+<script>
+/* ════════════════════════════════════════════════════════════════
+   CONFIG
+════════════════════════════════════════════════════════════════ */
+const CONFIG = {
+  SUPABASE_URL:      'https://youftofragbqwhbayury.supabase.co',
+  SUPABASE_ANON_KEY: 'sb_publishable_0AejEjbj0TAKyMMPZPyUIQ_4Rx79O4O',
+  STORAGE_BUCKET:    'sightspots-photos'
+};
+
+/* ════════════════════════════════════════════════════════════════
+   SUPABASE CLIENT
+════════════════════════════════════════════════════════════════ */
+const sb = supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY);
+
+/* ════════════════════════════════════════════════════════════════
+   STATE
+════════════════════════════════════════════════════════════════ */
+let activeWalk       = null;
+let activeWatchId    = null;
+let activeTimer      = null;
+let activeStartMs    = 0;
+let walkMap          = null;
+let detailMap        = null;
+let walkPolyline     = null;
+let walkRoute        = [];
+let walkPhotoIds     = [];
+let walkPhotos       = [];     // photo objects taken this walk — for lightbox swipe
+let currentDetailWalkId = null;
+let currentPos       = null;   // most recent GPS fix — used for photo tagging
+let lightboxPhotos   = [];     // photos loaded in lightbox
+let lightboxIndex    = 0;
+let lbTouchX         = null;   // swipe start x
+
+/* ════════════════════════════════════════════════════════════════
+   SUPABASE DATA LAYER
+════════════════════════════════════════════════════════════════ */
+
+/* ─── Normalizers ─────────────────────────────────────────────── */
+function normalizeWalk(row) {
+  return {
+    id:          row.id,
+    name:        row.name        || null,
+    startTime:   row.started_at,
+    endTime:     row.ended_at,
+    duration:    row.duration    || 0,   // seconds
+    distance:    parseFloat(row.distance) || 0, // km
+    photo_count: row.photo_count || 0,
+    route:       row.route       || [],
+    uploaded:    row.uploaded    || false
+  };
+}
+
+function normalizePhoto(row) {
+  return {
+    id:           row.id,
+    walkId:       row.walk_id,
+    lat:          parseFloat(row.lat),
+    lng:          parseFloat(row.lng),
+    timestamp:    row.taken_at,
+    url:          row.url,
+    storage_path: row.storage_path
+  };
+}
+
+/* ─── Walks ───────────────────────────────────────────────────── */
+async function getWalks() {
+  const { data, error } = await sb.from('walks')
+    .select('*')
+    .order('created_at', { ascending: false });
+  if (error) { console.error('getWalks:', error); return []; }
+  return (data || []).map(normalizeWalk);
+}
+
+async function addWalk(walk) {
+  const { error } = await sb.from('walks').insert({
+    id:          walk.id,
+    started_at:  walk.startTime,
+    ended_at:    walk.endTime,
+    duration:    Math.round((new Date(walk.endTime) - new Date(walk.startTime)) / 1000),
+    distance:    calcDistance(walk.route),
+    photo_count: walk.photoIds.length,
+    route:       walk.route,
+    uploaded:    false
+  });
+  if (error) throw error;
+}
+
+async function updateWalk(walkId, updates) {
+  const { error } = await sb.from('walks').update(updates).eq('id', walkId);
+  if (error) throw error;
+}
+
+async function deleteWalk(walkId) {
+  // Clean up storage files first
+  try {
+    const { data: files } = await sb.storage.from(CONFIG.STORAGE_BUCKET).list(walkId);
+    if (files && files.length > 0) {
+      const paths = files.map(f => `${walkId}/${f.name}`);
+      await sb.storage.from(CONFIG.STORAGE_BUCKET).remove(paths);
+    }
+  } catch (e) { console.warn('Storage cleanup error:', e); }
+  // Delete walk row — photos cascade via FK
+  const { error } = await sb.from('walks').delete().eq('id', walkId);
+  if (error) throw error;
+}
+
+async function getWalkById(walkId) {
+  const { data, error } = await sb.from('walks').select('*').eq('id', walkId).single();
+  if (error) { console.error('getWalkById:', error); return null; }
+  return normalizeWalk(data);
+}
+
+/* ─── Photos ──────────────────────────────────────────────────── */
+async function getPhotosByWalkId(walkId) {
+  const { data, error } = await sb.from('photos')
+    .select('*')
+    .eq('walk_id', walkId)
+    .order('created_at', { ascending: true });
+  if (error) { console.error('getPhotosByWalkId:', error); return []; }
+  return (data || []).map(normalizePhoto);
+}
+
+async function uploadPhoto(photoData) {
+  // photoData: { id, walkId, lat, lng, timestamp, dataUrl }
+  const blob         = await fetch(photoData.dataUrl).then(r => r.blob());
+  const storagePath  = `${photoData.walkId}/${photoData.id}.jpg`;
+
+  const { error: uploadError } = await sb.storage
+    .from(CONFIG.STORAGE_BUCKET)
+    .upload(storagePath, blob, { contentType: 'image/jpeg', upsert: false });
+  if (uploadError) throw uploadError;
+
+  const { data: { publicUrl } } = sb.storage
+    .from(CONFIG.STORAGE_BUCKET)
+    .getPublicUrl(storagePath);
+
+  const { error: insertError } = await sb.from('photos').insert({
+    id:           photoData.id,
+    walk_id:      photoData.walkId,
+    lat:          photoData.lat,
+    lng:          photoData.lng,
+    taken_at:     photoData.timestamp,
+    storage_path: storagePath,
+    url:          publicUrl
+  });
+  if (insertError) throw insertError;
+
+  return { ...photoData, url: publicUrl, storage_path: storagePath };
+}
+
+/* ════════════════════════════════════════════════════════════════
+   UTILITIES
+════════════════════════════════════════════════════════════════ */
+function haversine(lat1, lng1, lat2, lng2) {
+  const R = 6371; // km
+  const toRad = x => x * Math.PI / 180;
+  const dLat = toRad(lat2 - lat1);
+  const dLng = toRad(lng2 - lng1);
+  const a = Math.sin(dLat/2)**2 +
+            Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng/2)**2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+}
+
+function calcDistance(route) {
+  let d = 0;
+  for (let i = 1; i < route.length; i++) {
+    d += haversine(route[i-1].lat, route[i-1].lng, route[i].lat, route[i].lng);
+  }
+  return d;
+}
+
+function kmToMi(km) { return km * 0.621371; }
+
+function formatDuration(ms) {
+  const s = Math.floor(ms / 1000);
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const sec = s % 60;
+  return [h, m, sec].map(v => String(v).padStart(2, '0')).join(':');
+}
+
+function formatDurationShort(ms) {
+  const s = Math.floor(ms / 1000);
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  if (h > 0) return `${h}h ${m}m`;
+  return `${m}m ${s % 60}s`;
+}
+
+function formatDate(isoStr) {
+  const d = new Date(isoStr);
+  return d.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'short', day: 'numeric' });
+}
+
+function formatTS(isoStr) {
+  const d = new Date(isoStr);
+  return d.toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+}
+
+/* ════════════════════════════════════════════════════════════════
+   SCREEN NAVIGATION
+════════════════════════════════════════════════════════════════ */
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  requestAnimationFrame(() => {
+    if (id === 'screen-walk'   && walkMap)   walkMap.invalidateSize();
+    if (id === 'screen-detail' && detailMap) detailMap.invalidateSize();
+  });
+}
+
+/* ════════════════════════════════════════════════════════════════
+   HISTORY SCREEN
+════════════════════════════════════════════════════════════════ */
+async function renderHistory() {
+  const wrap = document.getElementById('walk-list-wrap');
+  wrap.innerHTML = `<div class="walk-list-label" style="text-align:center;padding:24px 4px;color:var(--text-lt);">Loading…</div>`;
+
+  const walks = await getWalks();
+
+  if (walks.length === 0) {
+    wrap.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-state-icon">
+          <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+            <path d="M14 4C9.58 4 6 7.58 6 12c0 6 8 16 8 16s8-10 8-16c0-4.42-3.58-8-8-8Z" stroke="#6B6B68" stroke-width="1.8"/>
+            <circle cx="14" cy="12" r="3" stroke="#6B6B68" stroke-width="1.8"/>
+          </svg>
+        </div>
+        <h3>No walks yet</h3>
+        <p>Tap <strong>Start Walk</strong> to begin your first adventure.</p>
+      </div>`;
+    return;
+  }
+
+  let html = '<div class="walk-list-label">Past Walks</div>';
+  walks.forEach((walk, idx) => {
+    const distKm = walk.distance || calcDistance(walk.route);
+    const distMi = kmToMi(distKm);
+    const ms     = (walk.duration || 0) * 1000;
+    const count  = walk.photo_count || 0;
+    const uploadedBadge = walk.uploaded
+      ? `<span class="badge-uploaded"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 5l2.5 2.5L8 3" stroke="#10B981" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Uploaded</span>`
+      : '';
+    const cardTitle = walk.name
+      ? `<div class="walk-card-title-col">
+           <span class="walk-card-name">${walk.name}</span>
+           <span class="walk-card-date-sub">${formatDate(walk.startTime)}</span>
+         </div>`
+      : `<span class="walk-card-date">${formatDate(walk.startTime)}</span>`;
+
+    html += `
+      <div class="walk-card" data-walkid="${walk.id}" style="animation-delay:${idx * 0.04}s">
+        <div class="walk-card-top">
+          ${cardTitle}
+          ${uploadedBadge}
+        </div>
+        <div class="walk-card-stats">
+          <div class="walk-stat">
+            <span class="walk-stat-val">${formatDurationShort(ms)}</span>
+            <span class="walk-stat-lbl">Duration</span>
+          </div>
+          <div class="walk-stat">
+            <span class="walk-stat-val">${distKm.toFixed(2)}</span>
+            <span class="walk-stat-lbl">km</span>
+          </div>
+          <div class="walk-stat">
+            <span class="walk-stat-val">${distMi.toFixed(2)}</span>
+            <span class="walk-stat-lbl">mi</span>
+          </div>
+        </div>
+        <div class="walk-card-bottom">
+          <div class="photo-chip">
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+              <rect x="1" y="3" width="10" height="7" rx="1.5" stroke="#4B5563" stroke-width="1"/>
+              <circle cx="6" cy="6.5" r="1.8" stroke="#4B5563" stroke-width="1"/>
+              <path d="M4 3l.75-1.25h2.5L8 3" stroke="#4B5563" stroke-width="1" stroke-linecap="round"/>
+            </svg>
+            ${count} photo${count !== 1 ? 's' : ''}
+          </div>
+        </div>
+      </div>`;
+  });
+  wrap.innerHTML = html;
+
+  wrap.querySelectorAll('.walk-card').forEach(card => {
+    card.addEventListener('click', () => openDetail(card.dataset.walkid));
+  });
+}
+
+/* ════════════════════════════════════════════════════════════════
+   START WALK
+════════════════════════════════════════════════════════════════ */
+async function startWalk() {
+  // Destroy old map BEFORE switching screens
+  if (walkMap) { walkMap.remove(); walkMap = null; }
+  locationMarker = null;
+
+  showScreen('screen-walk');
+  document.getElementById('geo-error').classList.add('hidden');
+
+  // Reset stats UI
+  document.getElementById('stat-time').textContent = '00:00:00';
+  document.getElementById('stat-km').textContent   = '0.00';
+  document.getElementById('stat-mi').textContent   = '0.00';
+
+  walkRoute    = [];
+  walkPhotoIds = [];
+  walkPhotos   = [];
+
+  activeWalk = {
+    id:        crypto.randomUUID(),
+    startTime: new Date().toISOString(),
+    endTime:   null,
+    route:     [],
+    photoIds:  [],
+    uploaded:  false
+  };
+
+  // ── Pre-create walk stub in Supabase immediately so photos can
+  //    reference it via foreign key during the walk
+  try {
+    await sb.from('walks').insert({
+      id:         activeWalk.id,
+      started_at: activeWalk.startTime,
+      uploaded:   false
+    });
+  } catch (err) {
+    console.error('Failed to create walk stub:', err);
+  }
+
+  activeStartMs = Date.now();
+
+  if (activeTimer) clearInterval(activeTimer);
+  activeTimer = setInterval(() => {
+    document.getElementById('stat-time').textContent = formatDuration(Date.now() - activeStartMs);
+  }, 1000);
+
+  // ── Defer ALL Leaflet initialisation until after the browser has painted
+  requestAnimationFrame(() => {
+    walkMap = L.map('walk-map', { zoomControl: false, attributionControl: false });
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '© OpenStreetMap',
+      maxZoom: 19
+    }).addTo(walkMap);
+    L.control.attribution({ position: 'bottomleft', prefix: false }).addTo(walkMap);
+
+    walkPolyline = L.polyline([], { color: '#3B82F6', weight: 4, opacity: 0.85, lineJoin: 'round' }).addTo(walkMap);
+    walkMap.setView([20, 0], 2);
+
+    if (!navigator.geolocation) { showGeoError(); return; }
+
+    let lastPosTime = 0;
+    const MIN_INTERVAL = 3000;
+
+    activeWatchId = navigator.geolocation.watchPosition(
+      pos => {
+        const now = Date.now();
+        if (now - lastPosTime < MIN_INTERVAL) return;
+        lastPosTime = now;
+
+        const { latitude: lat, longitude: lng } = pos.coords;
+        currentPos = { lat, lng };   // keep a live reference for photo tagging
+        const point = { lat, lng, timestamp: new Date().toISOString() };
+        walkRoute.push(point);
+
+        walkPolyline.addLatLng([lat, lng]);
+        updateLocationDot(lat, lng);
+        walkMap.setView([lat, lng], walkMap.getZoom() < 16 ? 16 : walkMap.getZoom());
+
+        const km = calcDistance(walkRoute);
+        document.getElementById('stat-km').textContent = km.toFixed(2);
+        document.getElementById('stat-mi').textContent = kmToMi(km).toFixed(2);
+      },
+      err => { console.warn('Geolocation error:', err); showGeoError(); },
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 5000 }
+    );
+  });
+}
+
+let locationMarker = null;
+function updateLocationDot(lat, lng) {
+  if (locationMarker) { locationMarker.setLatLng([lat, lng]); return; }
+  const icon = L.divIcon({
+    className: '',
+    html: `<div class="location-dot-wrap"><div class="location-dot-ring"></div><div class="location-dot"></div></div>`,
+    iconSize: [20, 20], iconAnchor: [10, 10]
+  });
+  locationMarker = L.marker([lat, lng], { icon, zIndexOffset: 1000 }).addTo(walkMap);
+}
+
+function showGeoError() {
+  if (activeWatchId !== null) { navigator.geolocation.clearWatch(activeWatchId); activeWatchId = null; }
+  if (activeTimer) { clearInterval(activeTimer); activeTimer = null; }
+  if (walkMap) { walkMap.remove(); walkMap = null; }
+  locationMarker = null;
+  document.getElementById('geo-error').classList.remove('hidden');
+}
+
+/* ════════════════════════════════════════════════════════════════
+   CAMERA / PHOTO CAPTURE
+════════════════════════════════════════════════════════════════ */
+document.getElementById('camera-input').addEventListener('change', async function(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+
+  // Use the most recent GPS fix (currentPos) — more accurate than walkRoute tail
+  const bestPos = currentPos || (walkRoute.length > 0 ? walkRoute[walkRoute.length - 1] : null);
+  const lat = bestPos ? bestPos.lat : 0;
+  const lng = bestPos ? bestPos.lng : 0;
+
+  // Read as dataURL
+  const dataUrl = await new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload  = e => resolve(e.target.result);
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+
+  // Disable camera button while uploading to Supabase
+  const cameraBtn = document.querySelector('.camera-btn');
+  cameraBtn.style.opacity       = '0.5';
+  cameraBtn.style.pointerEvents = 'none';
+
+  const photoId = crypto.randomUUID();
+  try {
+    const photoData = {
+      id:        photoId,
+      walkId:    activeWalk.id,
+      lat, lng,
+      timestamp: new Date().toISOString(),
+      dataUrl
+    };
+    const savedPhoto = await uploadPhoto(photoData);
+    walkPhotoIds.push(photoId);
+    walkPhotos.push(savedPhoto);
+    addPhotoPin(savedPhoto, walkMap, walkPhotos);  // walkPhotos is live — swipe sees all taken so far
+  } catch (err) {
+    console.error('Photo upload failed:', err);
+    alert(`Failed to save photo: ${err.message || JSON.stringify(err)}`);
+  } finally {
+    cameraBtn.style.opacity       = '';
+    cameraBtn.style.pointerEvents = '';
+  }
+
+  e.target.value = '';
+});
+
+function addPhotoPin(photo, map, allPhotos) {
+  if (photo.lat == null || photo.lng == null || isNaN(photo.lat) || isNaN(photo.lng)) return;
+  const imgSrc = photo.url || '';
+  const icon = L.divIcon({
+    className: '',
+    html:      `<div class="photo-pin-wrap"><img src="${imgSrc}" alt="photo" loading="lazy"></div>`,
+    iconSize:  [44, 44],
+    iconAnchor:[22, 22]
+  });
+  const marker = L.marker([photo.lat, photo.lng], { icon, zIndexOffset: 500 }).addTo(map);
+  marker.on('click', () => openLightbox(photo, allPhotos || [photo]));
+}
+
+/* ════════════════════════════════════════════════════════════════
+   END WALK
+════════════════════════════════════════════════════════════════ */
+async function endWalk() {
+  if (activeWatchId !== null) { navigator.geolocation.clearWatch(activeWatchId); activeWatchId = null; }
+  if (activeTimer) { clearInterval(activeTimer); activeTimer = null; }
+
+  activeWalk.endTime  = new Date().toISOString();
+  activeWalk.route    = walkRoute.slice();
+  activeWalk.photoIds = walkPhotoIds.slice();
+
+  // Update the walk stub in Supabase with final route/stats
+  try {
+    await updateWalk(activeWalk.id, {
+      ended_at:    activeWalk.endTime,
+      duration:    Math.round((new Date(activeWalk.endTime) - new Date(activeWalk.startTime)) / 1000),
+      distance:    calcDistance(activeWalk.route),
+      photo_count: activeWalk.photoIds.length,
+      route:       activeWalk.route
+    });
+  } catch (err) {
+    console.error('Failed to finalize walk:', err);
+    alert('Walk data could not be saved. Please check your connection.');
+  }
+
+  showEndModal();
+}
+
+/* ════════════════════════════════════════════════════════════════
+   END-OF-WALK MODAL
+════════════════════════════════════════════════════════════════ */
+function showEndModal() {
+  const ms = new Date(activeWalk.endTime) - new Date(activeWalk.startTime);
+  const km = calcDistance(activeWalk.route);
+
+  document.getElementById('modal-duration').textContent = formatDurationShort(ms);
+  document.getElementById('modal-dist').textContent     = `${km.toFixed(2)} km`;
+  document.getElementById('modal-photos').textContent   = activeWalk.photoIds.length;
+
+  // Reset name input
+  const nameInput = document.getElementById('modal-name-input');
+  if (nameInput) { nameInput.value = ''; nameInput.focus(); }
+
+  const actionsWrap = document.getElementById('modal-actions-wrap');
+  actionsWrap.innerHTML = `
+    <div class="modal-actions">
+      <button id="modal-camera-roll-btn" class="modal-btn-primary" style="gap:6px;display:flex;align-items:center;justify-content:center;">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <rect x="1" y="4" width="14" height="10" rx="2" stroke="white" stroke-width="1.4"/>
+          <circle cx="8" cy="9" r="2.5" stroke="white" stroke-width="1.4"/>
+          <path d="M5.5 4l.75-1.5h3.5L10.5 4" stroke="white" stroke-width="1.4" stroke-linecap="round"/>
+        </svg>
+        Save to Camera Roll
+      </button>
+      <button id="modal-save-btn" class="modal-btn-secondary">Done</button>
+    </div>`;
+
+  // Helper: save any typed name then act
+  const saveNameAndThen = (fn) => {
+    const ni = document.getElementById('modal-name-input');
+    const name = ni ? ni.value.trim() || null : null;
+    if (name) {
+      updateWalk(activeWalk.id, { name }).catch(console.error);
+      activeWalk.name = name;
+    }
+    fn();
+  };
+
+  document.getElementById('modal-camera-roll-btn').addEventListener('click', () => {
+    saveNameAndThen(() => savePhotosToCameraRoll(activeWalk));
+  });
+
+  document.getElementById('modal-save-btn').addEventListener('click', () => {
+    saveNameAndThen(() => { closeModal(); goToHistory(); });
+  });
+
+  document.getElementById('modal-overlay').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('open');
+}
+
+function goToHistory() {
+  locationMarker = null;
+  if (walkMap) { walkMap.remove(); walkMap = null; }
+  showScreen('screen-history');
+  renderHistory();
+}
+
+/* ════════════════════════════════════════════════════════════════
+   SAVE TO CAMERA ROLL
+   Strategy:
+   • iOS Safari: Web Share API (navigator.share with File objects)
+     → native share sheet → "Save Image" → Camera Roll
+   • Desktop / Android: <a download> fallback
+   Photos are fetched from Supabase Storage public URL.
+════════════════════════════════════════════════════════════════ */
+async function savePhotosToCameraRoll(walk) {
+  const photos = await getPhotosByWalkId(walk.id);
+  if (photos.length === 0) { alert('No photos to save.'); return; }
+
+  const canShare = !!(navigator.share && navigator.canShare);
+
+  for (let i = 0; i < photos.length; i++) {
+    const photo = photos[i];
+
+    const date     = new Date(photo.timestamp);
+    const dateStr  = date.toISOString().slice(0, 10);
+    const timeStr  = date.toTimeString().slice(0, 8).replace(/:/g, '-');
+    const latStr   = photo.lat.toFixed(6);
+    const lngStr   = photo.lng.toFixed(6);
+    const filename = `sightspots_${dateStr}_${timeStr}_${latStr}_${lngStr}.jpg`;
+
+    // Fetch blob from Supabase Storage public URL
+    const blob = await fetch(photo.url).then(r => r.blob());
+    const file = new File([blob], filename, { type: 'image/jpeg' });
+
+    if (canShare && navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file], title: 'SightSpots photo' });
+      } catch (err) {
+        if (err.name !== 'AbortError') console.warn('Share error:', err);
+      }
+      if (i < photos.length - 1) await new Promise(r => setTimeout(r, 600));
+    } else {
+      const url = URL.createObjectURL(blob);
+      const a   = document.createElement('a');
+      a.href     = url;
+      a.download = filename;
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      if (i < photos.length - 1) await new Promise(r => setTimeout(r, 800));
+    }
+  }
+}
+
+/* ════════════════════════════════════════════════════════════════
+   LIGHTBOX
+════════════════════════════════════════════════════════════════ */
+function openLightbox(photo, allPhotos) {
+  lightboxPhotos = allPhotos && allPhotos.length ? allPhotos : [photo];
+  lightboxIndex  = lightboxPhotos.findIndex(p => p.id === photo.id);
+  if (lightboxIndex === -1) lightboxIndex = 0;
+  renderLightboxSlide();
+  document.getElementById('lightbox').classList.add('open');
+}
+
+function renderLightboxSlide(dir) {
+  const photo   = lightboxPhotos[lightboxIndex];
+  const imgWrap = document.getElementById('lightbox-img-wrap');
+
+  // Slide animation
+  imgWrap.classList.remove('lb-next', 'lb-prev');
+  if (dir) {
+    void imgWrap.offsetWidth; // force reflow to restart animation
+    imgWrap.classList.add(dir === 'next' ? 'lb-next' : 'lb-prev');
+  }
+
+  document.getElementById('lightbox-img').src = photo.url || '';
+  document.getElementById('lightbox-ts').textContent = formatTS(photo.timestamp);
+  document.getElementById('lightbox-coords').textContent =
+    (photo.lat != null && !isNaN(photo.lat))
+      ? `${photo.lat.toFixed(6)}, ${photo.lng.toFixed(6)}`
+      : '';
+
+  // Counter e.g. "2 / 4"
+  const total = lightboxPhotos.length;
+  document.getElementById('lightbox-counter').textContent =
+    total > 1 ? `${lightboxIndex + 1} / ${total}` : '';
+
+  // Dots
+  const dotsEl = document.getElementById('lightbox-dots');
+  if (total > 1) {
+    dotsEl.innerHTML = lightboxPhotos.map((_, i) =>
+      `<div class="lb-dot${i === lightboxIndex ? ' active' : ''}"></div>`
+    ).join('');
+  } else {
+    dotsEl.innerHTML = '';
+  }
+}
+
+function lightboxNext() {
+  if (lightboxPhotos.length < 2) return;
+  lightboxIndex = (lightboxIndex + 1) % lightboxPhotos.length;
+  renderLightboxSlide('next');
+}
+
+function lightboxPrev() {
+  if (lightboxPhotos.length < 2) return;
+  lightboxIndex = (lightboxIndex - 1 + lightboxPhotos.length) % lightboxPhotos.length;
+  renderLightboxSlide('prev');
+}
+
+function closeLightbox() {
+  document.getElementById('lightbox').classList.remove('open');
+  setTimeout(() => { document.getElementById('lightbox-img').src = ''; }, 300);
+}
+
+// Close button & backdrop tap
+document.getElementById('lightbox-close').addEventListener('click', closeLightbox);
+document.getElementById('lightbox').addEventListener('click', function(e) {
+  if (e.target === this) closeLightbox();
+});
+
+// Touch swipe
+document.getElementById('lightbox').addEventListener('touchstart', e => {
+  lbTouchX = e.touches[0].clientX;
+}, { passive: true });
+document.getElementById('lightbox').addEventListener('touchend', e => {
+  if (lbTouchX === null) return;
+  const dx = e.changedTouches[0].clientX - lbTouchX;
+  lbTouchX = null;
+  if (Math.abs(dx) < 40) return;
+  dx < 0 ? lightboxNext() : lightboxPrev();
+});
+
+// Keyboard arrows
+document.addEventListener('keydown', e => {
+  if (!document.getElementById('lightbox').classList.contains('open')) return;
+  if (e.key === 'ArrowRight') lightboxNext();
+  if (e.key === 'ArrowLeft')  lightboxPrev();
+  if (e.key === 'Escape')     closeLightbox();
+});
+
+/* ════════════════════════════════════════════════════════════════
+   WALK DETAIL SCREEN
+════════════════════════════════════════════════════════════════ */
+
+function renderDetailTitle(walk) {
+  const wrap = document.getElementById('detail-title-wrap');
+  if (!wrap) return;
+  wrap.innerHTML = `
+    <span class="detail-title" id="detail-title">${walk.name || formatDate(walk.startTime)}</span>
+    <svg class="detail-title-pencil" width="12" height="12" viewBox="0 0 12 12" fill="none">
+      <path d="M8.5 1.5l2 2-7.5 7.5H1V9L8.5 1.5z" stroke="#6B7280" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>`;
+}
+
+function startDetailTitleEdit(walk) {
+  const wrap = document.getElementById('detail-title-wrap');
+  if (!wrap) return;
+  const current = walk.name || '';
+  wrap.innerHTML = `
+    <input class="detail-title-input" id="detail-title-input"
+           value="${current.replace(/"/g, '&quot;')}"
+           placeholder="${formatDate(walk.startTime)}"
+           maxlength="60" autocomplete="off">`;
+  const input = document.getElementById('detail-title-input');
+  input.focus();
+  input.select();
+
+  const commit = async () => {
+    const newName = input.value.trim() || null;
+    if (newName !== walk.name) {
+      await updateWalk(walk.id, { name: newName }).catch(console.error);
+      walk.name = newName;
+    }
+    renderDetailTitle(walk);
+    // Re-attach tap listener after re-render
+    const w = document.getElementById('detail-title-wrap');
+    if (w) w.addEventListener('click', () => startDetailTitleEdit(walk));
+  };
+
+  input.addEventListener('blur', commit);
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Enter')  { input.blur(); }
+    if (e.key === 'Escape') { walk.name = walk.name; renderDetailTitle(walk);
+      const w = document.getElementById('detail-title-wrap');
+      if (w) w.addEventListener('click', () => startDetailTitleEdit(walk)); }
+  });
+}
+
+async function openDetail(walkId) {
+  currentDetailWalkId = walkId;
+  const walk = await getWalkById(walkId);
+  if (!walk) return;
+
+  showScreen('screen-detail');
+
+  // Set title: name (if set) otherwise date
+  renderDetailTitle(walk);
+
+  // Tap title-wrap to rename
+  const titleWrap = document.getElementById('detail-title-wrap');
+  // Remove any previous listener by cloning
+  const freshWrap = titleWrap.cloneNode(true);
+  titleWrap.parentNode.replaceChild(freshWrap, titleWrap);
+  freshWrap.addEventListener('click', () => startDetailTitleEdit(walk));
+
+  const ms = (walk.duration || 0) * 1000;
+  const km = walk.distance  || calcDistance(walk.route);
+  document.getElementById('detail-duration').textContent = formatDurationShort(ms);
+  document.getElementById('detail-km').textContent       = km.toFixed(2);
+  document.getElementById('detail-mi').textContent       = kmToMi(km).toFixed(2);
+  document.getElementById('detail-photos').textContent   = walk.photo_count || 0;
+
+  // Camera Roll button
+  const cameraRollArea = document.getElementById('detail-camera-roll-area');
+  const photoCount = walk.photo_count || 0;
+  if (photoCount > 0) {
+    cameraRollArea.innerHTML = `
+      <button class="detail-camera-roll-btn" id="detail-camera-roll-btn">
+        <svg width="15" height="15" viewBox="0 0 15 15" fill="none">
+          <rect x="1" y="3.5" width="13" height="9.5" rx="1.5" stroke="white" stroke-width="1.3"/>
+          <circle cx="7.5" cy="8.25" r="2.3" stroke="white" stroke-width="1.3"/>
+          <path d="M5 3.5l.75-1.5h3.5L10 3.5" stroke="white" stroke-width="1.3" stroke-linecap="round"/>
+        </svg>
+        Save ${photoCount} photo${photoCount !== 1 ? 's' : ''} to Camera Roll
+      </button>`;
+    document.getElementById('detail-camera-roll-btn').addEventListener('click', () => {
+      savePhotosToCameraRoll(walk);
+    });
+  } else {
+    cameraRollArea.innerHTML = '';
+  }
+
+  // Destroy old map
+  if (detailMap) { detailMap.remove(); detailMap = null; }
+
+  // Load photos from Supabase
+  const photos = await getPhotosByWalkId(walkId);
+
+  requestAnimationFrame(() => {
+    detailMap = L.map('detail-map', { zoomControl: false, attributionControl: false });
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '© OpenStreetMap',
+      maxZoom: 19
+    }).addTo(detailMap);
+
+    if (walk.route.length > 1) {
+      const latLngs = walk.route.map(p => [p.lat, p.lng]);
+      L.polyline(latLngs, { color: '#3B82F6', weight: 4, opacity: 0.85, lineJoin: 'round' }).addTo(detailMap);
+      detailMap.fitBounds(L.latLngBounds(latLngs), { padding: [60, 60] });
+    } else if (walk.route.length === 1) {
+      detailMap.setView([walk.route[0].lat, walk.route[0].lng], 16);
+    } else {
+      detailMap.setView([20, 0], 2);
+    }
+
+    // Spread pins that share identical coords so they don't stack invisibly
+    const coordCount = {};
+    photos.forEach(photo => {
+      const key = `${photo.lat},${photo.lng}`;
+      coordCount[key] = (coordCount[key] || 0) + 1;
+      const n = coordCount[key];
+      const pinPhoto = n > 1
+        ? { ...photo, lat: photo.lat + (n - 1) * 0.00006, lng: photo.lng + (n - 1) * 0.00006 }
+        : photo;
+      try { addPhotoPin(pinPhoto, detailMap, photos); } catch (e) { console.warn('Photo pin skipped:', e); }
+    });
+  });
+}
+
+/* ════════════════════════════════════════════════════════════════
+   DELETE WALK
+════════════════════════════════════════════════════════════════ */
+document.getElementById('detail-delete-btn').addEventListener('click', () => {
+  document.getElementById('confirm-overlay').classList.add('open');
+});
+
+document.getElementById('confirm-cancel').addEventListener('click', () => {
+  document.getElementById('confirm-overlay').classList.remove('open');
+});
+
+document.getElementById('confirm-delete').addEventListener('click', async () => {
+  document.getElementById('confirm-overlay').classList.remove('open');
+  if (!currentDetailWalkId) return;
+
+  try {
+    await deleteWalk(currentDetailWalkId);
+  } catch (err) {
+    console.error('Delete failed:', err);
+    alert('Failed to delete walk. Please try again.');
+    return;
+  }
+
+  if (detailMap) { detailMap.remove(); detailMap = null; }
+  currentDetailWalkId = null;
+  showScreen('screen-history');
+  renderHistory();
+});
+
+
+/* ════════════════════════════════════════════════════════════════
+   EVENT LISTENERS
+════════════════════════════════════════════════════════════════ */
+document.getElementById('start-walk-btn').addEventListener('click', startWalk);
+document.getElementById('end-walk-btn').addEventListener('click', endWalk);
+document.getElementById('detail-back-btn').addEventListener('click', () => {
+  if (detailMap) { detailMap.remove(); detailMap = null; }
+  currentDetailWalkId = null;
+  showScreen('screen-history');
+  renderHistory();
+});
+document.getElementById('geo-retry-btn').addEventListener('click', () => {
+  startWalk();
+});
+
+/* ════════════════════════════════════════════════════════════════
+   INIT
+════════════════════════════════════════════════════════════════ */
+(async function init() {
+  await renderHistory();
+})();
+</script>
+</body>
+</html>
