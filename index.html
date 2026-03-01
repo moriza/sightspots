@@ -2909,31 +2909,20 @@ function storyInitMap() {
     const pinLng = n > 1 ? photo.lng + (n - 1) * 0.00006 : photo.lng;
     if (pinLat == null || isNaN(pinLat)) return;
 
-    const icon = isMobile
-      ? L.divIcon({
-          className: '',
-          html: `<div class="story-m-dot-pin" id="story-pin-${idx}"></div>`,
-          iconSize: [14, 14], iconAnchor: [7, 7]
-        })
-      : L.divIcon({
-          className: '',
-          html: `<div class="photo-pin-wrap" id="story-pin-${idx}"><img src="${photo.url||''}" alt="" loading="lazy"></div>`,
-          iconSize: [44, 44], iconAnchor: [22, 22]
-        });
+    // Mobile only: dot pins on map. Desktop uses the right-panel gallery instead.
+    if (!isMobile) return;
+
+    const icon = L.divIcon({
+      className: '',
+      html: `<div class="story-m-dot-pin" id="story-pin-${idx}"></div>`,
+      iconSize: [14, 14], iconAnchor: [7, 7]
+    });
 
     const marker = L.marker([pinLat, pinLng], { icon, zIndexOffset: 500 }).addTo(storyMap);
     marker.on('click', () => {
-      if (isMobile) {
-        storyMPhotoIdx = idx;
-        storySetActivePhoto(idx);
-        storyMShowCard(idx, false);  // manual tap — no auto-dismiss
-      } else {
-        storySetActivePhoto(idx);
-        if (storyGalleryView === 'carousel') {
-          storyCarouselIdx = idx;
-          storyRenderGallery('carousel');
-        }
-      }
+      storyMPhotoIdx = idx;
+      storySetActivePhoto(idx);
+      storyMShowCard(idx, false);
     });
     storyPhotoMarkers.push(marker);
   });
