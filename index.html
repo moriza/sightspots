@@ -1111,6 +1111,11 @@
   .story-m-chip-title { font-size: 13px; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .story-m-chip-loc   { font-size: 11px; color: var(--text-lt); }
 
+  /* Push Leaflet zoom control below the info chip on mobile */
+  @media (max-width: 899px) {
+    #story-map .leaflet-top.leaflet-left { top: 68px; }
+  }
+
   /* Mode toggle — top-right */
   .story-m-mode-btn {
     display: none;
