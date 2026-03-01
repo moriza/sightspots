@@ -968,6 +968,350 @@
     padding: 0; margin: -1px; overflow: hidden;
     clip: rect(0,0,0,0); border: 0;
   }
+
+  /* ════════════════════════════════════════════════════════════════
+     DETAIL — VIEW STORY BUTTON
+  ════════════════════════════════════════════════════════════════ */
+  .detail-story-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    width: 100%;
+    padding: 10px;
+    background: transparent;
+    border: 1.5px solid #111;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #111;
+    min-height: 44px;
+    transition: background 0.12s, transform 0.1s;
+  }
+  .detail-story-btn:active { background: var(--bg-soft); transform: scale(0.98); }
+
+  /* ════════════════════════════════════════════════════════════════
+     STORY OVERLAY
+  ════════════════════════════════════════════════════════════════ */
+  #story-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 500;
+    background: #fff;
+    font-family: var(--font);
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+  }
+  #story-overlay.open { display: flex; flex-direction: column; }
+
+  /* Story header */
+  .story-header {
+    height: 52px;
+    border-bottom: 1px solid var(--border);
+    background: #fff;
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+    gap: 12px;
+    flex-shrink: 0;
+    z-index: 1;
+  }
+  .story-back-btn {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 7px 12px;
+    background: var(--bg-soft);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+    min-height: 36px;
+    flex-shrink: 0;
+  }
+  .story-back-btn:hover { background: var(--border); }
+  #story-header-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+    flex: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Mobile fallback */
+  .story-mobile-msg {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    flex: 1;
+    padding: 40px 32px;
+    text-align: center;
+    gap: 20px;
+  }
+  .story-mobile-msg h2 { font-size: 18px; font-weight: 700; color: var(--text); }
+  .story-mobile-msg p  { font-size: 14px; color: var(--text-lt); line-height: 1.6; }
+  .story-mobile-back-btn {
+    padding: 12px 28px;
+    background: #111;
+    color: #fff;
+    border-radius: 10px;
+    font-family: var(--font);
+    font-size: 14px;
+    font-weight: 600;
+    min-height: 44px;
+    border: none;
+    cursor: pointer;
+  }
+
+  /* Desktop two-panel layout */
+  .story-desktop-layout {
+    flex: 1;
+    display: flex;
+    overflow: hidden;
+    min-height: 0;
+  }
+
+  @media (max-width: 899px) {
+    .story-desktop-layout { display: none; }
+    .story-mobile-msg     { display: flex; }
+  }
+
+  /* ── Left panel (map) ──────────────────────────────────────── */
+  .story-left {
+    width: 60%;
+    position: relative;
+    flex-shrink: 0;
+  }
+  #story-map {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+  }
+
+  /* Info card */
+  .story-info-card {
+    position: absolute;
+    bottom: 80px;
+    left: 16px;
+    width: 268px;
+    background: rgba(255,255,255,0.93);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-radius: 12px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.14), 0 1px 4px rgba(0,0,0,0.07);
+    padding: 14px 16px 12px;
+    z-index: 10;
+  }
+  .story-info-location {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 8px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .story-info-date {
+    font-size: 11px;
+    color: var(--text-lt);
+    margin-bottom: 10px;
+  }
+  .story-info-stats {
+    display: flex;
+    gap: 14px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+  .story-info-stat { display: flex; flex-direction: column; gap: 1px; }
+  .story-info-stat-val { font-size: 13px; font-weight: 600; color: var(--text); }
+  .story-info-stat-lbl { font-size: 10px; color: var(--text-lt); text-transform: uppercase; letter-spacing: 0.05em; }
+  .story-info-desc {
+    width: 100%;
+    min-height: 50px;
+    max-height: 90px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 10px;
+    font-family: var(--font);
+    font-size: 12px;
+    color: var(--text);
+    resize: none;
+    background: var(--bg-soft);
+    line-height: 1.5;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .story-info-desc:focus { border-color: #111; }
+  .story-info-desc::placeholder { color: var(--text-lt); }
+
+  /* Playback bar */
+  .story-playback-bar {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 72px;
+    background: rgba(255,255,255,0.96);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-top: 1px solid var(--border);
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    padding: 0 14px;
+    gap: 8px;
+  }
+  .story-ctrl-btn {
+    width: 36px; height: 36px;
+    border-radius: 8px;
+    background: #111; color: #fff;
+    border: none; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    transition: background 0.12s;
+  }
+  .story-ctrl-btn:hover { background: #333; }
+  .story-scrubber-wrap { flex: 1; display: flex; align-items: center; }
+  .story-scrubber {
+    width: 100%; height: 4px;
+    -webkit-appearance: none; appearance: none;
+    background: var(--border); border-radius: 2px;
+    cursor: pointer; outline: none;
+  }
+  .story-scrubber::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 16px; height: 16px;
+    border-radius: 50%;
+    background: #111; cursor: pointer;
+  }
+  .story-scrubber::-moz-range-thumb {
+    width: 16px; height: 16px;
+    border-radius: 50%; border: none;
+    background: #111; cursor: pointer;
+  }
+  .story-speed-btn {
+    min-width: 38px; height: 36px;
+    padding: 0 8px;
+    background: var(--bg-soft);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-family: var(--font);
+    font-size: 12px; font-weight: 600;
+    color: var(--text); cursor: pointer; flex-shrink: 0;
+  }
+  .story-speed-btn:hover { background: var(--border); }
+
+  /* ── Right panel (gallery) ─────────────────────────────────── */
+  .story-right {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    border-left: 1px solid var(--border);
+    overflow: hidden;
+    min-width: 0;
+  }
+  .story-gallery-header {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .story-gallery-title {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-lt);
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+  }
+  .story-view-toggle { display: flex; gap: 3px; }
+  .story-view-btn {
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-family: var(--font);
+    font-size: 12px; font-weight: 500;
+    color: var(--text-md);
+    background: none; border: 1px solid transparent;
+    cursor: pointer; min-height: 30px;
+    transition: background 0.12s, color 0.12s;
+  }
+  .story-view-btn.active { background: #111; color: #fff; border-color: #111; }
+  .story-gallery-body {
+    flex: 1;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    min-height: 0;
+  }
+
+  /* Scroll view */
+  .story-gallery-scroll { display: flex; flex-direction: column; gap: 10px; padding: 12px; }
+  /* Grid view */
+  .story-gallery-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 12px; }
+
+  /* Photo card */
+  .story-photo-card {
+    border-radius: 10px;
+    overflow: hidden;
+    border: 2px solid transparent;
+    background: var(--bg-soft);
+    cursor: pointer;
+    transition: border-color 0.18s, box-shadow 0.18s;
+  }
+  .story-photo-card.active {
+    border-color: #111;
+    box-shadow: 0 0 0 2px rgba(17,17,17,0.10);
+  }
+  .story-photo-card img {
+    width: 100%; display: block; object-fit: cover;
+  }
+  .story-gallery-scroll .story-photo-card img { aspect-ratio: 16/10; }
+  .story-gallery-grid   .story-photo-card img { aspect-ratio: 1/1; }
+  .story-photo-card-meta { padding: 7px 10px 9px; }
+  .story-photo-card-time { font-size: 12px; font-weight: 600; color: var(--text); }
+  .story-photo-card-coords { font-size: 10px; color: var(--text-lt); font-family: var(--mono); margin-top: 1px; }
+  .story-gallery-grid .story-photo-card-coords { display: none; }
+
+  /* Carousel view */
+  .story-carousel-wrap {
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    height: 100%; padding: 20px 24px; gap: 16px;
+    box-sizing: border-box;
+  }
+  .story-carousel-img-wrap {
+    flex: 1; width: 100%;
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden; border-radius: 10px;
+    background: var(--bg-soft); min-height: 0;
+  }
+  .story-carousel-img-wrap img {
+    max-width: 100%; max-height: 100%;
+    object-fit: contain; display: block;
+  }
+  .story-carousel-controls { display: flex; align-items: center; gap: 20px; flex-shrink: 0; }
+  .story-carousel-arrow {
+    width: 44px; height: 44px; border-radius: 50%;
+    background: #111; color: #fff; border: none; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.12s;
+  }
+  .story-carousel-arrow:hover { background: #333; }
+  .story-carousel-counter { font-size: 13px; font-weight: 600; color: var(--text-md); min-width: 60px; text-align: center; }
+  .story-carousel-meta { text-align: center; flex-shrink: 0; }
+  .story-carousel-time  { font-size: 13px; font-weight: 600; color: var(--text); }
+  .story-carousel-coords{ font-size: 11px; color: var(--text-lt); font-family: var(--mono); }
+
+  /* Pin pulse animation (triggered from JS) */
+  @keyframes pinPulse {
+    0%   { transform: scale(1);   box-shadow: 0 0 0 0   rgba(59,130,246,0.6); }
+    50%  { transform: scale(1.22); box-shadow: 0 0 0 9px rgba(59,130,246,0); }
+    100% { transform: scale(1);   box-shadow: 0 0 0 0   rgba(59,130,246,0); }
+  }
+  .pin-pulse { animation: pinPulse 0.75s ease; }
 </style>
 </head>
 <body>
@@ -1088,6 +1432,7 @@
         </div>
       </div>
       <div id="detail-camera-roll-area"></div>
+      <div id="detail-story-area"></div>
     </div>
   </div>
 
@@ -1166,6 +1511,94 @@
 
 </div><!-- #app -->
 
+<!-- ══════════════════════════════════════
+     STORY OVERLAY (full-screen, desktop)
+══════════════════════════════════════ -->
+<div id="story-overlay">
+
+  <!-- Shared header — visible on all viewport sizes -->
+  <div class="story-header">
+    <button class="story-back-btn" id="story-back-btn">
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+        <path d="M9 2L5 7l4 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      Back
+    </button>
+    <span id="story-header-title"></span>
+  </div>
+
+  <!-- Mobile fallback -->
+  <div class="story-mobile-msg">
+    <svg width="52" height="52" viewBox="0 0 52 52" fill="none">
+      <rect x="10" y="6" width="32" height="40" rx="4" stroke="#D1D5DB" stroke-width="2"/>
+      <path d="M18 22h16M18 30h10" stroke="#D1D5DB" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+    <div>
+      <h2>Best viewed on desktop</h2>
+      <p>The Walk Story page is designed for wider screens.<br>Open SightSpots on a laptop or desktop for the full experience.</p>
+    </div>
+    <button class="story-mobile-back-btn" id="story-mobile-back-btn">← Back to Walk</button>
+  </div>
+
+  <!-- Desktop two-panel layout -->
+  <div class="story-desktop-layout">
+
+    <!-- Left panel: Map + Info card + Playback bar -->
+    <div class="story-left">
+      <div id="story-map"></div>
+
+      <!-- Floating info card -->
+      <div class="story-info-card">
+        <div class="story-info-location" id="story-info-location">
+          <span style="color:var(--text-lt);font-weight:400;font-size:12px;">Locating…</span>
+        </div>
+        <div class="story-info-date" id="story-info-date"></div>
+        <div class="story-info-stats" id="story-info-stats"></div>
+        <textarea class="story-info-desc" id="story-info-desc"
+                  placeholder="Add a description…" rows="3" maxlength="500"></textarea>
+      </div>
+
+      <!-- Playback controls -->
+      <div class="story-playback-bar">
+        <button class="story-ctrl-btn" id="story-rewind-btn" title="Rewind">
+          <svg width="15" height="15" viewBox="0 0 15 15" fill="none">
+            <path d="M7.5 2.5L3 7.5l4.5 5M12 2.5L7.5 7.5l4.5 5" stroke="white" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+        <button class="story-ctrl-btn" id="story-play-btn" title="Play / Pause">
+          <svg id="story-play-icon" width="15" height="15" viewBox="0 0 15 15" fill="none">
+            <path d="M4.5 3l8 4.5-8 4.5V3z" fill="white"/>
+          </svg>
+        </button>
+        <button class="story-ctrl-btn" id="story-skip-btn" title="Skip to end">
+          <svg width="15" height="15" viewBox="0 0 15 15" fill="none">
+            <path d="M7.5 2.5L12 7.5l-4.5 5M3 2.5L7.5 7.5 3 12.5" stroke="white" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+        <div class="story-scrubber-wrap">
+          <input type="range" class="story-scrubber" id="story-scrubber" min="0" max="1000" value="0">
+        </div>
+        <button class="story-speed-btn" id="story-speed-btn">1×</button>
+      </div>
+    </div><!-- .story-left -->
+
+    <!-- Right panel: Photo gallery -->
+    <div class="story-right">
+      <div class="story-gallery-header">
+        <span class="story-gallery-title">Photos</span>
+        <div class="story-view-toggle">
+          <button class="story-view-btn active" data-view="scroll">List</button>
+          <button class="story-view-btn"        data-view="grid">Grid</button>
+          <button class="story-view-btn"        data-view="carousel">Carousel</button>
+        </div>
+      </div>
+      <div class="story-gallery-body" id="story-gallery-body"></div>
+    </div><!-- .story-right -->
+
+  </div><!-- .story-desktop-layout -->
+
+</div><!-- #story-overlay -->
+
 <script>
 /* ════════════════════════════════════════════════════════════════
    CONFIG
@@ -1200,6 +1633,26 @@ let lightboxPhotos   = [];     // photos loaded in lightbox
 let lightboxIndex    = 0;
 let lbTouchX         = null;   // swipe start x
 
+/* Story state */
+let storyWalk           = null;
+let storyPhotos         = [];
+let storyMap            = null;
+let storyAnimPolyline   = null;
+let storyFullRoute      = [];
+let storyPhotoRouteIdxs = [];  // per photo: index of nearest route point
+let storyPhotoMarkers   = [];  // Leaflet markers on story map
+let storyGalleryView    = 'scroll';
+let storyCarouselIdx    = 0;
+let storyActivePhoto    = -1;
+let storyPlaying        = false;
+let storyPlayRAF        = null;
+let storyPlayStartTime  = null;
+let storyPlayElapsed    = 0;   // ms banked before current play segment
+let storyProgress       = 0;  // 0–1
+let storySpeed          = 1;  // 1 | 2 | 3
+let storyLastActivated  = -1;
+const STORY_DURATION_MS = 30000; // full walk compressed into 30s at 1×
+
 /* ════════════════════════════════════════════════════════════════
    SUPABASE DATA LAYER
 ════════════════════════════════════════════════════════════════ */
@@ -1209,6 +1662,7 @@ function normalizeWalk(row) {
   return {
     id:          row.id,
     name:        row.name        || null,
+    description: row.description || null,
     startTime:   row.started_at,
     endTime:     row.ended_at,
     duration:    row.duration    || 0,   // seconds
@@ -1948,6 +2402,21 @@ async function openDetail(walkId) {
     cameraRollArea.innerHTML = '';
   }
 
+  // View Story button
+  const storyArea = document.getElementById('detail-story-area');
+  storyArea.innerHTML = `
+    <button class="detail-story-btn" id="detail-story-btn">
+      <svg width="15" height="15" viewBox="0 0 15 15" fill="none">
+        <rect x="1" y="2" width="13" height="11" rx="2" stroke="#111" stroke-width="1.4"/>
+        <path d="M1 5.5h13" stroke="#111" stroke-width="1.2"/>
+        <path d="M6 9l3 1.5V7.5L6 9z" fill="#111"/>
+      </svg>
+      View Story
+    </button>`;
+  document.getElementById('detail-story-btn').addEventListener('click', () => {
+    openStory(walkId);
+  });
+
   // Destroy old map
   if (detailMap) { detailMap.remove(); detailMap = null; }
 
@@ -2014,6 +2483,456 @@ document.getElementById('confirm-delete').addEventListener('click', async () => 
   renderHistory();
 });
 
+
+/* ════════════════════════════════════════════════════════════════
+   STORY PAGE
+════════════════════════════════════════════════════════════════ */
+
+/* ── Entry / exit ──────────────────────────────────────────────── */
+async function openStory(walkId) {
+  storyWalk   = await getWalkById(walkId);
+  storyPhotos = await getPhotosByWalkId(walkId);
+  if (!storyWalk) return;
+
+  storyFullRoute         = storyWalk.route || [];
+  storyPhotoRouteIdxs    = storyPhotos.map(p => storyClosestRouteIdx(p.lat, p.lng));
+  storyPlaying           = false;
+  storyPlayRAF           = null;
+  storyPlayStartTime     = null;
+  storyPlayElapsed       = 0;
+  storyProgress          = 0;
+  storySpeed             = 1;
+  storyActivePhoto       = -1;
+  storyLastActivated     = -1;
+  storyGalleryView       = 'scroll';
+  storyCarouselIdx       = 0;
+
+  // Reset UI controls
+  document.getElementById('story-scrubber').value = 0;
+  document.getElementById('story-speed-btn').textContent = '1×';
+  storyUpdatePlayIcon();
+
+  // Header title
+  document.getElementById('story-header-title').textContent =
+    storyWalk.name || formatDate(storyWalk.startTime);
+
+  // Info card static fields
+  document.getElementById('story-info-date').textContent = formatDate(storyWalk.startTime);
+  storyRenderInfoStats();
+  document.getElementById('story-info-desc').value = storyWalk.description || '';
+
+  // Gallery (default scroll)
+  storyRenderGallery('scroll');
+  storySetActiveViewBtn('scroll');
+
+  // Open overlay
+  document.getElementById('story-overlay').classList.add('open');
+
+  // Init map after paint so Leaflet can measure the container
+  requestAnimationFrame(() => {
+    if (storyMap) { storyMap.remove(); storyMap = null; }
+    storyAnimPolyline = null;
+    storyPhotoMarkers = [];
+    storyInitMap();
+  });
+
+  // Reverse geocode midpoint (async, fills in when ready)
+  storyReverseGeocode(storyWalk).then(loc => {
+    const el = document.getElementById('story-info-location');
+    if (el) el.textContent = loc || formatDate(storyWalk.startTime);
+  });
+}
+
+function closeStory() {
+  if (storyPlayRAF) { cancelAnimationFrame(storyPlayRAF); storyPlayRAF = null; }
+  if (storyMap)     { storyMap.remove(); storyMap = null; }
+  storyAnimPolyline = null;
+  storyPhotoMarkers = [];
+  storyPhotos       = [];
+  storyPlaying      = false;
+  document.getElementById('story-overlay').classList.remove('open');
+}
+
+/* ── Map ───────────────────────────────────────────────────────── */
+function storyInitMap() {
+  storyMap = L.map('story-map', { zoomControl: true, attributionControl: false });
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '© OpenStreetMap', maxZoom: 19
+  }).addTo(storyMap);
+  L.control.attribution({ position: 'bottomright', prefix: false }).addTo(storyMap);
+
+  // Background (full) route in light grey
+  if (storyFullRoute.length > 1) {
+    const latLngs = storyFullRoute.map(p => [p.lat, p.lng]);
+    L.polyline(latLngs, { color: '#D1D5DB', weight: 4, opacity: 0.7, lineJoin: 'round' }).addTo(storyMap);
+    storyMap.fitBounds(L.latLngBounds(latLngs), { padding: [70, 90] });
+  } else if (storyFullRoute.length === 1) {
+    storyMap.setView([storyFullRoute[0].lat, storyFullRoute[0].lng], 16);
+  } else {
+    storyMap.setView([20, 0], 2);
+  }
+
+  // Animated blue polyline — starts empty, grows during playback
+  storyAnimPolyline = L.polyline([], {
+    color: '#3B82F6', weight: 4, opacity: 0.95, lineJoin: 'round'
+  }).addTo(storyMap);
+
+  // Photo pins
+  const coordCount = {};
+  storyPhotos.forEach((photo, idx) => {
+    const key = `${photo.lat},${photo.lng}`;
+    coordCount[key] = (coordCount[key] || 0) + 1;
+    const n = coordCount[key];
+    const pinLat = n > 1 ? photo.lat + (n - 1) * 0.00006 : photo.lat;
+    const pinLng = n > 1 ? photo.lng + (n - 1) * 0.00006 : photo.lng;
+    if (pinLat == null || isNaN(pinLat)) return;
+
+    const icon = L.divIcon({
+      className: '',
+      html: `<div class="photo-pin-wrap" id="story-pin-${idx}"><img src="${photo.url||''}" alt="" loading="lazy"></div>`,
+      iconSize: [44, 44], iconAnchor: [22, 22]
+    });
+    const marker = L.marker([pinLat, pinLng], { icon, zIndexOffset: 500 }).addTo(storyMap);
+    marker.on('click', () => {
+      storySetActivePhoto(idx);
+      if (storyGalleryView === 'carousel') {
+        storyCarouselIdx = idx;
+        storyRenderGallery('carousel');
+      }
+    });
+    storyPhotoMarkers.push(marker);
+  });
+}
+
+/* ── Info card ─────────────────────────────────────────────────── */
+function storyRenderInfoStats() {
+  const ms    = (storyWalk.duration || 0) * 1000;
+  const km    = storyWalk.distance  || calcDistance(storyWalk.route);
+  const count = storyPhotos.length;
+  document.getElementById('story-info-stats').innerHTML = `
+    <div class="story-info-stat">
+      <span class="story-info-stat-val">${formatDurationShort(ms)}</span>
+      <span class="story-info-stat-lbl">Duration</span>
+    </div>
+    <div class="story-info-stat">
+      <span class="story-info-stat-val">${km.toFixed(2)} km</span>
+      <span class="story-info-stat-lbl">Distance</span>
+    </div>
+    <div class="story-info-stat">
+      <span class="story-info-stat-val">${kmToMi(km).toFixed(2)} mi</span>
+      <span class="story-info-stat-lbl">Miles</span>
+    </div>
+    <div class="story-info-stat">
+      <span class="story-info-stat-val">${count}</span>
+      <span class="story-info-stat-lbl">Photos</span>
+    </div>`;
+}
+
+async function storyReverseGeocode(walk) {
+  const route = walk.route || [];
+  if (route.length === 0) return '';
+  const { lat, lng } = route[Math.floor(route.length / 2)];
+  try {
+    const res  = await fetch(
+      `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json`,
+      { headers: { 'User-Agent': 'SightSpots/1.0 (modomatic.com)' } }
+    );
+    const data = await res.json();
+    const a    = data.address || {};
+    return a.suburb || a.neighbourhood || a.village || a.town || a.city || a.county || '';
+  } catch (e) { console.warn('Geocode failed:', e); return ''; }
+}
+
+/* ── Gallery ───────────────────────────────────────────────────── */
+function storyRenderGallery(view) {
+  storyGalleryView = view;
+  const body = document.getElementById('story-gallery-body');
+  if (!body) return;
+
+  if (storyPhotos.length === 0) {
+    body.innerHTML = `<div style="padding:48px 24px;text-align:center;color:var(--text-lt);font-size:14px;">No photos on this walk</div>`;
+    return;
+  }
+
+  if (view === 'scroll' || view === 'grid') {
+    const cls   = view === 'grid' ? 'story-gallery-grid' : 'story-gallery-scroll';
+    const cards = storyPhotos.map((p, i) => `
+      <div class="story-photo-card${i === storyActivePhoto ? ' active' : ''}" id="story-photo-card-${i}" data-idx="${i}">
+        <img src="${p.url||''}" alt="Photo ${i+1}" loading="lazy">
+        <div class="story-photo-card-meta">
+          <div class="story-photo-card-time">${storyFmtTime(p.timestamp)}</div>
+          <div class="story-photo-card-coords">${storyCoordStr(p)}</div>
+        </div>
+      </div>`).join('');
+    body.innerHTML = `<div class="${cls}">${cards}</div>`;
+    body.querySelectorAll('.story-photo-card').forEach(card => {
+      card.addEventListener('click', () => storySetActivePhoto(parseInt(card.dataset.idx)));
+    });
+    // Scroll active into view
+    if (storyActivePhoto >= 0) {
+      requestAnimationFrame(() => {
+        const el = document.getElementById(`story-photo-card-${storyActivePhoto}`);
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+    }
+  } else if (view === 'carousel') {
+    const idx   = Math.max(0, Math.min(storyCarouselIdx, storyPhotos.length - 1));
+    const photo = storyPhotos[idx];
+    body.innerHTML = `
+      <div class="story-carousel-wrap">
+        <div class="story-carousel-img-wrap">
+          <img src="${photo?.url||''}" alt="Photo ${idx+1}">
+        </div>
+        <div class="story-carousel-controls">
+          <button class="story-carousel-arrow" id="story-car-prev">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+              <path d="M9 2L5 7l4 5" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+          <span class="story-carousel-counter">${idx + 1} / ${storyPhotos.length}</span>
+          <button class="story-carousel-arrow" id="story-car-next">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+              <path d="M5 2l4 5-4 5" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
+        <div class="story-carousel-meta">
+          <div class="story-carousel-time">${storyFmtTime(photo?.timestamp)}</div>
+          <div class="story-carousel-coords">${storyCoordStr(photo)}</div>
+        </div>
+      </div>`;
+    document.getElementById('story-car-prev').addEventListener('click', () => {
+      storyCarouselIdx = (storyCarouselIdx - 1 + storyPhotos.length) % storyPhotos.length;
+      storySetActivePhoto(storyCarouselIdx);
+      storyRenderGallery('carousel');
+    });
+    document.getElementById('story-car-next').addEventListener('click', () => {
+      storyCarouselIdx = (storyCarouselIdx + 1) % storyPhotos.length;
+      storySetActivePhoto(storyCarouselIdx);
+      storyRenderGallery('carousel');
+    });
+  }
+}
+
+function storySetActivePhoto(idx, fromPlayback = false) {
+  const prev       = storyActivePhoto;
+  storyActivePhoto = idx;
+
+  // Highlight gallery card
+  if (storyGalleryView === 'scroll' || storyGalleryView === 'grid') {
+    const prevEl = document.getElementById(`story-photo-card-${prev}`);
+    const nextEl = document.getElementById(`story-photo-card-${idx}`);
+    if (prevEl) prevEl.classList.remove('active');
+    if (nextEl) {
+      nextEl.classList.add('active');
+      if (fromPlayback) nextEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  } else if (storyGalleryView === 'carousel' && storyCarouselIdx !== idx) {
+    storyCarouselIdx = idx;
+    storyRenderGallery('carousel');
+  }
+
+  // Pulse the map pin
+  const pinEl = document.getElementById(`story-pin-${idx}`);
+  if (pinEl) {
+    pinEl.classList.remove('pin-pulse');
+    void pinEl.offsetWidth; // reflow to restart animation
+    pinEl.classList.add('pin-pulse');
+  }
+}
+
+function storySetActiveViewBtn(view) {
+  document.querySelectorAll('.story-view-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.view === view);
+  });
+}
+
+/* ── Playback ──────────────────────────────────────────────────── */
+function storyPlayToggle() {
+  if (storyPlaying) { storyPlayPause(); } else { storyPlayStart(); }
+}
+
+function storyPlayStart() {
+  if (storyProgress >= 1) storyPlayRewind();
+  storyPlaying       = true;
+  storyPlayStartTime = null; // set on first RAF frame
+  storyUpdatePlayIcon();
+  storyPlayRAF = requestAnimationFrame(storyRAFLoop);
+}
+
+function storyPlayPause() {
+  storyPlaying = false;
+  if (storyPlayRAF) { cancelAnimationFrame(storyPlayRAF); storyPlayRAF = null; }
+  storyPlayElapsed   = storyProgress * (STORY_DURATION_MS / storySpeed);
+  storyPlayStartTime = null;
+  storyUpdatePlayIcon();
+}
+
+function storyPlayRewind() {
+  storyPlayPause();
+  storyProgress      = 0;
+  storyPlayElapsed   = 0;
+  storyLastActivated = -1;
+  storyActivePhoto   = -1;
+  document.getElementById('story-scrubber').value = 0;
+  if (storyAnimPolyline) storyAnimPolyline.setLatLngs([]);
+  document.querySelectorAll('.story-photo-card.active').forEach(el => el.classList.remove('active'));
+}
+
+function storyPlaySkipEnd() {
+  storyPlayPause();
+  storyProgress = 1;
+  document.getElementById('story-scrubber').value = 1000;
+  if (storyAnimPolyline && storyFullRoute.length > 0) {
+    storyAnimPolyline.setLatLngs(storyFullRoute.map(p => [p.lat, p.lng]));
+  }
+  storyPhotos.forEach((_, i) => setStoryActivePhotoQuiet(i));
+  if (storyPhotos.length > 0) storySetActivePhoto(storyPhotos.length - 1, false);
+}
+
+// Silently mark photos as activated without scrolling
+function setStoryActivePhotoQuiet(idx) {
+  const el = document.getElementById(`story-photo-card-${idx}`);
+  if (el) el.classList.add('active');
+  storyLastActivated = idx;
+}
+
+function storyRAFLoop(ts) {
+  if (!storyPlayStartTime) storyPlayStartTime = ts;
+  const elapsed  = storyPlayElapsed + (ts - storyPlayStartTime);
+  storyProgress  = Math.min(elapsed / (STORY_DURATION_MS / storySpeed), 1.0);
+
+  // Scrubber
+  document.getElementById('story-scrubber').value = Math.round(storyProgress * 1000);
+
+  // Animated polyline
+  if (storyFullRoute.length > 1 && storyAnimPolyline) {
+    const showPts = Math.max(1, Math.ceil(storyProgress * storyFullRoute.length));
+    storyAnimPolyline.setLatLngs(storyFullRoute.slice(0, showPts).map(p => [p.lat, p.lng]));
+  }
+
+  // Photo sync
+  if (storyFullRoute.length > 0 && storyPhotoRouteIdxs.length > 0) {
+    const routeIdx = Math.floor(storyProgress * (storyFullRoute.length - 1));
+    storyPhotoRouteIdxs.forEach((photoRouteIdx, photoIdx) => {
+      if (photoRouteIdx <= routeIdx && photoIdx > storyLastActivated) {
+        storySetActivePhoto(photoIdx, true);
+        storyLastActivated = photoIdx;
+      }
+    });
+  }
+
+  if (storyProgress < 1.0) {
+    storyPlayRAF = requestAnimationFrame(storyRAFLoop);
+  } else {
+    storyPlaying = false;
+    storyUpdatePlayIcon();
+  }
+}
+
+function storyUpdatePlayIcon() {
+  const icon = document.getElementById('story-play-icon');
+  if (!icon) return;
+  icon.innerHTML = storyPlaying
+    ? `<rect x="3.5" y="2.5" width="2.5" height="10" rx="1" fill="white"/><rect x="9" y="2.5" width="2.5" height="10" rx="1" fill="white"/>`
+    : `<path d="M4.5 3l8 4.5-8 4.5V3z" fill="white"/>`;
+}
+
+/* ── Helpers ───────────────────────────────────────────────────── */
+function storyClosestRouteIdx(lat, lng) {
+  if (!storyFullRoute.length || lat == null || isNaN(lat)) return 0;
+  let bestIdx = 0, bestDist = Infinity;
+  storyFullRoute.forEach((pt, i) => {
+    if (pt.lat == null || isNaN(pt.lat)) return;
+    const d = haversine(pt.lat, pt.lng, lat, lng);
+    if (d < bestDist) { bestDist = d; bestIdx = i; }
+  });
+  return bestIdx;
+}
+
+function storyFmtTime(isoStr) {
+  if (!isoStr) return '';
+  return new Date(isoStr).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+}
+
+function storyCoordStr(photo) {
+  if (!photo || photo.lat == null || isNaN(photo.lat)) return '';
+  return `${photo.lat.toFixed(5)}, ${photo.lng.toFixed(5)}`;
+}
+
+/* ── Story event listeners ─────────────────────────────────────── */
+document.getElementById('story-back-btn').addEventListener('click', closeStory);
+document.getElementById('story-mobile-back-btn').addEventListener('click', closeStory);
+document.getElementById('story-play-btn').addEventListener('click', storyPlayToggle);
+document.getElementById('story-rewind-btn').addEventListener('click', storyPlayRewind);
+document.getElementById('story-skip-btn').addEventListener('click', storyPlaySkipEnd);
+
+document.getElementById('story-speed-btn').addEventListener('click', function() {
+  const speeds = [1, 2, 3];
+  storySpeed   = speeds[(speeds.indexOf(storySpeed) + 1) % speeds.length];
+  this.textContent = `${storySpeed}×`;
+  // Recalculate banked elapsed to keep position consistent at new speed
+  storyPlayElapsed   = storyProgress * (STORY_DURATION_MS / storySpeed);
+  storyPlayStartTime = null;
+});
+
+document.getElementById('story-scrubber').addEventListener('input', function() {
+  const wasPlaying = storyPlaying;
+  if (wasPlaying) { cancelAnimationFrame(storyPlayRAF); storyPlayRAF = null; }
+
+  storyProgress      = parseInt(this.value) / 1000;
+  storyPlayElapsed   = storyProgress * (STORY_DURATION_MS / storySpeed);
+  storyPlayStartTime = null;
+
+  // Update polyline to scrubber position
+  if (storyFullRoute.length > 1 && storyAnimPolyline) {
+    const showPts = Math.max(1, Math.ceil(storyProgress * storyFullRoute.length));
+    storyAnimPolyline.setLatLngs(storyFullRoute.slice(0, showPts).map(p => [p.lat, p.lng]));
+  }
+
+  // Sync photo highlights to new position
+  if (storyFullRoute.length > 0) {
+    const routeIdx = Math.floor(storyProgress * (storyFullRoute.length - 1));
+    // Reset all
+    document.querySelectorAll('.story-photo-card').forEach(el => el.classList.remove('active'));
+    storyActivePhoto   = -1;
+    storyLastActivated = -1;
+    storyPhotoRouteIdxs.forEach((photoRouteIdx, photoIdx) => {
+      if (photoRouteIdx <= routeIdx) {
+        setStoryActivePhotoQuiet(photoIdx);
+        storyActivePhoto = photoIdx;
+      }
+    });
+    // Highlight the last one
+    if (storyActivePhoto >= 0) {
+      const el = document.getElementById(`story-photo-card-${storyActivePhoto}`);
+      if (el) el.classList.add('active');
+    }
+  }
+
+  if (wasPlaying) {
+    storyPlaying = true;
+    storyPlayRAF = requestAnimationFrame(storyRAFLoop);
+  }
+});
+
+document.querySelectorAll('.story-view-btn').forEach(btn => {
+  btn.addEventListener('click', function() {
+    const view = this.dataset.view;
+    storySetActiveViewBtn(view);
+    if (view === 'carousel') storyCarouselIdx = Math.max(0, storyActivePhoto);
+    storyRenderGallery(view);
+  });
+});
+
+document.getElementById('story-info-desc').addEventListener('blur', async function() {
+  if (!storyWalk) return;
+  const desc = this.value.trim() || null;
+  if (desc !== storyWalk.description) {
+    storyWalk.description = desc;
+    await updateWalk(storyWalk.id, { description: desc }).catch(console.error);
+  }
+});
 
 /* ════════════════════════════════════════════════════════════════
    EVENT LISTENERS
