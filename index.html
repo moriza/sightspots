@@ -109,6 +109,90 @@
     color: var(--text);
     letter-spacing: -0.4px;
   }
+  .device-id-btn {
+    margin-left: auto;
+    background: none;
+    border: none;
+    padding: 6px;
+    cursor: pointer;
+    color: var(--text-lt);
+    font-size: 18px;
+    line-height: 1;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .device-id-btn:active { opacity: 0.6; }
+
+  /* Device ID bottom sheet */
+  .device-id-sheet-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.4);
+    z-index: 9999;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .device-id-sheet-overlay.open {
+    display: flex;
+  }
+  .device-id-sheet {
+    background: #fff;
+    border-radius: 20px 20px 0 0;
+    padding: 28px 24px 40px;
+    width: 100%;
+    max-width: 480px;
+    box-shadow: 0 -4px 24px rgba(0,0,0,0.12);
+  }
+  .device-id-sheet h3 {
+    font-size: 16px;
+    font-weight: 700;
+    margin: 0 0 6px;
+    color: var(--text);
+  }
+  .device-id-sheet p {
+    font-size: 12px;
+    color: var(--text-lt);
+    margin: 0 0 16px;
+  }
+  .device-id-value {
+    background: #F3F4F6;
+    border: 1px solid #E5E7EB;
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-family: monospace;
+    font-size: 13px;
+    color: #1F2937;
+    word-break: break-all;
+    margin-bottom: 14px;
+  }
+  .device-id-copy-btn {
+    width: 100%;
+    padding: 14px;
+    background: #111;
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .device-id-copy-btn.copied {
+    background: #34c759;
+  }
+  .device-id-close-btn {
+    width: 100%;
+    padding: 12px;
+    background: none;
+    border: none;
+    color: var(--text-lt);
+    font-size: 15px;
+    cursor: pointer;
+    margin-top: 6px;
+  }
 
   /* Start Walk Button */
   .start-walk-btn {
@@ -1596,6 +1680,18 @@
     <div class="history-header">
       <img src="public/modomatic-logo.png" class="brand-logo" alt="SightSpots">
       <span class="header-app-name">SightSpot</span>
+      <button class="device-id-btn" id="device-id-btn" title="Device ID">ⓘ</button>
+    </div>
+
+    <!-- Device ID bottom sheet -->
+    <div class="device-id-sheet-overlay" id="device-id-overlay">
+      <div class="device-id-sheet">
+        <h3>Your Device ID</h3>
+        <p>Share this with the admin to link your walks to your account.</p>
+        <div class="device-id-value" id="device-id-value">—</div>
+        <button class="device-id-copy-btn" id="device-id-copy-btn">Copy Device ID</button>
+        <button class="device-id-close-btn" id="device-id-close-btn">Close</button>
+      </div>
     </div>
 
     <button id="start-walk-btn" class="start-walk-btn">
@@ -3623,6 +3719,67 @@ document.getElementById('story-m-speed-btn').addEventListener('click', function(
    EVENT LISTENERS
 ════════════════════════════════════════════════════════════════ */
 document.getElementById('start-walk-btn').addEventListener('click', startWalk);
+
+/* ── Device ID sheet ───────────────────────────────────────── */
+(function () {
+  const btn      = document.getElementById('device-id-btn');
+  const overlay  = document.getElementById('device-id-overlay');
+  const valueEl  = document.getElementById('device-id-value');
+  const copyBtn  = document.getElementById('device-id-copy-btn');
+  const closeBtn = document.getElementById('device-id-close-btn');
+
+  btn.addEventListener('click', () => {
+    valueEl.textContent = DEVICE_ID;
+    overlay.classList.add('open');
+  });
+
+  function showCopiedFeedback() {
+    copyBtn.textContent = '✓ Copied!';
+    copyBtn.classList.add('copied');
+    setTimeout(() => {
+      copyBtn.textContent = 'Copy Device ID';
+      copyBtn.classList.remove('copied');
+    }, 2000);
+  }
+
+  copyBtn.addEventListener('click', () => {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(DEVICE_ID)
+        .then(showCopiedFeedback)
+        .catch(() => {
+          // Fallback for restricted environments
+          try {
+            const ta = document.createElement('textarea');
+            ta.value = DEVICE_ID;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.focus();
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+          } catch(e) {}
+          showCopiedFeedback();
+        });
+    } else {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = DEVICE_ID;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      } catch(e) {}
+      showCopiedFeedback();
+    }
+  });
+
+  closeBtn.addEventListener('click', () => overlay.classList.remove('open'));
+  overlay.addEventListener('click', e => { if (e.target === overlay) overlay.classList.remove('open'); });
+})();
 document.getElementById('end-walk-btn').addEventListener('click', endWalk);
 document.getElementById('detail-back-btn').addEventListener('click', () => {
   if (detailMap) { detailMap.remove(); detailMap = null; }
