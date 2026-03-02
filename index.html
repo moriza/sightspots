@@ -115,9 +115,6 @@
     border: none;
     padding: 6px;
     cursor: pointer;
-    color: var(--text-lt);
-    font-size: 18px;
-    line-height: 1;
     border-radius: 50%;
     display: flex;
     align-items: center;
@@ -1812,7 +1809,12 @@
     <div class="history-header">
       <img src="public/modomatic-logo.png" class="brand-logo" alt="SightSpots">
       <span class="header-app-name">SightSpot</span>
-      <button class="device-id-btn" id="device-id-btn" title="Device ID">ⓘ</button>
+      <button class="device-id-btn" id="device-id-btn" title="Device ID">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="8" r="4" stroke="#1F2937" stroke-width="1.7"/>
+          <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" stroke="#1F2937" stroke-width="1.7" stroke-linecap="round"/>
+        </svg>
+      </button>
     </div>
 
     <!-- Device ID bottom sheet -->
