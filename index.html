@@ -193,6 +193,44 @@
     cursor: pointer;
     margin-top: 6px;
   }
+  .device-id-alias-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    display: block;
+    margin-bottom: 6px;
+  }
+  .device-id-alias-input {
+    width: 100%;
+    padding: 11px 14px;
+    border: 1px solid #E5E7EB;
+    border-radius: 10px;
+    font-size: 15px;
+    color: #1F2937;
+    background: #fff;
+    box-sizing: border-box;
+    margin-bottom: 6px;
+    outline: none;
+  }
+  .device-id-alias-input:focus { border-color: #111; }
+  .device-id-alias-save-btn {
+    width: 100%;
+    padding: 12px;
+    background: #F3F4F6;
+    color: #111;
+    border: none;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-bottom: 14px;
+  }
+  .device-id-alias-save-btn.saved { background: #D1FAE5; color: #059669; }
+  .device-id-divider {
+    border: none;
+    border-top: 1px solid #E5E7EB;
+    margin: 4px 0 16px;
+  }
 
   /* Start Walk Button */
   .start-walk-btn {
@@ -373,6 +411,16 @@
     font-weight: 500;
     padding: 3px 8px;
     border-radius: 6px;
+  }
+
+  /* Creator name on walk card */
+  .walk-card-creator {
+    font-size: 11px;
+    color: var(--text-lt);
+    margin-top: 6px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
   }
 
   /* Shared badge on walk card */
@@ -1329,15 +1377,28 @@
     display: none;
     position: absolute;
     top: 12px; right: 12px;
-    width: 44px; height: 44px;
-    border-radius: 22px;
+    width: 64px;
+    height: auto;
+    min-height: 60px;
+    padding: 10px 8px 8px;
+    border-radius: 14px;
     background: rgba(255,255,255,0.95);
     border: 1px solid var(--border);
     box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+    flex-direction: column;
     align-items: center; justify-content: center;
+    gap: 4px;
     cursor: pointer;
     z-index: 20;
     flex-shrink: 0;
+  }
+  .story-m-mode-label {
+    font-size: 10px;
+    font-weight: 600;
+    color: #111;
+    line-height: 1.1;
+    text-align: center;
+    pointer-events: none;
   }
 
   /* Photo card — slides up from bottom (map mode) */
@@ -1413,7 +1474,7 @@
     display: none;
     position: absolute;
     top: 64px; right: 12px;
-    width: 120px; height: 88px;
+    width: 120px; height: 240px;
     border-radius: 10px;
     border: 2px solid rgba(255,255,255,0.85);
     box-shadow: 0 3px 14px rgba(0,0,0,0.22);
@@ -1757,8 +1818,18 @@
     <!-- Device ID bottom sheet -->
     <div class="device-id-sheet-overlay" id="device-id-overlay">
       <div class="device-id-sheet">
-        <h3>Your Device ID</h3>
-        <p>Share this with the admin to link your walks to your account.</p>
+        <h3>Your Device</h3>
+
+        <!-- Alias section -->
+        <label class="device-id-alias-label" for="device-id-alias-input">Your name</label>
+        <input class="device-id-alias-input" id="device-id-alias-input"
+               type="text" placeholder="e.g. Sarah" maxlength="30" autocomplete="off">
+        <button class="device-id-alias-save-btn" id="device-id-alias-save-btn">Save name</button>
+
+        <hr class="device-id-divider">
+
+        <!-- Device ID section -->
+        <p>Share this ID with the admin to link your walks.</p>
         <div class="device-id-value" id="device-id-value">—</div>
         <button class="device-id-copy-btn" id="device-id-copy-btn">Copy Device ID</button>
         <button class="device-id-close-btn" id="device-id-close-btn">Close</button>
@@ -1833,9 +1904,10 @@
     <div id="detail-map"></div>
 
     <div class="detail-header">
-      <button class="back-btn" id="detail-back-btn" aria-label="Go back">
-        <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
-          <path d="M11.25 4.5L6.75 9l4.5 4.5" stroke="#1F2937" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      <button class="back-btn" id="detail-back-btn" aria-label="Go home">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+          <path d="M3 12L12 3l9 9" stroke="#1F2937" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M5 10v9a1 1 0 001 1h4v-5h4v5h4a1 1 0 001-1v-9" stroke="#1F2937" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
       </button>
       <div class="detail-title-wrap" id="detail-title-wrap">
@@ -1870,9 +1942,9 @@
           <span class="detail-stat-lbl">Photos</span>
         </div>
       </div>
-      <div id="detail-camera-roll-area"></div>
       <div id="detail-share-area"></div>
       <div id="detail-story-area"></div>
+      <div id="detail-camera-roll-area"></div>
     </div>
   </div>
 
@@ -2135,6 +2207,8 @@ if (!localStorage.getItem('device_id')) {
 }
 const DEVICE_ID = localStorage.getItem('device_id');
 
+function getAlias() { return localStorage.getItem('user_alias') || null; }
+
 /* ════════════════════════════════════════════════════════════════
    STATE
 ════════════════════════════════════════════════════════════════ */
@@ -2201,8 +2275,9 @@ function normalizeWalk(row) {
     photo_count: row.photo_count || 0,
     route:       row.route       || [],
     uploaded:    row.uploaded    || false,
-    isShared:    row.is_shared   || false,
-    deviceId:    row.device_id   || null
+    isShared:     row.is_shared    || false,
+    deviceId:     row.device_id    || null,
+    creatorName:  row.creator_name || null
   };
 }
 
@@ -2233,15 +2308,16 @@ async function getWalks() {
 
 async function addWalk(walk) {
   const { error } = await sb.from('walks').insert({
-    id:          walk.id,
-    device_id:   DEVICE_ID,
-    started_at:  walk.startTime,
-    ended_at:    walk.endTime,
-    duration:    Math.round((new Date(walk.endTime) - new Date(walk.startTime)) / 1000),
-    distance:    calcDistance(walk.route),
-    photo_count: walk.photoIds.length,
-    route:       walk.route,
-    uploaded:    false
+    id:           walk.id,
+    device_id:    DEVICE_ID,
+    creator_name: getAlias(),
+    started_at:   walk.startTime,
+    ended_at:     walk.endTime,
+    duration:     Math.round((new Date(walk.endTime) - new Date(walk.startTime)) / 1000),
+    distance:     calcDistance(walk.route),
+    photo_count:  walk.photoIds.length,
+    route:        walk.route,
+    uploaded:     false
   });
   if (error) throw error;
 }
@@ -2464,6 +2540,13 @@ async function renderHistory() {
           </div>
           ${sharedBadge}
         </div>
+        <div class="walk-card-creator">
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="8" r="4" stroke="#9CA3AF" stroke-width="1.8"/>
+            <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" stroke="#9CA3AF" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+          ${walk.creatorName || 'Anonymous'}
+        </div>
       </div>`;
   });
   html += '</div>'; // close .walk-cards-grid
@@ -2515,10 +2598,11 @@ async function startWalk() {
   //    reference it via foreign key during the walk
   try {
     await sb.from('walks').insert({
-      id:         activeWalk.id,
-      device_id:  DEVICE_ID,
-      started_at: activeWalk.startTime,
-      uploaded:   false
+      id:           activeWalk.id,
+      device_id:    DEVICE_ID,
+      creator_name: getAlias(),
+      started_at:   activeWalk.startTime,
+      uploaded:     false
     });
   } catch (err) {
     console.error('Failed to create walk stub:', err);
@@ -2756,41 +2840,41 @@ async function savePhotosToCameraRoll(walk) {
   const photos = await getPhotosByWalkId(walk.id);
   if (photos.length === 0) { alert('No photos to save.'); return; }
 
-  const canShare = !!(navigator.share && navigator.canShare);
-
-  for (let i = 0; i < photos.length; i++) {
-    const photo = photos[i];
-
+  // Build all File objects first
+  const files = await Promise.all(photos.map(async photo => {
     const date     = new Date(photo.timestamp);
     const dateStr  = date.toISOString().slice(0, 10);
     const timeStr  = date.toTimeString().slice(0, 8).replace(/:/g, '-');
     const latStr   = photo.lat.toFixed(6);
     const lngStr   = photo.lng.toFixed(6);
     const filename = `sightspots_${dateStr}_${timeStr}_${latStr}_${lngStr}.jpg`;
+    const blob     = await fetch(photo.url).then(r => r.blob());
+    return new File([blob], filename, { type: 'image/jpeg' });
+  }));
 
-    // Fetch blob from Supabase Storage public URL
-    const blob = await fetch(photo.url).then(r => r.blob());
-    const file = new File([blob], filename, { type: 'image/jpeg' });
-
-    if (canShare && navigator.canShare({ files: [file] })) {
-      try {
-        await navigator.share({ files: [file], title: 'SightSpots photo' });
-      } catch (err) {
-        if (err.name !== 'AbortError') console.warn('Share error:', err);
-      }
-      if (i < photos.length - 1) await new Promise(r => setTimeout(r, 600));
-    } else {
-      const url = URL.createObjectURL(blob);
-      const a   = document.createElement('a');
-      a.href     = url;
-      a.download = filename;
-      a.style.display = 'none';
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-      if (i < photos.length - 1) await new Promise(r => setTimeout(r, 800));
+  // Try sharing all files at once (iOS share sheet)
+  if (navigator.share && navigator.canShare && navigator.canShare({ files })) {
+    try {
+      await navigator.share({ files, title: 'SightSpots photos' });
+      return;
+    } catch (err) {
+      if (err.name === 'AbortError') return; // user cancelled
+      console.warn('Share failed, falling back to download:', err);
     }
+  }
+
+  // Fallback: trigger individual anchor downloads
+  for (const file of files) {
+    const url = URL.createObjectURL(file);
+    const a   = document.createElement('a');
+    a.href     = url;
+    a.download = file.name;
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    await new Promise(r => setTimeout(r, 800));
   }
 }
 
@@ -3644,14 +3728,18 @@ function storyMUpdateModeBtn() {
   if (!btn) return;
   if (storyMobileMode === 'map') {
     btn.title = 'Switch to Photo mode';
-    btn.innerHTML = `<svg width="20" height="20" viewBox="0 0 100 100" fill="#111">
-      <path d="m89.5 26.602h-12.398l-2.1992-12.5c-0.39844-2.1016-1.5-4-3.3008-5.1992-1.8008-1.1992-3.8984-1.6992-6-1.3008l-56.402 9.8984c-4.3984 0.80078-7.3008 4.8984-6.5 9.3008l8.6992 49.102c0.39844 2.1016 1.6016 3.8984 3.3008 5.1992 1.3984 1 2.8984 1.5 4.6016 1.5 0.5 0 1 0 1.3984-0.10156l3.5-0.60156v2.6992c0 4.3984 3.6016 8 8 8h57.301c4.3984 0 8-3.6016 8-8v-49.898c0-4.5-3.6016-8.0977-8-8.0977zm-4.6016 17.199c0 2.8008-2.1992 5-5 5-2.8008 0-5-2.1992-5-5s2.1992-5 5-5c2.7031 0 5 2.3008 5 5zm-65.5 32.098c-0.5 0.10156-0.89844-0.10156-1-0.19922-0.19922-0.10156-0.5-0.39844-0.60156-0.89844l-8.5977-49.102c-0.10156-0.80078 0.39844-1.5 1.1016-1.6016l56.398-10h0.19922c0.39844 0 0.69922 0.19922 0.80078 0.30078 0.19922 0.10156 0.5 0.39844 0.60156 0.89844l2 11.398-38.102 0.003907c-4.3984 0-8 3.6016-8 8v40.398zm70.102 10h-57.301c-0.80078 0-1.3984-0.60156-1.3984-1.3984v-13.602l18.699-21.5c0.5-0.60156 1.3984-0.60156 1.8984 0l11.602 13.203c0.19922 0.19922 0.30078 0.5 0.19922 0.80078l-1.5 6.8008c-0.10156 0.5 0.5 0.80078 0.80078 0.39844l11.602-12.699c0.39844-0.39844 1-0.39844 1.3008 0l15.398 16.898v9.6992c0 0.80078-0.60156 1.3984-1.3008 1.3984z"/>
-    </svg>`;
+    btn.innerHTML = `
+      <svg width="28" height="28" viewBox="0 0 100 100" fill="#111">
+        <path d="m89.5 26.602h-12.398l-2.1992-12.5c-0.39844-2.1016-1.5-4-3.3008-5.1992-1.8008-1.1992-3.8984-1.6992-6-1.3008l-56.402 9.8984c-4.3984 0.80078-7.3008 4.8984-6.5 9.3008l8.6992 49.102c0.39844 2.1016 1.6016 3.8984 3.3008 5.1992 1.3984 1 2.8984 1.5 4.6016 1.5 0.5 0 1 0 1.3984-0.10156l3.5-0.60156v2.6992c0 4.3984 3.6016 8 8 8h57.301c4.3984 0 8-3.6016 8-8v-49.898c0-4.5-3.6016-8.0977-8-8.0977zm-4.6016 17.199c0 2.8008-2.1992 5-5 5-2.8008 0-5-2.1992-5-5s2.1992-5 5-5c2.7031 0 5 2.3008 5 5zm-65.5 32.098c-0.5 0.10156-0.89844-0.10156-1-0.19922-0.19922-0.10156-0.5-0.39844-0.60156-0.89844l-8.5977-49.102c-0.10156-0.80078 0.39844-1.5 1.1016-1.6016l56.398-10h0.19922c0.39844 0 0.69922 0.19922 0.80078 0.30078 0.19922 0.10156 0.5 0.39844 0.60156 0.89844l2 11.398-38.102 0.003907c-4.3984 0-8 3.6016-8 8v40.398zm70.102 10h-57.301c-0.80078 0-1.3984-0.60156-1.3984-1.3984v-13.602l18.699-21.5c0.5-0.60156 1.3984-0.60156 1.8984 0l11.602 13.203c0.19922 0.19922 0.30078 0.5 0.19922 0.80078l-1.5 6.8008c-0.10156 0.5 0.5 0.80078 0.80078 0.39844l11.602-12.699c0.39844-0.39844 1-0.39844 1.3008 0l15.398 16.898v9.6992c0 0.80078-0.60156 1.3984-1.3008 1.3984z"/>
+      </svg>
+      <span class="story-m-mode-label">Photo<br>view</span>`;
   } else {
     btn.title = 'Back to Map';
-    btn.innerHTML = `<svg width="26" height="26" viewBox="0 0 100 100" fill="#111">
-      <path d="m60 66c0 3.7695 2.1211 7.2188 5.4805 8.9219 3.3633 1.7031 7.3984 1.3711 10.438-0.85938 3.0352-2.2305 4.5625-5.9805 3.9492-9.6992-0.61719-3.7148-3.2734-6.7734-6.8672-7.9023v-19.301c-0.015625-4.8555-3.4688-9.0234-8.2383-9.9414s-9.5234 1.668-11.34 6.1719l-12.422 31c-0.75781 1.8203-2.6914 2.8594-4.625 2.4844-1.9375-0.37109-3.3477-2.0547-3.375-4.0234v-19.312c4.7109-1.4805 7.6328-6.1758 6.8828-11.055-0.74609-4.8828-4.9453-8.4844-9.8828-8.4844s-9.1367 3.6016-9.8828 8.4844c-0.75 4.8789 2.1719 9.5742 6.8828 11.055v19.301c0.015625 4.8555 3.4688 9.0234 8.2383 9.9414s9.5234-1.668 11.34-6.1719l12.398-31h0.003907c0.75781-1.8203 2.6914-2.8594 4.625-2.4844 1.9375 0.37109 3.3477 2.0547 3.375 4.0234v19.312c-4.1602 1.3164-6.9844 5.1758-6.9805 9.5391zm-30-36c1.6172 0 3.0781 0.97266 3.6953 2.4688 0.62109 1.4961 0.27734 3.2148-0.86719 4.3594s-2.8633 1.4883-4.3594 0.86719c-1.4961-0.61719-2.4688-2.0781-2.4688-3.6953 0-2.2109 1.7891-4 4-4zm40 40c-1.6172 0-3.0781-0.97266-3.6953-2.4688-0.62109-1.4961-0.27734-3.2148 0.86719-4.3594s2.8633-1.4883 4.3594-0.86719c1.4961 0.61719 2.4688 2.0781 2.4688 3.6953 0 1.0625-0.42188 2.0781-1.1719 2.8281s-1.7656 1.1719-2.8281 1.1719z"/>
-    </svg>`;
+    btn.innerHTML = `
+      <svg width="30" height="30" viewBox="0 0 100 100" fill="#111">
+        <path d="m60 66c0 3.7695 2.1211 7.2188 5.4805 8.9219 3.3633 1.7031 7.3984 1.3711 10.438-0.85938 3.0352-2.2305 4.5625-5.9805 3.9492-9.6992-0.61719-3.7148-3.2734-6.7734-6.8672-7.9023v-19.301c-0.015625-4.8555-3.4688-9.0234-8.2383-9.9414s-9.5234 1.668-11.34 6.1719l-12.422 31c-0.75781 1.8203-2.6914 2.8594-4.625 2.4844-1.9375-0.37109-3.3477-2.0547-3.375-4.0234v-19.312c4.7109-1.4805 7.6328-6.1758 6.8828-11.055-0.74609-4.8828-4.9453-8.4844-9.8828-8.4844s-9.1367 3.6016-9.8828 8.4844c-0.75 4.8789 2.1719 9.5742 6.8828 11.055v19.301c0.015625 4.8555 3.4688 9.0234 8.2383 9.9414s9.5234-1.668 11.34-6.1719l12.398-31h0.003907c0.75781-1.8203 2.6914-2.8594 4.625-2.4844 1.9375 0.37109 3.3477 2.0547 3.375 4.0234v19.312c-4.1602 1.3164-6.9844 5.1758-6.9805 9.5391zm-30-36c1.6172 0 3.0781 0.97266 3.6953 2.4688 0.62109 1.4961 0.27734 3.2148-0.86719 4.3594s-2.8633 1.4883-4.3594 0.86719c-1.4961-0.61719-2.4688-2.0781-2.4688-3.6953 0-2.2109 1.7891-4 4-4zm40 40c-1.6172 0-3.0781-0.97266-3.6953-2.4688-0.62109-1.4961-0.27734-3.2148 0.86719-4.3594s2.8633-1.4883 4.3594-0.86719c1.4961 0.61719 2.4688 2.0781 2.4688 3.6953 0 1.0625-0.42188 2.0781-1.1719 2.8281s-1.7656 1.1719-2.8281 1.1719z"/>
+      </svg>
+      <span class="story-m-mode-label">Map<br>view</span>`;
   }
 }
 
@@ -3858,9 +3946,31 @@ document.getElementById('start-walk-btn').addEventListener('click', startWalk);
   const copyBtn  = document.getElementById('device-id-copy-btn');
   const closeBtn = document.getElementById('device-id-close-btn');
 
+  const aliasInput   = document.getElementById('device-id-alias-input');
+  const aliasSaveBtn = document.getElementById('device-id-alias-save-btn');
+
   btn.addEventListener('click', () => {
-    valueEl.textContent = DEVICE_ID;
+    valueEl.textContent  = DEVICE_ID;
+    aliasInput.value     = getAlias() || '';
     overlay.classList.add('open');
+  });
+
+  aliasSaveBtn.addEventListener('click', async () => {
+    const name = aliasInput.value.trim() || null;
+    localStorage.setItem('user_alias', name || '');
+    // Update all walks belonging to this device
+    try {
+      await sb.from('walks')
+        .update({ creator_name: name })
+        .eq('device_id', DEVICE_ID);
+    } catch(err) { console.error('Alias update failed:', err); }
+    aliasSaveBtn.textContent = '✓ Saved!';
+    aliasSaveBtn.classList.add('saved');
+    setTimeout(() => {
+      aliasSaveBtn.textContent = 'Save name';
+      aliasSaveBtn.classList.remove('saved');
+    }, 2000);
+    renderWalkList(); // refresh cards
   });
 
   function showCopiedFeedback() {
