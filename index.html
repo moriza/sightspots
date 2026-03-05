@@ -3,7 +3,56 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>SightSpots</title>
+
+<!-- ── Primary SEO ───────────────────────────────────────────── -->
+<title>SightSpots — Record Walks, Capture Places, Relive Stories</title>
+<meta name="description" content="SightSpots lets you record walks, snap geotagged photos along the way, and replay your journey as an interactive story on the map. Your walks, beautifully remembered.">
+<meta name="keywords" content="walk recorder, geotagged photos, walk story, map journey, photo walk, location photos, outdoor app, walking app">
+<meta name="author" content="Modomatic">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://modomatic.com/sightspot">
+
+<!-- ── Open Graph — social sharing (Facebook, LinkedIn, WhatsApp) -->
+<meta property="og:type"        content="website">
+<meta property="og:url"         content="https://modomatic.com/sightspot">
+<meta property="og:site_name"   content="SightSpots">
+<meta property="og:title"       content="SightSpots — Record Walks, Capture Places, Relive Stories">
+<meta property="og:description" content="Record your walks, snap geotagged photos along the way, and replay your journey as an interactive story on the map.">
+<meta property="og:image"       content="https://modomatic.com/sightspot/public/SEO_1.png">
+<meta property="og:image:alt"   content="SightSpots app — walk stories on a map">
+<meta property="og:locale"      content="en_US">
+
+<!-- ── Twitter / X Card ─────────────────────────────────────── -->
+<meta name="twitter:card"        content="summary_large_image">
+<meta name="twitter:url"         content="https://modomatic.com/sightspot">
+<meta name="twitter:title"       content="SightSpots — Record Walks, Capture Places, Relive Stories">
+<meta name="twitter:description" content="Record your walks, snap geotagged photos along the way, and replay your journey as an interactive story on the map.">
+<meta name="twitter:image"       content="https://modomatic.com/sightspot/public/SEO_2.png">
+<meta name="twitter:image:alt"   content="SightSpots app — walk stories on a map">
+
+<!-- ── PWA & Mobile ─────────────────────────────────────────── -->
+<meta name="theme-color" content="#111111">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SightSpots">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="application-name" content="SightSpots">
+
+<!-- ── Structured Data (JSON-LD) ────────────────────────────── -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "SightSpots",
+  "url": "https://modomatic.com/sightspot",
+  "description": "Record your walks, snap geotagged photos along the way, and replay your journey as an interactive story on the map.",
+  "applicationCategory": "LifestyleApplication",
+  "operatingSystem": "iOS, Android, Web",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+  "author": { "@type": "Organization", "name": "Modomatic", "url": "https://modomatic.com" },
+  "image": "https://modomatic.com/sightspot/public/SEO_1.png"
+}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -108,6 +157,125 @@
     font-weight: 700;
     color: var(--text);
     letter-spacing: -0.4px;
+  }
+  .device-id-btn {
+    margin-left: auto;
+    background: none;
+    border: none;
+    padding: 6px;
+    cursor: pointer;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .device-id-btn:active { opacity: 0.6; }
+
+  /* Device ID bottom sheet */
+  .device-id-sheet-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.4);
+    z-index: 9999;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .device-id-sheet-overlay.open {
+    display: flex;
+  }
+  .device-id-sheet {
+    background: #fff;
+    border-radius: 20px 20px 0 0;
+    padding: 28px 24px 40px;
+    width: 100%;
+    max-width: 480px;
+    box-shadow: 0 -4px 24px rgba(0,0,0,0.12);
+  }
+  .device-id-sheet h3 {
+    font-size: 16px;
+    font-weight: 700;
+    margin: 0 0 6px;
+    color: var(--text);
+  }
+  .device-id-sheet p {
+    font-size: 12px;
+    color: var(--text-lt);
+    margin: 0 0 16px;
+  }
+  .device-id-value {
+    background: #F3F4F6;
+    border: 1px solid #E5E7EB;
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-family: monospace;
+    font-size: 13px;
+    color: #1F2937;
+    word-break: break-all;
+    margin-bottom: 14px;
+  }
+  .device-id-copy-btn {
+    width: 100%;
+    padding: 14px;
+    background: #111;
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .device-id-copy-btn.copied {
+    background: #34c759;
+  }
+  .device-id-close-btn {
+    width: 100%;
+    padding: 12px;
+    background: none;
+    border: none;
+    color: var(--text-lt);
+    font-size: 15px;
+    cursor: pointer;
+    margin-top: 6px;
+  }
+  .device-id-alias-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    display: block;
+    margin-bottom: 6px;
+  }
+  .device-id-alias-input {
+    width: 100%;
+    padding: 11px 14px;
+    border: 1px solid #E5E7EB;
+    border-radius: 10px;
+    font-size: 15px;
+    color: #1F2937;
+    background: #fff;
+    box-sizing: border-box;
+    margin-bottom: 6px;
+    outline: none;
+  }
+  .device-id-alias-input:focus { border-color: #111; }
+  .device-id-alias-save-btn {
+    width: 100%;
+    padding: 12px;
+    background: #F3F4F6;
+    color: #111;
+    border: none;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-bottom: 14px;
+  }
+  .device-id-alias-save-btn.saved { background: #D1FAE5; color: #059669; }
+  .device-id-divider {
+    border: none;
+    border-top: 1px solid #E5E7EB;
+    margin: 4px 0 16px;
   }
 
   /* Start Walk Button */
@@ -291,6 +459,151 @@
     border-radius: 6px;
   }
 
+  /* Creator name on walk card */
+  .walk-card-creator {
+    font-size: 11px;
+    color: var(--text-lt);
+    margin-top: 6px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  /* Shared badge on walk card */
+  .walk-shared-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 10px;
+    font-weight: 600;
+    color: #059669;
+    background: #ECFDF5;
+    border: 1px solid #A7F3D0;
+    border-radius: 5px;
+    padding: 2px 7px;
+  }
+
+  /* Local-only badge on walk card */
+  .walk-local-badge {
+    display: inline-flex;
+    align-items: center;
+    font-size: 10px;
+    font-weight: 600;
+    color: #6B7280;
+    background: #F3F4F6;
+    border: 1px solid #E5E7EB;
+    border-radius: 5px;
+    padding: 2px 7px;
+  }
+
+  /* Share toggle row in detail screen */
+  .detail-share-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 0 10px;
+    border-top: 1px solid var(--border);
+    margin-top: 6px;
+  }
+  .detail-share-text {}
+  .detail-share-label {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    display: block;
+  }
+  .detail-share-sub {
+    font-size: 12px;
+    color: var(--text-lt);
+    display: block;
+    margin-top: 2px;
+  }
+  .share-toggle {
+    position: relative;
+    width: 44px;
+    height: 26px;
+    flex-shrink: 0;
+  }
+  .share-toggle input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+    position: absolute;
+  }
+  .share-toggle-slider {
+    position: absolute;
+    inset: 0;
+    background: #D1D5DB;
+    border-radius: 13px;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .share-toggle-slider::before {
+    content: '';
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    left: 3px;
+    top: 3px;
+    background: white;
+    border-radius: 50%;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    transition: transform 0.2s;
+  }
+  .share-toggle input:checked + .share-toggle-slider { background: #111; }
+  .share-toggle input:checked + .share-toggle-slider::before { transform: translateX(18px); }
+
+  /* ── Desktop history layout (≥ 900px) ───────────────────────── */
+  @media (min-width: 900px) {
+    #app {
+      max-width: 100%;
+      box-shadow: none;
+    }
+    /* Header */
+    .history-header {
+      padding: 18px 48px;
+    }
+    .header-app-name {
+      font-size: 20px;
+    }
+    /* Hide mobile-only Start Walk button */
+    .start-walk-btn {
+      display: none;
+    }
+    /* Walk list */
+    .walk-list-wrap {
+      max-width: 1140px;
+      margin: 0 auto;
+      width: 100%;
+      padding: 36px 48px 48px;
+    }
+    .walk-list-label {
+      font-size: 12px;
+      margin-bottom: 20px;
+      padding: 0 0 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    /* Responsive grid */
+    .walk-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 16px;
+    }
+    .walk-cards-grid .walk-card {
+      margin-bottom: 0;
+    }
+    /* Larger empty state */
+    .empty-state {
+      padding: 100px 32px;
+    }
+    .desktop-empty-msg { display: block !important; }
+    .mobile-empty-msg  { display: none  !important; }
+    /* Detail screen — hide camera roll button, shrink story button */
+    .detail-camera-roll-btn { display: none !important; }
+    .detail-story-btn       { width: auto !important; padding: 10px 20px; align-self: flex-end; }
+    #detail-story-area      { display: flex; justify-content: flex-end; }
+  }
+
   /* ════════════════════════════════════════════════════════════════
      SCREEN 2 — ACTIVE WALK
   ════════════════════════════════════════════════════════════════ */
@@ -356,28 +669,38 @@
     color: var(--red);
     font-size: 13px;
     font-weight: 600;
-    padding: 8px 14px;
-    border-radius: 8px;
+    padding: 0 16px;
+    height: 44px;
+    border-radius: 22px;
     border: 1px solid #FECACA;
-    min-height: 36px;
-    min-width: 76px;
     white-space: nowrap;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.14);
     transition: background 0.12s, transform 0.1s;
-    flex-shrink: 0;
   }
   .end-walk-btn:active { background: #FEE2E2; transform: scale(0.96); }
 
-  /* Camera Button */
-  .camera-btn-wrap {
+  /* Walk bottom bar — End Walk (left) + Camera (right-center) */
+  .walk-bottom-bar {
     position: absolute;
     bottom: 32px;
-    left: 50%;
-    transform: translateX(-50%);
+    left: 0;
+    right: 0;
     z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
   }
+  .walk-bottom-bar > * { pointer-events: auto; }
+  #end-walk-btn {
+    position: absolute;
+    left: 24px;
+  }
+
+  /* Camera Button */
   .camera-btn {
-    width: 64px;
-    height: 64px;
+    width: 80px;
+    height: 80px;
     border-radius: 50%;
     background: #111111;
     display: flex;
@@ -640,6 +963,19 @@
     width: 100%;
   }
   .detail-camera-roll-btn:active { background: #2a2a2a; transform: scale(0.98); }
+  .detail-share-walk-btn {
+    padding: 12px;
+    background: #111111;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+    border-radius: 10px;
+    border: none;
+    min-height: 48px;
+    transition: background 0.12s, transform 0.1s;
+    width: 100%;
+  }
+  .detail-share-walk-btn:active { background: #2a2a2a; transform: scale(0.98); }
 
   /* ════════════════════════════════════════════════════════════════
      END-OF-WALK MODAL
@@ -968,6 +1304,584 @@
     padding: 0; margin: -1px; overflow: hidden;
     clip: rect(0,0,0,0); border: 0;
   }
+
+  /* ════════════════════════════════════════════════════════════════
+     DETAIL — VIEW STORY BUTTON
+  ════════════════════════════════════════════════════════════════ */
+  .detail-story-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    width: 100%;
+    padding: 10px;
+    background: transparent;
+    border: 1.5px solid #111;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #111;
+    min-height: 44px;
+    transition: background 0.12s, transform 0.1s;
+  }
+  .detail-story-btn:active { background: var(--bg-soft); transform: scale(0.98); }
+
+  /* ════════════════════════════════════════════════════════════════
+     STORY OVERLAY
+  ════════════════════════════════════════════════════════════════ */
+  #story-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 500;
+    background: #fff;
+    font-family: var(--font);
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+  }
+  #story-overlay.open { display: flex; flex-direction: column; }
+
+  /* Story header */
+  .story-header {
+    height: 52px;
+    border-bottom: 1px solid var(--border);
+    background: #fff;
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+    gap: 12px;
+    flex-shrink: 0;
+    z-index: 1;
+  }
+  .story-back-btn {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 7px 12px;
+    background: var(--bg-soft);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+    min-height: 36px;
+    flex-shrink: 0;
+  }
+  .story-back-btn:hover { background: var(--border); }
+  #story-header-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+    flex: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Mobile fallback */
+  .story-mobile-msg {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    flex: 1;
+    padding: 40px 32px;
+    text-align: center;
+    gap: 20px;
+  }
+  .story-mobile-msg h2 { font-size: 18px; font-weight: 700; color: var(--text); }
+  .story-mobile-msg p  { font-size: 14px; color: var(--text-lt); line-height: 1.6; }
+  .story-mobile-back-btn {
+    padding: 12px 28px;
+    background: #111;
+    color: #fff;
+    border-radius: 10px;
+    font-family: var(--font);
+    font-size: 14px;
+    font-weight: 600;
+    min-height: 44px;
+    border: none;
+    cursor: pointer;
+  }
+
+  /* Desktop two-panel layout */
+  .story-desktop-layout {
+    flex: 1;
+    display: flex;
+    overflow: hidden;
+    min-height: 0;
+  }
+
+  /* ── Mobile layout (< 900px): map fills full width ─────────── */
+  @media (max-width: 899px) {
+    .story-mobile-msg       { display: none !important; }
+    .story-desktop-layout   { display: flex !important; }
+    .story-left             { width: 100% !important; }
+    .story-right            { display: none !important; }
+    .story-info-card        { display: none !important; }
+    .story-playback-bar     { display: none !important; }
+    /* reveal mobile-only elements */
+    .story-m-chip           { display: flex !important; }
+    .story-m-mode-btn       { display: flex !important; }
+    .story-m-playback       { display: flex !important; }
+    .story-m-photo-card     { display: block !important; }
+  }
+
+  /* ── Mobile elements (hidden on desktop by default) ─────────── */
+
+  /* Info chip — top-left */
+  .story-m-chip {
+    display: none;
+    position: absolute;
+    top: 12px; left: 12px; right: 64px;
+    background: rgba(255,255,255,0.94);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-radius: 20px;
+    padding: 8px 14px;
+    flex-direction: column;
+    gap: 1px;
+    z-index: 20;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+    pointer-events: none;
+  }
+  .story-m-chip-row   { display: flex; align-items: center; gap: 4px; }
+  .story-m-chip-title { font-size: 13px; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .story-m-chip-loc   { font-size: 11px; color: var(--text-lt); }
+
+  /* Push Leaflet zoom control below the info chip on mobile */
+  @media (max-width: 899px) {
+    #story-map .leaflet-top.leaflet-left { top: 68px; }
+  }
+
+  /* Mode toggle — top-right */
+  .story-m-mode-btn {
+    display: none;
+    position: absolute;
+    top: 12px; right: 12px;
+    width: 64px;
+    height: auto;
+    min-height: 60px;
+    padding: 10px 8px 8px;
+    border-radius: 14px;
+    background: rgba(255,255,255,0.95);
+    border: 1px solid var(--border);
+    box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+    flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 4px;
+    cursor: pointer;
+    z-index: 20;
+    flex-shrink: 0;
+  }
+  .story-m-mode-label {
+    font-size: 10px;
+    font-weight: 600;
+    color: #111;
+    line-height: 1.1;
+    text-align: center;
+    pointer-events: none;
+  }
+
+  /* Photo card — slides up from bottom (map mode) */
+  .story-m-photo-card {
+    display: none;
+    position: absolute;
+    bottom: 64px; left: 0; right: 0;
+    background: #fff;
+    border-radius: 18px 18px 0 0;
+    box-shadow: 0 -4px 24px rgba(0,0,0,0.14);
+    transform: translateY(110%);
+    transition: transform 0.32s cubic-bezier(0.32,0.72,0,1);
+    z-index: 20;
+    overflow: hidden;
+  }
+  .story-m-photo-card.open { transform: translateY(0); }
+  .story-m-card-handle {
+    width: 36px; height: 4px;
+    background: var(--border); border-radius: 2px;
+    margin: 10px auto 0;
+  }
+  .story-m-card-img {
+    width: 100%; max-height: 260px;
+    object-fit: cover; display: block; margin-top: 8px;
+  }
+  .story-m-card-footer {
+    display: flex; align-items: center;
+    justify-content: space-between;
+    padding: 10px 16px 16px;
+  }
+  .story-m-card-time   { font-size: 13px; font-weight: 600; color: var(--text); }
+  .story-m-card-coords { font-size: 11px; color: var(--text-lt); font-family: var(--mono); margin-top: 2px; }
+  .story-m-card-close {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: var(--bg-soft); border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; color: var(--text-md); cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  /* Photo overlay — full screen (photo mode) */
+  .story-m-photo-overlay {
+    position: absolute; inset: 0;
+    background: #000; z-index: 15;
+    display: none;
+    flex-direction: column;
+    align-items: center; justify-content: center;
+  }
+  .story-m-photo-overlay.open { display: flex; }
+  .story-m-photo-img {
+    width: 100%; height: 100%;
+    object-fit: contain; display: block;
+  }
+  .story-m-photo-meta {
+    position: absolute; bottom: 72px; left: 0; right: 0;
+    padding: 0 20px 8px;
+  }
+  .story-m-photo-time   { font-size: 13px; font-weight: 600; color: #fff; display: block; }
+  .story-m-photo-coords { font-size: 11px; color: rgba(255,255,255,0.55); font-family: var(--mono); }
+  .story-m-nav-btn {
+    position: absolute; top: 50%; transform: translateY(-50%);
+    width: 44px; height: 44px; border-radius: 50%;
+    background: rgba(255,255,255,0.18); border: none;
+    color: #fff; font-size: 26px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    backdrop-filter: blur(4px); z-index: 2;
+  }
+  .story-m-nav-prev { left: 12px; }
+  .story-m-nav-next { right: 12px; }
+
+  /* Mini-map — floats top-right in photo mode */
+  #story-m-minimap {
+    display: none;
+    position: absolute;
+    top: 64px; right: 12px;
+    width: 120px; height: 240px;
+    border-radius: 10px;
+    border: 2px solid rgba(255,255,255,0.85);
+    box-shadow: 0 3px 14px rgba(0,0,0,0.22);
+    z-index: 20;
+    overflow: hidden;
+    cursor: pointer;
+  }
+
+  /* Mobile dot map pin */
+  .story-m-dot-pin {
+    width: 14px; height: 14px; border-radius: 50%;
+    background: #3B82F6; border: 2.5px solid #fff;
+    box-shadow: 0 1px 5px rgba(0,0,0,0.3);
+    cursor: pointer; transition: transform 0.15s;
+  }
+  .story-m-dot-pin.active {
+    background: #111; transform: scale(1.35);
+  }
+  @keyframes dotPinPulse {
+    0%   { transform: scale(1);    box-shadow: 0 0 0 0   rgba(59,130,246,0.65); }
+    50%  { transform: scale(1.45); box-shadow: 0 0 0 9px rgba(59,130,246,0); }
+    100% { transform: scale(1);    box-shadow: 0 0 0 0   rgba(59,130,246,0); }
+  }
+  .story-m-dot-pin.pulse { animation: dotPinPulse 0.75s ease; }
+
+  /* Mobile playback bar — bottom */
+  .story-m-playback {
+    display: none;
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 64px;
+    background: rgba(255,255,255,0.97);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-top: 1px solid var(--border);
+    align-items: center;
+    padding: 0 12px;
+    gap: 8px;
+    z-index: 25;
+    transition: transform 0.26s ease;
+  }
+  .story-m-playback.minimized { transform: translateY(100%); }
+  .story-m-ctrl-btn {
+    width: 36px; height: 36px; border-radius: 8px;
+    background: #111; color: #fff; border: none; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .story-m-ctrl-btn:hover { background: #333; }
+  .story-m-scrubber-wrap { flex: 1; display: flex; align-items: center; }
+  .story-m-scrubber {
+    width: 100%; height: 4px;
+    -webkit-appearance: none; appearance: none;
+    background: var(--border); border-radius: 2px;
+    cursor: pointer; outline: none;
+  }
+  .story-m-scrubber::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 16px; height: 16px; border-radius: 50%;
+    background: #111; cursor: pointer;
+  }
+  .story-m-scrubber::-moz-range-thumb {
+    width: 16px; height: 16px; border-radius: 50%;
+    border: none; background: #111; cursor: pointer;
+  }
+  .story-m-speed-btn {
+    min-width: 36px; height: 36px; padding: 0 7px;
+    background: var(--bg-soft); border: 1px solid var(--border);
+    border-radius: 8px; font-family: var(--font);
+    font-size: 12px; font-weight: 600; color: var(--text);
+    cursor: pointer; flex-shrink: 0;
+  }
+  .story-m-minimize-btn {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: var(--bg-soft); border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; flex-shrink: 0; font-size: 14px; color: var(--text-md);
+    line-height: 1;
+  }
+
+  /* Floating play pill — shown when bar is minimized */
+  .story-m-play-pill {
+    display: none;
+    position: absolute;
+    bottom: 20px; right: 16px;
+    width: 52px; height: 52px; border-radius: 50%;
+    background: #111; color: #fff; border: none; cursor: pointer;
+    align-items: center; justify-content: center;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.28);
+    z-index: 26;
+    transition: transform 0.12s;
+  }
+  .story-m-play-pill:active { transform: scale(0.93); }
+
+  /* ── Left panel (map) ──────────────────────────────────────── */
+  .story-left {
+    width: 60%;
+    position: relative;
+    flex-shrink: 0;
+  }
+  #story-map {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+  }
+
+  /* Info card */
+  .story-info-card {
+    position: absolute;
+    bottom: 80px;
+    left: 16px;
+    width: 268px;
+    background: rgba(255,255,255,0.93);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-radius: 12px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.14), 0 1px 4px rgba(0,0,0,0.07);
+    padding: 14px 16px 12px;
+    z-index: 10;
+  }
+  .story-info-location {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 8px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .story-info-date {
+    font-size: 11px;
+    color: var(--text-lt);
+    margin-bottom: 10px;
+  }
+  .story-info-stats {
+    display: flex;
+    gap: 14px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+  .story-info-stat { display: flex; flex-direction: column; gap: 1px; }
+  .story-info-stat-val { font-size: 13px; font-weight: 600; color: var(--text); }
+  .story-info-stat-lbl { font-size: 10px; color: var(--text-lt); text-transform: uppercase; letter-spacing: 0.05em; }
+  .story-info-desc {
+    width: 100%;
+    min-height: 50px;
+    max-height: 90px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 10px;
+    font-family: var(--font);
+    font-size: 12px;
+    color: var(--text);
+    resize: none;
+    background: var(--bg-soft);
+    line-height: 1.5;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .story-info-desc:focus { border-color: #111; }
+  .story-info-desc::placeholder { color: var(--text-lt); }
+
+  /* Playback bar */
+  .story-playback-bar {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 72px;
+    background: rgba(255,255,255,0.96);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-top: 1px solid var(--border);
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    padding: 0 14px;
+    gap: 8px;
+  }
+  .story-ctrl-btn {
+    width: 36px; height: 36px;
+    border-radius: 8px;
+    background: #111; color: #fff;
+    border: none; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    transition: background 0.12s;
+  }
+  .story-ctrl-btn:hover { background: #333; }
+  .story-scrubber-wrap { flex: 1; display: flex; align-items: center; }
+  .story-scrubber {
+    width: 100%; height: 4px;
+    -webkit-appearance: none; appearance: none;
+    background: var(--border); border-radius: 2px;
+    cursor: pointer; outline: none;
+  }
+  .story-scrubber::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 16px; height: 16px;
+    border-radius: 50%;
+    background: #111; cursor: pointer;
+  }
+  .story-scrubber::-moz-range-thumb {
+    width: 16px; height: 16px;
+    border-radius: 50%; border: none;
+    background: #111; cursor: pointer;
+  }
+  .story-speed-btn {
+    min-width: 38px; height: 36px;
+    padding: 0 8px;
+    background: var(--bg-soft);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-family: var(--font);
+    font-size: 12px; font-weight: 600;
+    color: var(--text); cursor: pointer; flex-shrink: 0;
+  }
+  .story-speed-btn:hover { background: var(--border); }
+
+  /* ── Right panel (gallery) ─────────────────────────────────── */
+  .story-right {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    border-left: 1px solid var(--border);
+    overflow: hidden;
+    min-width: 0;
+  }
+  .story-gallery-header {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .story-gallery-title {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-lt);
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+  }
+  .story-view-toggle { display: flex; gap: 3px; }
+  .story-view-btn {
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-family: var(--font);
+    font-size: 12px; font-weight: 500;
+    color: var(--text-md);
+    background: none; border: 1px solid transparent;
+    cursor: pointer; min-height: 30px;
+    transition: background 0.12s, color 0.12s;
+  }
+  .story-view-btn.active { background: #111; color: #fff; border-color: #111; }
+  .story-gallery-body {
+    flex: 1;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    min-height: 0;
+  }
+
+  /* Scroll view */
+  .story-gallery-scroll { display: flex; flex-direction: column; gap: 10px; padding: 12px; }
+  /* Grid view */
+  .story-gallery-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 12px; }
+
+  /* Photo card */
+  .story-photo-card {
+    border-radius: 10px;
+    overflow: hidden;
+    border: 2px solid transparent;
+    background: var(--bg-soft);
+    cursor: pointer;
+    transition: border-color 0.18s, box-shadow 0.18s;
+  }
+  .story-photo-card.active {
+    border-color: #111;
+    box-shadow: 0 0 0 2px rgba(17,17,17,0.10);
+  }
+  .story-photo-card img {
+    width: 100%; display: block; object-fit: cover;
+  }
+  .story-gallery-scroll .story-photo-card img { aspect-ratio: 16/10; }
+  .story-gallery-grid   .story-photo-card img { aspect-ratio: 1/1; }
+  .story-photo-card-meta { padding: 7px 10px 9px; }
+  .story-photo-card-time { font-size: 12px; font-weight: 600; color: var(--text); }
+  .story-photo-card-coords { font-size: 10px; color: var(--text-lt); font-family: var(--mono); margin-top: 1px; }
+  .story-gallery-grid .story-photo-card-coords { display: none; }
+
+  /* Carousel view */
+  .story-carousel-wrap {
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    height: 100%; padding: 20px 24px; gap: 16px;
+    box-sizing: border-box;
+  }
+  .story-carousel-img-wrap {
+    flex: 1; width: 100%;
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden; border-radius: 10px;
+    background: var(--bg-soft); min-height: 0;
+  }
+  .story-carousel-img-wrap img {
+    max-width: 100%; max-height: 100%;
+    object-fit: contain; display: block;
+  }
+  .story-carousel-controls { display: flex; align-items: center; gap: 20px; flex-shrink: 0; }
+  .story-carousel-arrow {
+    width: 44px; height: 44px; border-radius: 50%;
+    background: #111; color: #fff; border: none; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.12s;
+  }
+  .story-carousel-arrow:hover { background: #333; }
+  .story-carousel-counter { font-size: 13px; font-weight: 600; color: var(--text-md); min-width: 60px; text-align: center; }
+  .story-carousel-meta { text-align: center; flex-shrink: 0; }
+  .story-carousel-time  { font-size: 13px; font-weight: 600; color: var(--text); }
+  .story-carousel-coords{ font-size: 11px; color: var(--text-lt); font-family: var(--mono); }
+
+  /* Pin pulse animation (triggered from JS) */
+  @keyframes pinPulse {
+    0%   { transform: scale(1);   box-shadow: 0 0 0 0   rgba(59,130,246,0.6); }
+    50%  { transform: scale(1.22); box-shadow: 0 0 0 9px rgba(59,130,246,0); }
+    100% { transform: scale(1);   box-shadow: 0 0 0 0   rgba(59,130,246,0); }
+  }
+  .pin-pulse { animation: pinPulse 0.75s ease; }
 </style>
 </head>
 <body>
@@ -980,6 +1894,33 @@
     <div class="history-header">
       <img src="public/modomatic-logo.png" class="brand-logo" alt="SightSpots">
       <span class="header-app-name">SightSpot</span>
+      <button class="device-id-btn" id="device-id-btn" title="Device ID">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="8" r="4" stroke="#1F2937" stroke-width="1.7"/>
+          <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" stroke="#1F2937" stroke-width="1.7" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Device ID bottom sheet -->
+    <div class="device-id-sheet-overlay" id="device-id-overlay">
+      <div class="device-id-sheet">
+        <h3>Your Device</h3>
+
+        <!-- Alias section -->
+        <label class="device-id-alias-label" for="device-id-alias-input">Your name</label>
+        <input class="device-id-alias-input" id="device-id-alias-input"
+               type="text" placeholder="e.g. Sarah" maxlength="30" autocomplete="off">
+        <button class="device-id-alias-save-btn" id="device-id-alias-save-btn">Save name</button>
+
+        <hr class="device-id-divider">
+
+        <!-- Device ID section -->
+        <p>Share this ID with the admin to link your walks.</p>
+        <div class="device-id-value" id="device-id-value">—</div>
+        <button class="device-id-copy-btn" id="device-id-copy-btn">Copy Device ID</button>
+        <button class="device-id-close-btn" id="device-id-close-btn">Close</button>
+      </div>
     </div>
 
     <button id="start-walk-btn" class="start-walk-btn">
@@ -1013,14 +1954,13 @@
         <span class="statsbar-val" id="stat-mi">0.00</span>
         <span class="statsbar-lbl">miles</span>
       </div>
-      <div class="statsbar-div"></div>
-      <button id="end-walk-btn" class="end-walk-btn">End Walk</button>
     </div>
 
-    <div class="camera-btn-wrap">
+    <div class="walk-bottom-bar">
+      <button id="end-walk-btn" class="end-walk-btn">End Walk</button>
       <button class="camera-btn" aria-label="Take photo">
         <input type="file" accept="image/*" capture="environment" id="camera-input" aria-label="Camera">
-        <svg width="26" height="26" viewBox="0 0 26 26" fill="none">
+        <svg width="34" height="34" viewBox="0 0 26 26" fill="none">
           <rect x="2" y="6" width="22" height="16" rx="3" stroke="white" stroke-width="1.8"/>
           <circle cx="13" cy="14" r="4" stroke="white" stroke-width="1.8"/>
           <path d="M9 6l1.5-2.5h5L17 6" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
@@ -1050,9 +1990,10 @@
     <div id="detail-map"></div>
 
     <div class="detail-header">
-      <button class="back-btn" id="detail-back-btn" aria-label="Go back">
-        <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
-          <path d="M11.25 4.5L6.75 9l4.5 4.5" stroke="#1F2937" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      <button class="back-btn" id="detail-back-btn" aria-label="Go home">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+          <path d="M3 12L12 3l9 9" stroke="#1F2937" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M5 10v9a1 1 0 001 1h4v-5h4v5h4a1 1 0 001-1v-9" stroke="#1F2937" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
       </button>
       <div class="detail-title-wrap" id="detail-title-wrap">
@@ -1087,6 +2028,8 @@
           <span class="detail-stat-lbl">Photos</span>
         </div>
       </div>
+      <div id="detail-share-area"></div>
+      <div id="detail-story-area"></div>
       <div id="detail-camera-roll-area"></div>
     </div>
   </div>
@@ -1166,6 +2109,169 @@
 
 </div><!-- #app -->
 
+<!-- ══════════════════════════════════════
+     STORY OVERLAY (full-screen, desktop)
+══════════════════════════════════════ -->
+<div id="story-overlay">
+
+  <!-- Shared header — visible on all viewport sizes -->
+  <div class="story-header">
+    <button class="story-back-btn" id="story-back-btn">
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+        <path d="M9 2L5 7l4 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      Back
+    </button>
+    <span id="story-header-title"></span>
+  </div>
+
+  <!-- Mobile fallback -->
+  <div class="story-mobile-msg">
+    <svg width="52" height="52" viewBox="0 0 52 52" fill="none">
+      <rect x="10" y="6" width="32" height="40" rx="4" stroke="#D1D5DB" stroke-width="2"/>
+      <path d="M18 22h16M18 30h10" stroke="#D1D5DB" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+    <div>
+      <h2>Best viewed on desktop</h2>
+      <p>The Walk Story page is designed for wider screens.<br>Open SightSpots on a laptop or desktop for the full experience.</p>
+    </div>
+    <button class="story-mobile-back-btn" id="story-mobile-back-btn">← Back to Walk</button>
+  </div>
+
+  <!-- Desktop two-panel layout -->
+  <div class="story-desktop-layout">
+
+    <!-- Left panel: Map + Info card + Playback bar -->
+    <div class="story-left">
+      <div id="story-map"></div>
+
+      <!-- Floating info card -->
+      <div class="story-info-card">
+        <div class="story-info-location" id="story-info-location">
+          <span style="color:var(--text-lt);font-weight:400;font-size:12px;">Locating…</span>
+        </div>
+        <div class="story-info-date" id="story-info-date"></div>
+        <div class="story-info-stats" id="story-info-stats"></div>
+        <textarea class="story-info-desc" id="story-info-desc"
+                  placeholder="Add a description…" rows="3" maxlength="500"></textarea>
+      </div>
+
+      <!-- ═══ MOBILE-ONLY ELEMENTS (hidden on desktop) ═══════════ -->
+
+      <!-- Info chip -->
+      <div class="story-m-chip" id="story-m-chip">
+        <div class="story-m-chip-row">
+          <svg width="12" height="12" viewBox="0 0 100 100" fill="currentColor" style="opacity:0.45;flex-shrink:0">
+            <path d="m60 66c0 3.7695 2.1211 7.2188 5.4805 8.9219 3.3633 1.7031 7.3984 1.3711 10.438-0.85938 3.0352-2.2305 4.5625-5.9805 3.9492-9.6992-0.61719-3.7148-3.2734-6.7734-6.8672-7.9023v-19.301c-0.015625-4.8555-3.4688-9.0234-8.2383-9.9414s-9.5234 1.668-11.34 6.1719l-12.422 31c-0.75781 1.8203-2.6914 2.8594-4.625 2.4844-1.9375-0.37109-3.3477-2.0547-3.375-4.0234v-19.312c4.7109-1.4805 7.6328-6.1758 6.8828-11.055-0.74609-4.8828-4.9453-8.4844-9.8828-8.4844s-9.1367 3.6016-9.8828 8.4844c-0.75 4.8789 2.1719 9.5742 6.8828 11.055v19.301c0.015625 4.8555 3.4688 9.0234 8.2383 9.9414s9.5234-1.668 11.34-6.1719l12.398-31h0.003907c0.75781-1.8203 2.6914-2.8594 4.625-2.4844 1.9375 0.37109 3.3477 2.0547 3.375 4.0234v19.312c-4.1602 1.3164-6.9844 5.1758-6.9805 9.5391zm-30-36c1.6172 0 3.0781 0.97266 3.6953 2.4688 0.62109 1.4961 0.27734 3.2148-0.86719 4.3594s-2.8633 1.4883-4.3594 0.86719c-1.4961-0.61719-2.4688-2.0781-2.4688-3.6953 0-2.2109 1.7891-4 4-4zm40 40c-1.6172 0-3.0781-0.97266-3.6953-2.4688-0.62109-1.4961-0.27734-3.2148 0.86719-4.3594s2.8633-1.4883 4.3594-0.86719c1.4961 0.61719 2.4688 2.0781 2.4688 3.6953 0 1.0625-0.42188 2.0781-1.1719 2.8281s-1.7656 1.1719-2.8281 1.1719z"/>
+          </svg>
+          <span class="story-m-chip-title" id="story-m-chip-title">Locating…</span>
+        </div>
+        <span class="story-m-chip-loc" id="story-m-chip-loc"></span>
+      </div>
+
+      <!-- Mode toggle: map ↔ photo -->
+      <button class="story-m-mode-btn" id="story-m-mode-btn" title="Switch to Photo mode">
+        <svg width="20" height="20" viewBox="0 0 100 100" fill="#111">
+          <path d="m89.5 26.602h-12.398l-2.1992-12.5c-0.39844-2.1016-1.5-4-3.3008-5.1992-1.8008-1.1992-3.8984-1.6992-6-1.3008l-56.402 9.8984c-4.3984 0.80078-7.3008 4.8984-6.5 9.3008l8.6992 49.102c0.39844 2.1016 1.6016 3.8984 3.3008 5.1992 1.3984 1 2.8984 1.5 4.6016 1.5 0.5 0 1 0 1.3984-0.10156l3.5-0.60156v2.6992c0 4.3984 3.6016 8 8 8h57.301c4.3984 0 8-3.6016 8-8v-49.898c0-4.5-3.6016-8.0977-8-8.0977zm-4.6016 17.199c0 2.8008-2.1992 5-5 5-2.8008 0-5-2.1992-5-5s2.1992-5 5-5c2.7031 0 5 2.3008 5 5zm-65.5 32.098c-0.5 0.10156-0.89844-0.10156-1-0.19922-0.19922-0.10156-0.5-0.39844-0.60156-0.89844l-8.5977-49.102c-0.10156-0.80078 0.39844-1.5 1.1016-1.6016l56.398-10h0.19922c0.39844 0 0.69922 0.19922 0.80078 0.30078 0.19922 0.10156 0.5 0.39844 0.60156 0.89844l2 11.398-38.102 0.003907c-4.3984 0-8 3.6016-8 8v40.398zm70.102 10h-57.301c-0.80078 0-1.3984-0.60156-1.3984-1.3984v-13.602l18.699-21.5c0.5-0.60156 1.3984-0.60156 1.8984 0l11.602 13.203c0.19922 0.19922 0.30078 0.5 0.19922 0.80078l-1.5 6.8008c-0.10156 0.5 0.5 0.80078 0.80078 0.39844l11.602-12.699c0.39844-0.39844 1-0.39844 1.3008 0l15.398 16.898v9.6992c0 0.80078-0.60156 1.3984-1.3008 1.3984z"/>
+        </svg>
+      </button>
+
+      <!-- Photo card (map mode — slides up from bottom) -->
+      <div class="story-m-photo-card" id="story-m-photo-card">
+        <div class="story-m-card-handle"></div>
+        <img class="story-m-card-img" id="story-m-card-img" src="" alt="">
+        <div class="story-m-card-footer">
+          <div>
+            <div class="story-m-card-time"   id="story-m-card-time"></div>
+            <div class="story-m-card-coords" id="story-m-card-coords"></div>
+          </div>
+          <button class="story-m-card-close" id="story-m-card-close">✕</button>
+        </div>
+      </div>
+
+      <!-- Photo overlay (photo mode — full screen) -->
+      <div class="story-m-photo-overlay" id="story-m-photo-overlay">
+        <img class="story-m-photo-img" id="story-m-photo-img" src="" alt="">
+        <div class="story-m-photo-meta">
+          <span class="story-m-photo-time"   id="story-m-photo-time"></span>
+          <span class="story-m-photo-coords" id="story-m-photo-coords"></span>
+        </div>
+        <button class="story-m-nav-btn story-m-nav-prev" id="story-m-nav-prev">&#8249;</button>
+        <button class="story-m-nav-btn story-m-nav-next" id="story-m-nav-next">&#8250;</button>
+      </div>
+
+      <!-- Mini-map (photo mode — floating top-right) -->
+      <div id="story-m-minimap"></div>
+
+      <!-- Mobile playback bar -->
+      <div class="story-m-playback" id="story-m-playback">
+        <button class="story-m-minimize-btn" id="story-m-minimize-btn" title="Minimize">&#8211;</button>
+        <button class="story-m-ctrl-btn" id="story-m-rewind-btn" title="Rewind">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+            <path d="M7 2L3 7l4 5M11 2L7 7l4 5" stroke="white" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+        <button class="story-m-ctrl-btn" id="story-m-play-btn" title="Play / Pause">
+          <svg id="story-m-play-icon" width="14" height="14" viewBox="0 0 14 14" fill="none">
+            <path d="M4 2.5l7.5 4.5L4 11.5V2.5z" fill="white"/>
+          </svg>
+        </button>
+        <div class="story-m-scrubber-wrap">
+          <input type="range" class="story-m-scrubber" id="story-m-scrubber" min="0" max="1000" value="0">
+        </div>
+        <button class="story-m-speed-btn" id="story-m-speed-btn">1×</button>
+      </div>
+
+      <!-- Floating play pill (visible when bar is minimized) -->
+      <button class="story-m-play-pill" id="story-m-play-pill">
+        <svg id="story-m-pill-icon" width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <path d="M4.5 3l8 4.5-8 4.5V3z" fill="white"/>
+        </svg>
+      </button>
+
+      <!-- ═══ END MOBILE-ONLY ELEMENTS ══════════════════════════ -->
+
+      <!-- Playback controls -->
+      <div class="story-playback-bar">
+        <button class="story-ctrl-btn" id="story-rewind-btn" title="Rewind">
+          <svg width="15" height="15" viewBox="0 0 15 15" fill="none">
+            <path d="M7.5 2.5L3 7.5l4.5 5M12 2.5L7.5 7.5l4.5 5" stroke="white" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+        <button class="story-ctrl-btn" id="story-play-btn" title="Play / Pause">
+          <svg id="story-play-icon" width="15" height="15" viewBox="0 0 15 15" fill="none">
+            <path d="M4.5 3l8 4.5-8 4.5V3z" fill="white"/>
+          </svg>
+        </button>
+        <button class="story-ctrl-btn" id="story-skip-btn" title="Skip to end">
+          <svg width="15" height="15" viewBox="0 0 15 15" fill="none">
+            <path d="M7.5 2.5L12 7.5l-4.5 5M3 2.5L7.5 7.5 3 12.5" stroke="white" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+        <div class="story-scrubber-wrap">
+          <input type="range" class="story-scrubber" id="story-scrubber" min="0" max="1000" value="0">
+        </div>
+        <button class="story-speed-btn" id="story-speed-btn">1×</button>
+      </div>
+    </div><!-- .story-left -->
+
+    <!-- Right panel: Photo gallery -->
+    <div class="story-right">
+      <div class="story-gallery-header">
+        <span class="story-gallery-title">Photos</span>
+        <div class="story-view-toggle">
+          <button class="story-view-btn active" data-view="scroll">List</button>
+          <button class="story-view-btn"        data-view="grid">Grid</button>
+          <button class="story-view-btn"        data-view="carousel">Carousel</button>
+        </div>
+      </div>
+      <div class="story-gallery-body" id="story-gallery-body"></div>
+    </div><!-- .story-right -->
+
+  </div><!-- .story-desktop-layout -->
+
+</div><!-- #story-overlay -->
+
 <script>
 /* ════════════════════════════════════════════════════════════════
    CONFIG
@@ -1180,6 +2286,99 @@ const CONFIG = {
    SUPABASE CLIENT
 ════════════════════════════════════════════════════════════════ */
 const sb = supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY);
+
+/* ── Device identity (no login required) ─────────────────────── */
+if (!localStorage.getItem('device_id')) {
+  localStorage.setItem('device_id', crypto.randomUUID());
+}
+const DEVICE_ID = localStorage.getItem('device_id');
+
+function getAlias() { return localStorage.getItem('user_alias') || null; }
+
+/* ════════════════════════════════════════════════════════════════
+   LOCAL DATABASE (IndexedDB)
+   Stores walks and photos locally until the user chooses to share.
+════════════════════════════════════════════════════════════════ */
+let localDB = null;
+
+function initDB() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open('sightspots-local', 1);
+    req.onupgradeneeded = e => {
+      const db = e.target.result;
+      if (!db.objectStoreNames.contains('local_walks')) {
+        db.createObjectStore('local_walks', { keyPath: 'id' });
+      }
+      if (!db.objectStoreNames.contains('local_photos')) {
+        const ps = db.createObjectStore('local_photos', { keyPath: 'id' });
+        ps.createIndex('walkId', 'walkId', { unique: false });
+      }
+    };
+    req.onsuccess  = e => { localDB = e.target.result; resolve(localDB); };
+    req.onerror    = e => reject(e.target.error);
+  });
+}
+
+function dbPut(store, value) {
+  return new Promise((resolve, reject) => {
+    const tx  = localDB.transaction(store, 'readwrite');
+    const req = tx.objectStore(store).put(value);
+    req.onsuccess = () => resolve();
+    req.onerror   = e => reject(e.target.error);
+  });
+}
+
+function dbGet(store, key) {
+  return new Promise((resolve, reject) => {
+    const tx  = localDB.transaction(store, 'readonly');
+    const req = tx.objectStore(store).get(key);
+    req.onsuccess = e => resolve(e.target.result || null);
+    req.onerror   = e => reject(e.target.error);
+  });
+}
+
+function dbGetAll(store) {
+  return new Promise((resolve, reject) => {
+    const tx  = localDB.transaction(store, 'readonly');
+    const req = tx.objectStore(store).getAll();
+    req.onsuccess = e => resolve(e.target.result || []);
+    req.onerror   = e => reject(e.target.error);
+  });
+}
+
+function dbDelete(store, key) {
+  return new Promise((resolve, reject) => {
+    const tx  = localDB.transaction(store, 'readwrite');
+    const req = tx.objectStore(store).delete(key);
+    req.onsuccess = () => resolve();
+    req.onerror   = e => reject(e.target.error);
+  });
+}
+
+function dbGetByIndex(store, indexName, value) {
+  return new Promise((resolve, reject) => {
+    const tx  = localDB.transaction(store, 'readonly');
+    const req = tx.objectStore(store).index(indexName).getAll(value);
+    req.onsuccess = e => resolve(e.target.result || []);
+    req.onerror   = e => reject(e.target.error);
+  });
+}
+
+async function dbGetLocalWalks() {
+  const rows = await dbGetAll('local_walks');
+  return rows.map(r => ({ ...r, isLocal: true }))
+             .sort((a, b) => new Date(b.startTime) - new Date(a.startTime));
+}
+
+async function dbGetLocalPhotosByWalkId(walkId) {
+  return dbGetByIndex('local_photos', 'walkId', walkId);
+}
+
+async function dbDeleteWalkAndPhotos(walkId) {
+  const photos = await dbGetLocalPhotosByWalkId(walkId);
+  for (const p of photos) await dbDelete('local_photos', p.id);
+  await dbDelete('local_walks', walkId);
+}
 
 /* ════════════════════════════════════════════════════════════════
    STATE
@@ -1200,6 +2399,36 @@ let lightboxPhotos   = [];     // photos loaded in lightbox
 let lightboxIndex    = 0;
 let lbTouchX         = null;   // swipe start x
 
+/* Story state */
+let storyWalk           = null;
+let storyPhotos         = [];
+let storyMap            = null;
+let storyAnimPolyline   = null;
+let storyFullRoute      = [];
+let storyPhotoRouteIdxs = [];  // per photo: index of nearest route point
+let storyPhotoMarkers   = [];  // Leaflet markers on story map
+let storyGalleryView    = 'scroll';
+let storyCarouselIdx    = 0;
+let storyActivePhoto    = -1;
+let storyPlaying        = false;
+let storyPlayRAF        = null;
+let storyPlayStartTime  = null;
+let storyPlayElapsed    = 0;   // ms banked before current play segment
+let storyProgress       = 0;  // 0–1
+let storySpeed          = 1;  // 1 | 2 | 3
+let storyLastActivated  = -1;
+const STORY_DURATION_MS = 30000; // full walk compressed into 30s at 1×
+
+/* Mobile story state */
+let storyMobileMode   = 'map';  // 'map' | 'photo'
+let storyMiniMap      = null;
+let storyMiniDots     = [];
+let storyMCardTimer   = null;
+let storyMPhotoIdx    = 0;
+let storyMPlaybarMin  = false;
+let storyMTouchX      = null;
+let storyMTouchY      = null;
+
 /* ════════════════════════════════════════════════════════════════
    SUPABASE DATA LAYER
 ════════════════════════════════════════════════════════════════ */
@@ -1209,13 +2438,17 @@ function normalizeWalk(row) {
   return {
     id:          row.id,
     name:        row.name        || null,
+    description: row.description || null,
     startTime:   row.started_at,
     endTime:     row.ended_at,
     duration:    row.duration    || 0,   // seconds
     distance:    parseFloat(row.distance) || 0, // km
     photo_count: row.photo_count || 0,
     route:       row.route       || [],
-    uploaded:    row.uploaded    || false
+    uploaded:    row.uploaded    || false,
+    isShared:     row.is_shared    || false,
+    deviceId:     row.device_id    || null,
+    creatorName:  row.creator_name || null
   };
 }
 
@@ -1233,29 +2466,43 @@ function normalizePhoto(row) {
 
 /* ─── Walks ───────────────────────────────────────────────────── */
 async function getWalks() {
-  const { data, error } = await sb.from('walks')
-    .select('*')
-    .order('created_at', { ascending: false });
+  let query = sb.from('walks').select('*').order('created_at', { ascending: false });
+  if (window.innerWidth < 900) {
+    // Mobile: show own walks + any walks shared by other devices
+    query = query.or(`device_id.eq.${DEVICE_ID},is_shared.eq.true`);
+  }
+  // Desktop: show all walks (viewer mode)
+  const { data, error } = await query;
   if (error) { console.error('getWalks:', error); return []; }
   return (data || []).map(normalizeWalk);
 }
 
 async function addWalk(walk) {
   const { error } = await sb.from('walks').insert({
-    id:          walk.id,
-    started_at:  walk.startTime,
-    ended_at:    walk.endTime,
-    duration:    Math.round((new Date(walk.endTime) - new Date(walk.startTime)) / 1000),
-    distance:    calcDistance(walk.route),
-    photo_count: walk.photoIds.length,
-    route:       walk.route,
-    uploaded:    false
+    id:           walk.id,
+    device_id:    DEVICE_ID,
+    creator_name: getAlias(),
+    started_at:   walk.startTime,
+    ended_at:     walk.endTime,
+    duration:     Math.round((new Date(walk.endTime) - new Date(walk.startTime)) / 1000),
+    distance:     calcDistance(walk.route),
+    photo_count:  walk.photoIds.length,
+    route:        walk.route,
+    uploaded:     false
   });
   if (error) throw error;
 }
 
 async function updateWalk(walkId, updates) {
   const { error } = await sb.from('walks').update(updates).eq('id', walkId);
+  if (error) throw error;
+}
+
+async function updateWalkShared(walkId, isShared) {
+  const { error } = await sb.from('walks')
+    .update({ is_shared: isShared })
+    .eq('id', walkId)
+    .eq('device_id', DEVICE_ID); // only owner can share
   if (error) throw error;
 }
 
@@ -1269,7 +2516,7 @@ async function deleteWalk(walkId) {
     }
   } catch (e) { console.warn('Storage cleanup error:', e); }
   // Delete walk row — photos cascade via FK
-  const { error } = await sb.from('walks').delete().eq('id', walkId);
+  const { error } = await sb.from('walks').delete().eq('id', walkId).eq('device_id', DEVICE_ID);
   if (error) throw error;
 }
 
@@ -1385,7 +2632,14 @@ async function renderHistory() {
   const wrap = document.getElementById('walk-list-wrap');
   wrap.innerHTML = `<div class="walk-list-label" style="text-align:center;padding:24px 4px;color:var(--text-lt);">Loading…</div>`;
 
-  const walks = await getWalks();
+  // Merge local (IndexedDB) walks with remote (Supabase) walks
+  const [localWalks, remoteWalks] = await Promise.all([
+    dbGetLocalWalks(),
+    getWalks()
+  ]);
+  // Local walk IDs should never appear in Supabase (they haven't been shared yet)
+  const walks = [...localWalks, ...remoteWalks]
+    .sort((a, b) => new Date(b.startTime) - new Date(a.startTime));
 
   if (walks.length === 0) {
     wrap.innerHTML = `
@@ -1397,12 +2651,13 @@ async function renderHistory() {
           </svg>
         </div>
         <h3>No walks yet</h3>
-        <p>Tap <strong>Start Walk</strong> to begin your first adventure.</p>
+        <p class="desktop-empty-msg" style="display:none">Record your first walk using the SightSpots mobile app.</p>
+        <p class="mobile-empty-msg">Tap <strong>Start Walk</strong> to begin your first adventure.</p>
       </div>`;
     return;
   }
 
-  let html = '<div class="walk-list-label">Past Walks</div>';
+  let html = '<div class="walk-list-label">Past Walks</div><div class="walk-cards-grid">';
   walks.forEach((walk, idx) => {
     const distKm = walk.distance || calcDistance(walk.route);
     const distMi = kmToMi(distKm);
@@ -1418,8 +2673,24 @@ async function renderHistory() {
          </div>`
       : `<span class="walk-card-date">${formatDate(walk.startTime)}</span>`;
 
+    const isOwn = walk.isLocal || walk.deviceId === DEVICE_ID;
+    const sharedBadge = walk.isLocal
+      ? `<span class="walk-local-badge">On device</span>`
+      : walk.isShared
+        ? `<span class="walk-shared-badge">
+             <svg width="9" height="9" viewBox="0 0 10 10" fill="none">
+               <circle cx="2" cy="5" r="1.5" fill="#059669"/>
+               <circle cx="8" cy="2" r="1.5" fill="#059669"/>
+               <circle cx="8" cy="8" r="1.5" fill="#059669"/>
+               <line x1="2" y1="5" x2="8" y2="2" stroke="#059669" stroke-width="1"/>
+               <line x1="2" y1="5" x2="8" y2="8" stroke="#059669" stroke-width="1"/>
+             </svg>
+             Shared
+           </span>`
+        : '';
+
     html += `
-      <div class="walk-card" data-walkid="${walk.id}" style="animation-delay:${idx * 0.04}s">
+      <div class="walk-card" data-walkid="${walk.id}" data-own="${isOwn}" style="animation-delay:${idx * 0.04}s">
         <div class="walk-card-top">
           ${cardTitle}
           ${uploadedBadge}
@@ -1447,13 +2718,30 @@ async function renderHistory() {
             </svg>
             ${count} photo${count !== 1 ? 's' : ''}
           </div>
+          ${sharedBadge}
+        </div>
+        <div class="walk-card-creator">
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="8" r="4" stroke="#9CA3AF" stroke-width="1.8"/>
+            <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" stroke="#9CA3AF" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+          ${walk.creatorName || 'Anonymous'}
         </div>
       </div>`;
   });
+  html += '</div>'; // close .walk-cards-grid
   wrap.innerHTML = html;
 
   wrap.querySelectorAll('.walk-card').forEach(card => {
-    card.addEventListener('click', () => openDetail(card.dataset.walkid));
+    card.addEventListener('click', () => {
+      const isOwn = card.dataset.own === 'true';
+      if (window.innerWidth >= 900 || !isOwn) {
+        // Desktop always goes to story; mobile goes to story for shared walks from other devices
+        openStory(card.dataset.walkid);
+      } else {
+        openDetail(card.dataset.walkid);
+      }
+    });
   });
 }
 
@@ -1483,19 +2771,15 @@ async function startWalk() {
     endTime:   null,
     route:     [],
     photoIds:  [],
-    uploaded:  false
+    uploaded:  false,
+    isLocal:   true
   };
 
-  // ── Pre-create walk stub in Supabase immediately so photos can
-  //    reference it via foreign key during the walk
+  // Save stub locally — no Supabase upload until user taps Share Walk
   try {
-    await sb.from('walks').insert({
-      id:         activeWalk.id,
-      started_at: activeWalk.startTime,
-      uploaded:   false
-    });
+    await dbPut('local_walks', activeWalk);
   } catch (err) {
-    console.error('Failed to create walk stub:', err);
+    console.error('Failed to create local walk stub:', err);
   }
 
   activeStartMs = Date.now();
@@ -1581,35 +2865,33 @@ document.getElementById('camera-input').addEventListener('change', async functio
   // Read as dataURL
   const dataUrl = await new Promise((resolve, reject) => {
     const reader = new FileReader();
-    reader.onload  = e => resolve(e.target.result);
+    reader.onload  = ev => resolve(ev.target.result);
     reader.onerror = reject;
     reader.readAsDataURL(file);
   });
 
-  // Disable camera button while uploading to Supabase
-  const cameraBtn = document.querySelector('.camera-btn');
-  cameraBtn.style.opacity       = '0.5';
-  cameraBtn.style.pointerEvents = 'none';
-
   const photoId = crypto.randomUUID();
+  const photoData = {
+    id:        photoId,
+    walkId:    activeWalk.id,
+    lat, lng,
+    timestamp: new Date().toISOString(),
+    dataUrl,
+    url:       null   // filled in after Supabase upload when shared
+  };
+
+  // Save locally and update the map immediately — no network wait
   try {
-    const photoData = {
-      id:        photoId,
-      walkId:    activeWalk.id,
-      lat, lng,
-      timestamp: new Date().toISOString(),
-      dataUrl
-    };
-    const savedPhoto = await uploadPhoto(photoData);
+    await dbPut('local_photos', photoData);
     walkPhotoIds.push(photoId);
-    walkPhotos.push(savedPhoto);
-    addPhotoPin(savedPhoto, walkMap, walkPhotos);  // walkPhotos is live — swipe sees all taken so far
+    walkPhotos.push(photoData);
+    activeWalk.photoIds   = walkPhotoIds.slice();
+    activeWalk.photo_count = walkPhotoIds.length;
+    await dbPut('local_walks', activeWalk);   // keep walk photo count in sync
+    addPhotoPin(photoData, walkMap, walkPhotos);
   } catch (err) {
-    console.error('Photo upload failed:', err);
+    console.error('Failed to save photo locally:', err);
     alert(`Failed to save photo: ${err.message || JSON.stringify(err)}`);
-  } finally {
-    cameraBtn.style.opacity       = '';
-    cameraBtn.style.pointerEvents = '';
   }
 
   e.target.value = '';
@@ -1617,7 +2899,7 @@ document.getElementById('camera-input').addEventListener('change', async functio
 
 function addPhotoPin(photo, map, allPhotos) {
   if (photo.lat == null || photo.lng == null || isNaN(photo.lat) || isNaN(photo.lng)) return;
-  const imgSrc = photo.url || '';
+  const imgSrc = photo.url || photo.dataUrl || '';
   const icon = L.divIcon({
     className: '',
     html:      `<div class="photo-pin-wrap"><img src="${imgSrc}" alt="photo" loading="lazy"></div>`,
@@ -1631,37 +2913,37 @@ function addPhotoPin(photo, map, allPhotos) {
 /* ════════════════════════════════════════════════════════════════
    END WALK
 ════════════════════════════════════════════════════════════════ */
-async function endWalk() {
+function endWalk() {
+  // Just show the panel — GPS and timer keep running so the user
+  // can swipe it down to continue the walk.
+  showEndModal();
+}
+
+async function finalizeWalk() {
+  // Called only when the user confirms (Done or Share Walk).
   if (activeWatchId !== null) { navigator.geolocation.clearWatch(activeWatchId); activeWatchId = null; }
   if (activeTimer) { clearInterval(activeTimer); activeTimer = null; }
 
-  activeWalk.endTime  = new Date().toISOString();
-  activeWalk.route    = walkRoute.slice();
-  activeWalk.photoIds = walkPhotoIds.slice();
+  activeWalk.endTime     = new Date().toISOString();
+  activeWalk.route       = walkRoute.slice();
+  activeWalk.photoIds    = walkPhotoIds.slice();
+  activeWalk.duration    = Math.round((new Date(activeWalk.endTime) - new Date(activeWalk.startTime)) / 1000);
+  activeWalk.distance    = calcDistance(activeWalk.route);
+  activeWalk.photo_count = activeWalk.photoIds.length;
 
-  // Update the walk stub in Supabase with final route/stats
   try {
-    await updateWalk(activeWalk.id, {
-      ended_at:    activeWalk.endTime,
-      duration:    Math.round((new Date(activeWalk.endTime) - new Date(activeWalk.startTime)) / 1000),
-      distance:    calcDistance(activeWalk.route),
-      photo_count: activeWalk.photoIds.length,
-      route:       activeWalk.route
-    });
+    await dbPut('local_walks', activeWalk);
   } catch (err) {
-    console.error('Failed to finalize walk:', err);
-    alert('Walk data could not be saved. Please check your connection.');
+    console.error('Failed to save walk locally:', err);
   }
-
-  showEndModal();
 }
 
 /* ════════════════════════════════════════════════════════════════
    END-OF-WALK MODAL
 ════════════════════════════════════════════════════════════════ */
 function showEndModal() {
-  const ms = new Date(activeWalk.endTime) - new Date(activeWalk.startTime);
-  const km = calcDistance(activeWalk.route);
+  const ms = Date.now() - new Date(activeWalk.startTime).getTime();
+  const km = calcDistance(walkRoute);
 
   document.getElementById('modal-duration').textContent = formatDurationShort(ms);
   document.getElementById('modal-dist').textContent     = `${km.toFixed(2)} km`;
@@ -1674,13 +2956,15 @@ function showEndModal() {
   const actionsWrap = document.getElementById('modal-actions-wrap');
   actionsWrap.innerHTML = `
     <div class="modal-actions">
-      <button id="modal-camera-roll-btn" class="modal-btn-primary" style="gap:6px;display:flex;align-items:center;justify-content:center;">
+      <button id="modal-share-btn" class="modal-btn-primary" style="gap:6px;display:flex;align-items:center;justify-content:center;">
         <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-          <rect x="1" y="4" width="14" height="10" rx="2" stroke="white" stroke-width="1.4"/>
-          <circle cx="8" cy="9" r="2.5" stroke="white" stroke-width="1.4"/>
-          <path d="M5.5 4l.75-1.5h3.5L10.5 4" stroke="white" stroke-width="1.4" stroke-linecap="round"/>
+          <circle cx="3"  cy="8"  r="2" fill="white"/>
+          <circle cx="13" cy="3"  r="2" fill="white"/>
+          <circle cx="13" cy="13" r="2" fill="white"/>
+          <line x1="3" y1="8" x2="13" y2="3"  stroke="white" stroke-width="1.4"/>
+          <line x1="3" y1="8" x2="13" y2="13" stroke="white" stroke-width="1.4"/>
         </svg>
-        Save to Camera Roll
+        Share Walk
       </button>
       <button id="modal-save-btn" class="modal-btn-secondary">Done</button>
     </div>`;
@@ -1690,25 +2974,64 @@ function showEndModal() {
     const ni = document.getElementById('modal-name-input');
     const name = ni ? ni.value.trim() || null : null;
     if (name) {
-      updateWalk(activeWalk.id, { name }).catch(console.error);
       activeWalk.name = name;
+      dbPut('local_walks', activeWalk).catch(console.error);
     }
     fn();
   };
 
-  document.getElementById('modal-camera-roll-btn').addEventListener('click', () => {
-    saveNameAndThen(() => savePhotosToCameraRoll(activeWalk));
+  document.getElementById('modal-share-btn').addEventListener('click', async () => {
+    await finalizeWalk();
+    saveNameAndThen(() => shareWalk(activeWalk));
   });
 
-  document.getElementById('modal-save-btn').addEventListener('click', () => {
+  document.getElementById('modal-save-btn').addEventListener('click', async () => {
+    await finalizeWalk();
     saveNameAndThen(() => { closeModal(); goToHistory(); });
   });
 
   document.getElementById('modal-overlay').classList.add('open');
+  initModalSwipeDismiss();
 }
 
 function closeModal() {
+  const sheet = document.querySelector('.modal-sheet');
+  if (sheet) sheet.style.transform = '';
   document.getElementById('modal-overlay').classList.remove('open');
+}
+
+/* Swipe-down to dismiss — continues the walk */
+function initModalSwipeDismiss() {
+  const sheet   = document.querySelector('.modal-sheet');
+  const overlay = document.getElementById('modal-overlay');
+  let startY = null;
+  let dragging = false;
+
+  sheet.addEventListener('touchstart', e => {
+    startY   = e.touches[0].clientY;
+    dragging = true;
+    sheet.style.transition = 'none';
+  }, { passive: true });
+
+  sheet.addEventListener('touchmove', e => {
+    if (!dragging || startY === null) return;
+    const dy = e.touches[0].clientY - startY;
+    if (dy > 0) sheet.style.transform = `translateY(${dy}px)`;
+  }, { passive: true });
+
+  sheet.addEventListener('touchend', e => {
+    if (!dragging) return;
+    dragging = false;
+    sheet.style.transition = '';
+    const dy = e.changedTouches[0].clientY - startY;
+    if (dy > 80) {
+      // Dismissed — walk continues
+      closeModal();
+    } else {
+      sheet.style.transform = '';
+    }
+    startY = null;
+  }, { passive: true });
 }
 
 function goToHistory() {
@@ -1716,6 +3039,50 @@ function goToHistory() {
   if (walkMap) { walkMap.remove(); walkMap = null; }
   showScreen('screen-history');
   renderHistory();
+}
+
+/* ════════════════════════════════════════════════════════════════
+   SHARE WALK — upload to Supabase and make visible to all devices
+════════════════════════════════════════════════════════════════ */
+async function shareWalk(walk) {
+  const btn = document.getElementById('modal-share-btn');
+  if (btn) { btn.textContent = 'Uploading…'; btn.disabled = true; }
+
+  try {
+    const photos = await dbGetLocalPhotosByWalkId(walk.id);
+
+    // 1. Create walk row in Supabase (shared + visible)
+    const { error: walkErr } = await sb.from('walks').insert({
+      id:           walk.id,
+      device_id:    DEVICE_ID,
+      creator_name: getAlias(),
+      started_at:   walk.startTime,
+      ended_at:     walk.endTime,
+      duration:     walk.duration  || Math.round((new Date(walk.endTime) - new Date(walk.startTime)) / 1000),
+      distance:     walk.distance  || calcDistance(walk.route),
+      photo_count:  photos.length,
+      route:        walk.route,
+      is_shared:    true,
+      uploaded:     true,
+      name:         walk.name || null
+    });
+    if (walkErr) throw walkErr;
+
+    // 2. Upload each photo
+    for (const photo of photos) {
+      await uploadPhoto({ ...photo });   // uploadPhoto reads photo.dataUrl + creates storage + DB row
+    }
+
+    // 3. Remove from local DB (now lives in Supabase)
+    await dbDeleteWalkAndPhotos(walk.id);
+
+    closeModal();
+    goToHistory();
+  } catch (err) {
+    console.error('Share walk failed:', err);
+    alert(`Failed to share walk: ${err.message || JSON.stringify(err)}`);
+    if (btn) { btn.textContent = 'Share Walk'; btn.disabled = false; }
+  }
 }
 
 /* ════════════════════════════════════════════════════════════════
@@ -1730,41 +3097,41 @@ async function savePhotosToCameraRoll(walk) {
   const photos = await getPhotosByWalkId(walk.id);
   if (photos.length === 0) { alert('No photos to save.'); return; }
 
-  const canShare = !!(navigator.share && navigator.canShare);
-
-  for (let i = 0; i < photos.length; i++) {
-    const photo = photos[i];
-
+  // Build all File objects first
+  const files = await Promise.all(photos.map(async photo => {
     const date     = new Date(photo.timestamp);
     const dateStr  = date.toISOString().slice(0, 10);
     const timeStr  = date.toTimeString().slice(0, 8).replace(/:/g, '-');
     const latStr   = photo.lat.toFixed(6);
     const lngStr   = photo.lng.toFixed(6);
     const filename = `sightspots_${dateStr}_${timeStr}_${latStr}_${lngStr}.jpg`;
+    const blob     = await fetch(photo.url).then(r => r.blob());
+    return new File([blob], filename, { type: 'image/jpeg' });
+  }));
 
-    // Fetch blob from Supabase Storage public URL
-    const blob = await fetch(photo.url).then(r => r.blob());
-    const file = new File([blob], filename, { type: 'image/jpeg' });
-
-    if (canShare && navigator.canShare({ files: [file] })) {
-      try {
-        await navigator.share({ files: [file], title: 'SightSpots photo' });
-      } catch (err) {
-        if (err.name !== 'AbortError') console.warn('Share error:', err);
-      }
-      if (i < photos.length - 1) await new Promise(r => setTimeout(r, 600));
-    } else {
-      const url = URL.createObjectURL(blob);
-      const a   = document.createElement('a');
-      a.href     = url;
-      a.download = filename;
-      a.style.display = 'none';
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-      if (i < photos.length - 1) await new Promise(r => setTimeout(r, 800));
+  // Try sharing all files at once (iOS share sheet)
+  if (navigator.share && navigator.canShare && navigator.canShare({ files })) {
+    try {
+      await navigator.share({ files, title: 'SightSpots photos' });
+      return;
+    } catch (err) {
+      if (err.name === 'AbortError') return; // user cancelled
+      console.warn('Share failed, falling back to download:', err);
     }
+  }
+
+  // Fallback: trigger individual anchor downloads
+  for (const file of files) {
+    const url = URL.createObjectURL(file);
+    const a   = document.createElement('a');
+    a.href     = url;
+    a.download = file.name;
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    await new Promise(r => setTimeout(r, 800));
   }
 }
 
@@ -1790,7 +3157,7 @@ function renderLightboxSlide(dir) {
     imgWrap.classList.add(dir === 'next' ? 'lb-next' : 'lb-prev');
   }
 
-  document.getElementById('lightbox-img').src = photo.url || '';
+  document.getElementById('lightbox-img').src = photo.url || photo.dataUrl || '';
   document.getElementById('lightbox-ts').textContent = formatTS(photo.timestamp);
   document.getElementById('lightbox-coords').textContent =
     (photo.lat != null && !isNaN(photo.lat))
@@ -1886,8 +3253,12 @@ function startDetailTitleEdit(walk) {
   const commit = async () => {
     const newName = input.value.trim() || null;
     if (newName !== walk.name) {
-      await updateWalk(walk.id, { name: newName }).catch(console.error);
       walk.name = newName;
+      if (walk.isLocal) {
+        await dbPut('local_walks', walk).catch(console.error);
+      } else {
+        await updateWalk(walk.id, { name: newName }).catch(console.error);
+      }
     }
     renderDetailTitle(walk);
     // Re-attach tap listener after re-render
@@ -1906,7 +3277,10 @@ function startDetailTitleEdit(walk) {
 
 async function openDetail(walkId) {
   currentDetailWalkId = walkId;
-  const walk = await getWalkById(walkId);
+  // Check local DB first, then Supabase
+  let walk = await dbGet('local_walks', walkId);
+  if (walk) { walk.isLocal = true; }
+  else { walk = await getWalkById(walkId); }
   if (!walk) return;
 
   showScreen('screen-detail');
@@ -1928,31 +3302,124 @@ async function openDetail(walkId) {
   document.getElementById('detail-mi').textContent       = kmToMi(km).toFixed(2);
   document.getElementById('detail-photos').textContent   = walk.photo_count || 0;
 
-  // Camera Roll button
+  // Camera Roll button — only for remote (already shared) walks
   const cameraRollArea = document.getElementById('detail-camera-roll-area');
-  const photoCount = walk.photo_count || 0;
-  if (photoCount > 0) {
-    cameraRollArea.innerHTML = `
-      <button class="detail-camera-roll-btn" id="detail-camera-roll-btn">
-        <svg width="15" height="15" viewBox="0 0 15 15" fill="none">
-          <rect x="1" y="3.5" width="13" height="9.5" rx="1.5" stroke="white" stroke-width="1.3"/>
-          <circle cx="7.5" cy="8.25" r="2.3" stroke="white" stroke-width="1.3"/>
-          <path d="M5 3.5l.75-1.5h3.5L10 3.5" stroke="white" stroke-width="1.3" stroke-linecap="round"/>
-        </svg>
-        Save ${photoCount} photo${photoCount !== 1 ? 's' : ''} to Camera Roll
-      </button>`;
-    document.getElementById('detail-camera-roll-btn').addEventListener('click', () => {
-      savePhotosToCameraRoll(walk);
-    });
+  if (!walk.isLocal) {
+    const photoCount = walk.photo_count || 0;
+    if (photoCount > 0) {
+      cameraRollArea.innerHTML = `
+        <button class="detail-camera-roll-btn" id="detail-camera-roll-btn">
+          <svg width="15" height="15" viewBox="0 0 15 15" fill="none">
+            <rect x="1" y="3.5" width="13" height="9.5" rx="1.5" stroke="white" stroke-width="1.3"/>
+            <circle cx="7.5" cy="8.25" r="2.3" stroke="white" stroke-width="1.3"/>
+            <path d="M5 3.5l.75-1.5h3.5L10 3.5" stroke="white" stroke-width="1.3" stroke-linecap="round"/>
+          </svg>
+          Save ${photoCount} photo${photoCount !== 1 ? 's' : ''} to Camera Roll
+        </button>`;
+      document.getElementById('detail-camera-roll-btn').addEventListener('click', () => {
+        savePhotosToCameraRoll(walk);
+      });
+    } else {
+      cameraRollArea.innerHTML = '';
+    }
   } else {
     cameraRollArea.innerHTML = '';
   }
 
+  // Share area
+  const shareArea = document.getElementById('detail-share-area');
+  if (walk.isLocal) {
+    // Local walk — show Share Walk button
+    shareArea.innerHTML = `
+      <button class="detail-share-walk-btn" id="detail-share-walk-btn" style="display:flex;align-items:center;gap:6px;width:100%;justify-content:center;">
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none">
+          <circle cx="3"  cy="8"  r="2" fill="white"/>
+          <circle cx="13" cy="3"  r="2" fill="white"/>
+          <circle cx="13" cy="13" r="2" fill="white"/>
+          <line x1="3" y1="8" x2="13" y2="3"  stroke="white" stroke-width="1.4"/>
+          <line x1="3" y1="8" x2="13" y2="13" stroke="white" stroke-width="1.4"/>
+        </svg>
+        Share Walk
+      </button>`;
+    document.getElementById('detail-share-walk-btn').addEventListener('click', async () => {
+      const btn = document.getElementById('detail-share-walk-btn');
+      btn.textContent = 'Uploading…'; btn.disabled = true;
+      try {
+        const photos = await dbGetLocalPhotosByWalkId(walk.id);
+        const { error: walkErr } = await sb.from('walks').insert({
+          id:           walk.id,
+          device_id:    DEVICE_ID,
+          creator_name: getAlias(),
+          started_at:   walk.startTime,
+          ended_at:     walk.endTime,
+          duration:     walk.duration  || 0,
+          distance:     walk.distance  || calcDistance(walk.route),
+          photo_count:  photos.length,
+          route:        walk.route,
+          is_shared:    true,
+          uploaded:     true,
+          name:         walk.name || null
+        });
+        if (walkErr) throw walkErr;
+        for (const photo of photos) await uploadPhoto({ ...photo });
+        await dbDeleteWalkAndPhotos(walk.id);
+        showScreen('screen-history');
+        renderHistory();
+      } catch (err) {
+        console.error('Share from detail failed:', err);
+        alert(`Failed to share: ${err.message || JSON.stringify(err)}`);
+        if (btn) { btn.textContent = 'Share Walk'; btn.disabled = false; }
+      }
+    });
+  } else if (walk.deviceId === DEVICE_ID) {
+    // Remote own walk — show share toggle
+    shareArea.innerHTML = `
+      <div class="detail-share-row">
+        <div class="detail-share-text">
+          <span class="detail-share-label">Share this walk</span>
+          <span class="detail-share-sub">Visible to other devices when on</span>
+        </div>
+        <label class="share-toggle">
+          <input type="checkbox" id="detail-share-toggle" ${walk.isShared ? 'checked' : ''}>
+          <span class="share-toggle-slider"></span>
+        </label>
+      </div>`;
+    document.getElementById('detail-share-toggle').addEventListener('change', async (e) => {
+      const newVal = e.target.checked;
+      try {
+        await updateWalkShared(walk.id, newVal);
+        walk.isShared = newVal;
+      } catch(err) {
+        console.error('Share toggle failed:', err);
+        e.target.checked = !newVal;
+      }
+    });
+  } else {
+    shareArea.innerHTML = '';
+  }
+
+  // View Story button
+  const storyArea = document.getElementById('detail-story-area');
+  storyArea.innerHTML = `
+    <button class="detail-story-btn" id="detail-story-btn">
+      <svg width="15" height="15" viewBox="0 0 15 15" fill="none">
+        <rect x="1" y="2" width="13" height="11" rx="2" stroke="#111" stroke-width="1.4"/>
+        <path d="M1 5.5h13" stroke="#111" stroke-width="1.2"/>
+        <path d="M6 9l3 1.5V7.5L6 9z" fill="#111"/>
+      </svg>
+      View Story
+    </button>`;
+  document.getElementById('detail-story-btn').addEventListener('click', () => {
+    openStory(walkId);
+  });
+
   // Destroy old map
   if (detailMap) { detailMap.remove(); detailMap = null; }
 
-  // Load photos from Supabase
-  const photos = await getPhotosByWalkId(walkId);
+  // Load photos — from IndexedDB for local walks, from Supabase for shared
+  const photos = walk.isLocal
+    ? await dbGetLocalPhotosByWalkId(walkId)
+    : await getPhotosByWalkId(walkId);
 
   requestAnimationFrame(() => {
     detailMap = L.map('detail-map', { zoomControl: false, attributionControl: false });
@@ -2016,9 +3483,857 @@ document.getElementById('confirm-delete').addEventListener('click', async () => 
 
 
 /* ════════════════════════════════════════════════════════════════
+   STORY PAGE
+════════════════════════════════════════════════════════════════ */
+
+/* ── Entry / exit ──────────────────────────────────────────────── */
+async function openStory(walkId) {
+  storyWalk   = await getWalkById(walkId);
+  storyPhotos = await getPhotosByWalkId(walkId);
+  if (!storyWalk) return;
+
+  storyFullRoute         = storyWalk.route || [];
+  storyPhotoRouteIdxs    = storyPhotos.map(p => storyClosestRouteIdx(p.lat, p.lng));
+  storyPlaying           = false;
+  storyPlayRAF           = null;
+  storyPlayStartTime     = null;
+  storyPlayElapsed       = 0;
+  storyProgress          = 0;
+  storySpeed             = 1;
+  storyActivePhoto       = -1;
+  storyLastActivated     = -1;
+  storyGalleryView       = 'scroll';
+  storyCarouselIdx       = 0;
+
+  // Reset UI controls
+  document.getElementById('story-scrubber').value = 0;
+  document.getElementById('story-speed-btn').textContent = '1×';
+  storyUpdatePlayIcon();
+
+  // Header title
+  document.getElementById('story-header-title').textContent =
+    'Story: ' + (storyWalk.name || formatDate(storyWalk.startTime));
+
+  // Info card static fields
+  document.getElementById('story-info-date').textContent = formatDate(storyWalk.startTime);
+  storyRenderInfoStats();
+  document.getElementById('story-info-desc').value = storyWalk.description || '';
+
+  // Gallery (default scroll)
+  storyRenderGallery('scroll');
+  storySetActiveViewBtn('scroll');
+
+  // Mobile init
+  storyMInit();
+
+  // Open overlay
+  document.getElementById('story-overlay').classList.add('open');
+
+  // Init map after paint so Leaflet can measure the container
+  requestAnimationFrame(() => {
+    if (storyMap) { storyMap.remove(); storyMap = null; }
+    if (storyMiniMap) { storyMiniMap.remove(); storyMiniMap = null; }
+    storyMiniDots = [];
+    storyAnimPolyline = null;
+    storyPhotoMarkers = [];
+    storyInitMap();
+  });
+
+  // Reverse geocode midpoint (async, fills in when ready)
+  storyReverseGeocode(storyWalk).then(loc => {
+    const desktopEl = document.getElementById('story-info-location');
+    if (desktopEl) desktopEl.textContent = loc || formatDate(storyWalk.startTime);
+    // Mobile chip — location line (title slot)
+    const mLoc = document.getElementById('story-m-chip-title');
+    if (mLoc) mLoc.textContent = loc || '';
+  });
+}
+
+function closeStory() {
+  if (storyPlayRAF)  { cancelAnimationFrame(storyPlayRAF); storyPlayRAF = null; }
+  if (storyMap)      { storyMap.remove();     storyMap     = null; }
+  if (storyMiniMap)  { storyMiniMap.remove(); storyMiniMap = null; }
+  storyMiniDots     = [];
+  storyAnimPolyline = null;
+  storyPhotoMarkers = [];
+  storyPhotos       = [];
+  storyPlaying      = false;
+  if (storyMCardTimer) { clearTimeout(storyMCardTimer); storyMCardTimer = null; }
+  // Reset mobile UI
+  document.getElementById('story-m-photo-card').classList.remove('open');
+  document.getElementById('story-m-photo-overlay').classList.remove('open');
+  document.getElementById('story-m-minimap').style.display = 'none';
+  document.getElementById('story-overlay').classList.remove('open');
+}
+
+/* ── Map ───────────────────────────────────────────────────────── */
+function storyInitMap() {
+  storyMap = L.map('story-map', { zoomControl: true, attributionControl: false });
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '© OpenStreetMap', maxZoom: 19
+  }).addTo(storyMap);
+  L.control.attribution({ position: 'bottomright', prefix: false }).addTo(storyMap);
+
+  // Background (full) route in light grey
+  if (storyFullRoute.length > 1) {
+    const latLngs = storyFullRoute.map(p => [p.lat, p.lng]);
+    L.polyline(latLngs, { color: '#D1D5DB', weight: 4, opacity: 0.7, lineJoin: 'round' }).addTo(storyMap);
+    storyMap.fitBounds(L.latLngBounds(latLngs), { padding: [70, 90] });
+  } else if (storyFullRoute.length === 1) {
+    storyMap.setView([storyFullRoute[0].lat, storyFullRoute[0].lng], 16);
+  } else {
+    storyMap.setView([20, 0], 2);
+  }
+
+  // Animated blue polyline — starts empty, grows during playback
+  storyAnimPolyline = L.polyline([], {
+    color: '#3B82F6', weight: 4, opacity: 0.95, lineJoin: 'round'
+  }).addTo(storyMap);
+
+  // Photo pins — dot pins on both desktop and mobile
+  const isMobile    = window.innerWidth < 900;
+  const coordCount  = {};
+  storyPhotos.forEach((photo, idx) => {
+    const key = `${photo.lat},${photo.lng}`;
+    coordCount[key] = (coordCount[key] || 0) + 1;
+    const n = coordCount[key];
+    const pinLat = n > 1 ? photo.lat + (n - 1) * 0.00006 : photo.lat;
+    const pinLng = n > 1 ? photo.lng + (n - 1) * 0.00006 : photo.lng;
+    if (pinLat == null || isNaN(pinLat)) return;
+
+    const icon = L.divIcon({
+      className: '',
+      html: `<div class="story-m-dot-pin" id="story-pin-${idx}"></div>`,
+      iconSize: [14, 14], iconAnchor: [7, 7]
+    });
+
+    const marker = L.marker([pinLat, pinLng], { icon, zIndexOffset: 500 }).addTo(storyMap);
+    marker.on('click', () => {
+      if (isMobile) {
+        storyMPhotoIdx = idx;
+        storySetActivePhoto(idx);
+        storyMShowCard(idx, false);
+      } else {
+        storySetActivePhoto(idx);
+        if (storyGalleryView === 'carousel') {
+          storyCarouselIdx = idx;
+          storyRenderGallery('carousel');
+        }
+      }
+    });
+    storyPhotoMarkers.push(marker);
+  });
+}
+
+/* ── Info card ─────────────────────────────────────────────────── */
+function storyRenderInfoStats() {
+  const ms    = (storyWalk.duration || 0) * 1000;
+  const km    = storyWalk.distance  || calcDistance(storyWalk.route);
+  const count = storyPhotos.length;
+  document.getElementById('story-info-stats').innerHTML = `
+    <div class="story-info-stat">
+      <span class="story-info-stat-val">${formatDurationShort(ms)}</span>
+      <span class="story-info-stat-lbl">Duration</span>
+    </div>
+    <div class="story-info-stat">
+      <span class="story-info-stat-val">${km.toFixed(2)} km</span>
+      <span class="story-info-stat-lbl">Distance</span>
+    </div>
+    <div class="story-info-stat">
+      <span class="story-info-stat-val">${kmToMi(km).toFixed(2)} mi</span>
+      <span class="story-info-stat-lbl">Miles</span>
+    </div>
+    <div class="story-info-stat">
+      <span class="story-info-stat-val">${count}</span>
+      <span class="story-info-stat-lbl">Photos</span>
+    </div>`;
+}
+
+async function storyReverseGeocode(walk) {
+  const route = walk.route || [];
+  if (route.length === 0) return '';
+  const { lat, lng } = route[Math.floor(route.length / 2)];
+  try {
+    const res  = await fetch(
+      `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json`,
+      { headers: { 'User-Agent': 'SightSpots/1.0 (modomatic.com)' } }
+    );
+    const data = await res.json();
+    const a    = data.address || {};
+    return a.suburb || a.neighbourhood || a.village || a.town || a.city || a.county || '';
+  } catch (e) { console.warn('Geocode failed:', e); return ''; }
+}
+
+/* ── Gallery ───────────────────────────────────────────────────── */
+function storyRenderGallery(view) {
+  storyGalleryView = view;
+  const body = document.getElementById('story-gallery-body');
+  if (!body) return;
+
+  if (storyPhotos.length === 0) {
+    body.innerHTML = `<div style="padding:48px 24px;text-align:center;color:var(--text-lt);font-size:14px;">No photos on this walk</div>`;
+    return;
+  }
+
+  if (view === 'scroll' || view === 'grid') {
+    const cls   = view === 'grid' ? 'story-gallery-grid' : 'story-gallery-scroll';
+    const cards = storyPhotos.map((p, i) => `
+      <div class="story-photo-card${i === storyActivePhoto ? ' active' : ''}" id="story-photo-card-${i}" data-idx="${i}">
+        <img src="${p.url||''}" alt="Photo ${i+1}" loading="lazy">
+        <div class="story-photo-card-meta">
+          <div class="story-photo-card-time">${storyFmtTime(p.timestamp)}</div>
+          <div class="story-photo-card-coords">${storyCoordStr(p)}</div>
+        </div>
+      </div>`).join('');
+    body.innerHTML = `<div class="${cls}">${cards}</div>`;
+    body.querySelectorAll('.story-photo-card').forEach(card => {
+      card.addEventListener('click', () => storySetActivePhoto(parseInt(card.dataset.idx)));
+    });
+    // Scroll active into view
+    if (storyActivePhoto >= 0) {
+      requestAnimationFrame(() => {
+        const el = document.getElementById(`story-photo-card-${storyActivePhoto}`);
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+    }
+  } else if (view === 'carousel') {
+    const idx   = Math.max(0, Math.min(storyCarouselIdx, storyPhotos.length - 1));
+    const photo = storyPhotos[idx];
+    body.innerHTML = `
+      <div class="story-carousel-wrap">
+        <div class="story-carousel-img-wrap">
+          <img src="${photo?.url||''}" alt="Photo ${idx+1}">
+        </div>
+        <div class="story-carousel-controls">
+          <button class="story-carousel-arrow" id="story-car-prev">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+              <path d="M9 2L5 7l4 5" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+          <span class="story-carousel-counter">${idx + 1} / ${storyPhotos.length}</span>
+          <button class="story-carousel-arrow" id="story-car-next">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+              <path d="M5 2l4 5-4 5" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
+        <div class="story-carousel-meta">
+          <div class="story-carousel-time">${storyFmtTime(photo?.timestamp)}</div>
+          <div class="story-carousel-coords">${storyCoordStr(photo)}</div>
+        </div>
+      </div>`;
+    document.getElementById('story-car-prev').addEventListener('click', () => {
+      storyCarouselIdx = (storyCarouselIdx - 1 + storyPhotos.length) % storyPhotos.length;
+      storySetActivePhoto(storyCarouselIdx);
+      storyRenderGallery('carousel');
+    });
+    document.getElementById('story-car-next').addEventListener('click', () => {
+      storyCarouselIdx = (storyCarouselIdx + 1) % storyPhotos.length;
+      storySetActivePhoto(storyCarouselIdx);
+      storyRenderGallery('carousel');
+    });
+  }
+}
+
+function storySetActivePhoto(idx, fromPlayback = false) {
+  const prev       = storyActivePhoto;
+  storyActivePhoto = idx;
+
+  if (window.innerWidth < 900) {
+    // ── Mobile ────────────────────────────────────────────────
+    if (storyMobileMode === 'map') {
+      // Highlight dot pin
+      const prevPin = document.getElementById(`story-pin-${prev}`);
+      if (prevPin) prevPin.classList.remove('active', 'pulse');
+      const nextPin = document.getElementById(`story-pin-${idx}`);
+      if (nextPin) {
+        nextPin.classList.remove('pulse');
+        void nextPin.offsetWidth;
+        nextPin.classList.add('active', 'pulse');
+      }
+      // Show photo card during playback; manual taps handled in storyMShowCard directly
+      if (fromPlayback) storyMShowCard(idx, true);
+    } else {
+      // Photo mode: update full-screen photo + mini-map dot
+      storyMPhotoIdx = idx;
+      storyMShowPhotoOverlay(idx);
+    }
+    return;
+  }
+
+  // ── Desktop ──────────────────────────────────────────────────
+  if (storyGalleryView === 'scroll' || storyGalleryView === 'grid') {
+    const prevEl = document.getElementById(`story-photo-card-${prev}`);
+    const nextEl = document.getElementById(`story-photo-card-${idx}`);
+    if (prevEl) prevEl.classList.remove('active');
+    if (nextEl) {
+      nextEl.classList.add('active');
+      if (fromPlayback) nextEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  } else if (storyGalleryView === 'carousel' && storyCarouselIdx !== idx) {
+    storyCarouselIdx = idx;
+    storyRenderGallery('carousel');
+  }
+
+  // Pulse thumbnail pin
+  const pinEl = document.getElementById(`story-pin-${idx}`);
+  if (pinEl) {
+    pinEl.classList.remove('pin-pulse');
+    void pinEl.offsetWidth;
+    pinEl.classList.add('pin-pulse');
+  }
+}
+
+function storySetActiveViewBtn(view) {
+  document.querySelectorAll('.story-view-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.view === view);
+  });
+}
+
+/* ── Playback ──────────────────────────────────────────────────── */
+function storyPlayToggle() {
+  if (storyPlaying) { storyPlayPause(); } else { storyPlayStart(); }
+}
+
+function storyPlayStart() {
+  if (storyProgress >= 1) storyPlayRewind();
+  storyPlaying       = true;
+  storyPlayStartTime = null; // set on first RAF frame
+  storyUpdatePlayIcon();
+  storyPlayRAF = requestAnimationFrame(storyRAFLoop);
+}
+
+function storyPlayPause() {
+  storyPlaying = false;
+  if (storyPlayRAF) { cancelAnimationFrame(storyPlayRAF); storyPlayRAF = null; }
+  storyPlayElapsed   = storyProgress * (STORY_DURATION_MS / storySpeed);
+  storyPlayStartTime = null;
+  storyUpdatePlayIcon();
+}
+
+function storyPlayRewind() {
+  storyPlayPause();
+  storyProgress      = 0;
+  storyPlayElapsed   = 0;
+  storyLastActivated = -1;
+  storyActivePhoto   = -1;
+  document.getElementById('story-scrubber').value = 0;
+  if (storyAnimPolyline) storyAnimPolyline.setLatLngs([]);
+  document.querySelectorAll('.story-photo-card.active').forEach(el => el.classList.remove('active'));
+}
+
+function storyPlaySkipEnd() {
+  storyPlayPause();
+  storyProgress = 1;
+  document.getElementById('story-scrubber').value = 1000;
+  if (storyAnimPolyline && storyFullRoute.length > 0) {
+    storyAnimPolyline.setLatLngs(storyFullRoute.map(p => [p.lat, p.lng]));
+  }
+  storyPhotos.forEach((_, i) => setStoryActivePhotoQuiet(i));
+  if (storyPhotos.length > 0) storySetActivePhoto(storyPhotos.length - 1, false);
+}
+
+// Silently mark photos as activated without scrolling
+function setStoryActivePhotoQuiet(idx) {
+  const el = document.getElementById(`story-photo-card-${idx}`);
+  if (el) el.classList.add('active');
+  storyLastActivated = idx;
+}
+
+function storyRAFLoop(ts) {
+  if (!storyPlayStartTime) storyPlayStartTime = ts;
+  const elapsed  = storyPlayElapsed + (ts - storyPlayStartTime);
+  storyProgress  = Math.min(elapsed / (STORY_DURATION_MS / storySpeed), 1.0);
+
+  // Sync both scrubbers
+  const _prog = Math.round(storyProgress * 1000);
+  document.getElementById('story-scrubber').value = _prog;
+  const _ms = document.getElementById('story-m-scrubber');
+  if (_ms) _ms.value = _prog;
+
+  // Animated polyline
+  if (storyFullRoute.length > 1 && storyAnimPolyline) {
+    const showPts = Math.max(1, Math.ceil(storyProgress * storyFullRoute.length));
+    storyAnimPolyline.setLatLngs(storyFullRoute.slice(0, showPts).map(p => [p.lat, p.lng]));
+  }
+
+  // Photo sync
+  if (storyFullRoute.length > 0 && storyPhotoRouteIdxs.length > 0) {
+    const routeIdx = Math.floor(storyProgress * (storyFullRoute.length - 1));
+    storyPhotoRouteIdxs.forEach((photoRouteIdx, photoIdx) => {
+      if (photoRouteIdx <= routeIdx && photoIdx > storyLastActivated) {
+        storySetActivePhoto(photoIdx, true);
+        storyLastActivated = photoIdx;
+      }
+    });
+  }
+
+  if (storyProgress < 1.0) {
+    storyPlayRAF = requestAnimationFrame(storyRAFLoop);
+  } else {
+    storyPlaying = false;
+    storyUpdatePlayIcon();
+  }
+}
+
+function storyUpdatePlayIcon() {
+  const pauseSvg = `<rect x="3.5" y="2.5" width="2.5" height="10" rx="1" fill="white"/><rect x="9" y="2.5" width="2.5" height="10" rx="1" fill="white"/>`;
+  const playSvg  = `<path d="M4.5 3l8 4.5-8 4.5V3z" fill="white"/>`;
+  const desktopIcon = document.getElementById('story-play-icon');
+  if (desktopIcon) desktopIcon.innerHTML = storyPlaying ? pauseSvg : playSvg;
+  // Mobile icons
+  const mIcon    = document.getElementById('story-m-play-icon');
+  const pillIcon = document.getElementById('story-m-pill-icon');
+  if (mIcon)    mIcon.innerHTML    = storyPlaying ? pauseSvg : playSvg;
+  if (pillIcon) pillIcon.innerHTML = storyPlaying ? pauseSvg : playSvg;
+}
+
+/* ── Helpers ───────────────────────────────────────────────────── */
+function storyClosestRouteIdx(lat, lng) {
+  if (!storyFullRoute.length || lat == null || isNaN(lat)) return 0;
+  let bestIdx = 0, bestDist = Infinity;
+  storyFullRoute.forEach((pt, i) => {
+    if (pt.lat == null || isNaN(pt.lat)) return;
+    const d = haversine(pt.lat, pt.lng, lat, lng);
+    if (d < bestDist) { bestDist = d; bestIdx = i; }
+  });
+  return bestIdx;
+}
+
+function storyFmtTime(isoStr) {
+  if (!isoStr) return '';
+  return new Date(isoStr).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+}
+
+function storyCoordStr(photo) {
+  if (!photo || photo.lat == null || isNaN(photo.lat)) return '';
+  return `${photo.lat.toFixed(5)}, ${photo.lng.toFixed(5)}`;
+}
+
+/* ── Story event listeners ─────────────────────────────────────── */
+document.getElementById('story-back-btn').addEventListener('click', closeStory);
+document.getElementById('story-mobile-back-btn').addEventListener('click', closeStory);
+document.getElementById('story-play-btn').addEventListener('click', storyPlayToggle);
+document.getElementById('story-rewind-btn').addEventListener('click', storyPlayRewind);
+document.getElementById('story-skip-btn').addEventListener('click', storyPlaySkipEnd);
+
+document.getElementById('story-speed-btn').addEventListener('click', function() {
+  const speeds = [1, 2, 3];
+  storySpeed   = speeds[(speeds.indexOf(storySpeed) + 1) % speeds.length];
+  this.textContent = `${storySpeed}×`;
+  // Recalculate banked elapsed to keep position consistent at new speed
+  storyPlayElapsed   = storyProgress * (STORY_DURATION_MS / storySpeed);
+  storyPlayStartTime = null;
+});
+
+// Shared scrubber handler (called by both desktop + mobile scrubbers)
+function storyHandleScrubber(value) {
+  const wasPlaying = storyPlaying;
+  if (wasPlaying) { cancelAnimationFrame(storyPlayRAF); storyPlayRAF = null; }
+
+  storyProgress      = parseInt(value) / 1000;
+  storyPlayElapsed   = storyProgress * (STORY_DURATION_MS / storySpeed);
+  storyPlayStartTime = null;
+
+  // Sync both scrubber UI values
+  document.getElementById('story-scrubber').value = value;
+  const ms = document.getElementById('story-m-scrubber');
+  if (ms) ms.value = value;
+
+  // Update animated polyline
+  if (storyFullRoute.length > 1 && storyAnimPolyline) {
+    const showPts = Math.max(1, Math.ceil(storyProgress * storyFullRoute.length));
+    storyAnimPolyline.setLatLngs(storyFullRoute.slice(0, showPts).map(p => [p.lat, p.lng]));
+  }
+
+  // Sync photo highlights
+  if (storyFullRoute.length > 0) {
+    const routeIdx = Math.floor(storyProgress * (storyFullRoute.length - 1));
+    document.querySelectorAll('.story-photo-card').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.story-m-dot-pin').forEach(el => el.classList.remove('active', 'pulse'));
+    storyActivePhoto   = -1;
+    storyLastActivated = -1;
+    storyPhotoRouteIdxs.forEach((photoRouteIdx, photoIdx) => {
+      if (photoRouteIdx <= routeIdx) {
+        setStoryActivePhotoQuiet(photoIdx);
+        storyActivePhoto = photoIdx;
+      }
+    });
+    if (storyActivePhoto >= 0) {
+      const cardEl = document.getElementById(`story-photo-card-${storyActivePhoto}`);
+      if (cardEl) cardEl.classList.add('active');
+      const dotEl = document.getElementById(`story-pin-${storyActivePhoto}`);
+      if (dotEl) dotEl.classList.add('active');
+    }
+  }
+
+  if (wasPlaying) {
+    storyPlaying = true;
+    storyPlayRAF = requestAnimationFrame(storyRAFLoop);
+  }
+}
+
+document.getElementById('story-scrubber').addEventListener('input', function() {
+  storyHandleScrubber(this.value);
+});
+
+document.querySelectorAll('.story-view-btn').forEach(btn => {
+  btn.addEventListener('click', function() {
+    const view = this.dataset.view;
+    storySetActiveViewBtn(view);
+    if (view === 'carousel') storyCarouselIdx = Math.max(0, storyActivePhoto);
+    storyRenderGallery(view);
+  });
+});
+
+document.getElementById('story-info-desc').addEventListener('blur', async function() {
+  if (!storyWalk) return;
+  const desc = this.value.trim() || null;
+  if (desc !== storyWalk.description) {
+    storyWalk.description = desc;
+    await updateWalk(storyWalk.id, { description: desc }).catch(console.error);
+  }
+});
+
+/* ════════════════════════════════════════════════════════════════
+   MOBILE STORY
+════════════════════════════════════════════════════════════════ */
+
+function storyIsMobile() { return window.innerWidth < 900; }
+
+/* ── Init (called at openStory) ────────────────────────────────── */
+function storyMInit() {
+  storyMobileMode  = 'map';
+  storyMPhotoIdx   = 0;
+  storyMPlaybarMin = false;
+  storyMTouchX     = null;
+  storyMTouchY     = null;
+
+  // Populate chip: location (filled by geocode) + date
+  const titleEl = document.getElementById('story-m-chip-title');
+  if (titleEl) titleEl.textContent = 'Locating…';
+  const locEl = document.getElementById('story-m-chip-loc');
+  if (locEl)   locEl.textContent = formatDate(storyWalk.startTime);
+
+  // Reset controls
+  const mScrubber = document.getElementById('story-m-scrubber');
+  if (mScrubber) mScrubber.value = 0;
+  const mSpeed = document.getElementById('story-m-speed-btn');
+  if (mSpeed) mSpeed.textContent = '1×';
+
+  // Reset photo card + overlay
+  document.getElementById('story-m-photo-card').classList.remove('open');
+  document.getElementById('story-m-photo-overlay').classList.remove('open');
+  document.getElementById('story-m-minimap').style.display = 'none';
+
+  // Reset playbar
+  const bar = document.getElementById('story-m-playback');
+  const pill = document.getElementById('story-m-play-pill');
+  if (bar)  { bar.classList.remove('minimized'); bar.style.transform = ''; }
+  if (pill) pill.style.display = 'none';
+
+  storyMUpdateModeBtn();
+  storyUpdatePlayIcon();
+}
+
+/* ── Mode toggle ───────────────────────────────────────────────── */
+function storyMUpdateModeBtn() {
+  const btn = document.getElementById('story-m-mode-btn');
+  if (!btn) return;
+  if (storyMobileMode === 'map') {
+    btn.title = 'Switch to Photo mode';
+    btn.innerHTML = `
+      <svg width="28" height="28" viewBox="0 0 100 100" fill="#111">
+        <path d="m89.5 26.602h-12.398l-2.1992-12.5c-0.39844-2.1016-1.5-4-3.3008-5.1992-1.8008-1.1992-3.8984-1.6992-6-1.3008l-56.402 9.8984c-4.3984 0.80078-7.3008 4.8984-6.5 9.3008l8.6992 49.102c0.39844 2.1016 1.6016 3.8984 3.3008 5.1992 1.3984 1 2.8984 1.5 4.6016 1.5 0.5 0 1 0 1.3984-0.10156l3.5-0.60156v2.6992c0 4.3984 3.6016 8 8 8h57.301c4.3984 0 8-3.6016 8-8v-49.898c0-4.5-3.6016-8.0977-8-8.0977zm-4.6016 17.199c0 2.8008-2.1992 5-5 5-2.8008 0-5-2.1992-5-5s2.1992-5 5-5c2.7031 0 5 2.3008 5 5zm-65.5 32.098c-0.5 0.10156-0.89844-0.10156-1-0.19922-0.19922-0.10156-0.5-0.39844-0.60156-0.89844l-8.5977-49.102c-0.10156-0.80078 0.39844-1.5 1.1016-1.6016l56.398-10h0.19922c0.39844 0 0.69922 0.19922 0.80078 0.30078 0.19922 0.10156 0.5 0.39844 0.60156 0.89844l2 11.398-38.102 0.003907c-4.3984 0-8 3.6016-8 8v40.398zm70.102 10h-57.301c-0.80078 0-1.3984-0.60156-1.3984-1.3984v-13.602l18.699-21.5c0.5-0.60156 1.3984-0.60156 1.8984 0l11.602 13.203c0.19922 0.19922 0.30078 0.5 0.19922 0.80078l-1.5 6.8008c-0.10156 0.5 0.5 0.80078 0.80078 0.39844l11.602-12.699c0.39844-0.39844 1-0.39844 1.3008 0l15.398 16.898v9.6992c0 0.80078-0.60156 1.3984-1.3008 1.3984z"/>
+      </svg>
+      <span class="story-m-mode-label">Photo<br>view</span>`;
+  } else {
+    btn.title = 'Back to Map';
+    btn.innerHTML = `
+      <svg width="30" height="30" viewBox="0 0 100 100" fill="#111">
+        <path d="m60 66c0 3.7695 2.1211 7.2188 5.4805 8.9219 3.3633 1.7031 7.3984 1.3711 10.438-0.85938 3.0352-2.2305 4.5625-5.9805 3.9492-9.6992-0.61719-3.7148-3.2734-6.7734-6.8672-7.9023v-19.301c-0.015625-4.8555-3.4688-9.0234-8.2383-9.9414s-9.5234 1.668-11.34 6.1719l-12.422 31c-0.75781 1.8203-2.6914 2.8594-4.625 2.4844-1.9375-0.37109-3.3477-2.0547-3.375-4.0234v-19.312c4.7109-1.4805 7.6328-6.1758 6.8828-11.055-0.74609-4.8828-4.9453-8.4844-9.8828-8.4844s-9.1367 3.6016-9.8828 8.4844c-0.75 4.8789 2.1719 9.5742 6.8828 11.055v19.301c0.015625 4.8555 3.4688 9.0234 8.2383 9.9414s9.5234-1.668 11.34-6.1719l12.398-31h0.003907c0.75781-1.8203 2.6914-2.8594 4.625-2.4844 1.9375 0.37109 3.3477 2.0547 3.375 4.0234v19.312c-4.1602 1.3164-6.9844 5.1758-6.9805 9.5391zm-30-36c1.6172 0 3.0781 0.97266 3.6953 2.4688 0.62109 1.4961 0.27734 3.2148-0.86719 4.3594s-2.8633 1.4883-4.3594 0.86719c-1.4961-0.61719-2.4688-2.0781-2.4688-3.6953 0-2.2109 1.7891-4 4-4zm40 40c-1.6172 0-3.0781-0.97266-3.6953-2.4688-0.62109-1.4961-0.27734-3.2148 0.86719-4.3594s2.8633-1.4883 4.3594-0.86719c1.4961 0.61719 2.4688 2.0781 2.4688 3.6953 0 1.0625-0.42188 2.0781-1.1719 2.8281s-1.7656 1.1719-2.8281 1.1719z"/>
+      </svg>
+      <span class="story-m-mode-label">Map<br>view</span>`;
+  }
+}
+
+function storyMSwitchMode(mode) {
+  storyMobileMode = mode;
+  storyMUpdateModeBtn();
+  const overlay = document.getElementById('story-m-photo-overlay');
+  const minimap = document.getElementById('story-m-minimap');
+  const chip    = document.getElementById('story-m-chip');
+
+  if (mode === 'photo') {
+    overlay.classList.add('open');
+    minimap.style.display = 'block';
+    if (chip) chip.style.display = 'none';
+    // Dismiss any open photo card
+    storyMDismissCard();
+    // Init mini-map on first open
+    if (!storyMiniMap) {
+      requestAnimationFrame(() => {
+        storyMInitMiniMap();
+        storyMShowPhotoOverlay(storyMPhotoIdx);
+      });
+    } else {
+      storyMShowPhotoOverlay(storyMPhotoIdx);
+    }
+  } else {
+    overlay.classList.remove('open');
+    minimap.style.display = 'none';
+    if (chip) chip.style.display = 'flex';
+  }
+}
+
+/* ── Photo card (map mode) ─────────────────────────────────────── */
+function storyMShowCard(idx, autoDismiss = true) {
+  const photo = storyPhotos[idx];
+  if (!photo) return;
+  if (storyMCardTimer) { clearTimeout(storyMCardTimer); storyMCardTimer = null; }
+
+  document.getElementById('story-m-card-img').src     = photo.url || '';
+  document.getElementById('story-m-card-time').textContent   = storyFmtTime(photo.timestamp);
+  document.getElementById('story-m-card-coords').textContent = storyCoordStr(photo);
+  document.getElementById('story-m-photo-card').classList.add('open');
+
+  if (autoDismiss) {
+    storyMCardTimer = setTimeout(() => storyMDismissCard(), 4000);
+  }
+}
+
+function storyMDismissCard() {
+  if (storyMCardTimer) { clearTimeout(storyMCardTimer); storyMCardTimer = null; }
+  document.getElementById('story-m-photo-card').classList.remove('open');
+}
+
+/* ── Photo overlay (photo mode) ────────────────────────────────── */
+function storyMShowPhotoOverlay(idx) {
+  const photo = storyPhotos[idx];
+  if (!photo) return;
+  storyMPhotoIdx = idx;
+
+  document.getElementById('story-m-photo-img').src            = photo.url || '';
+  document.getElementById('story-m-photo-time').textContent   = storyFmtTime(photo.timestamp);
+  document.getElementById('story-m-photo-coords').textContent = storyCoordStr(photo);
+
+  storyMUpdateMiniMapDot(idx);
+}
+
+function storyMNavPhoto(dir) {
+  const newIdx = (storyMPhotoIdx + dir + storyPhotos.length) % storyPhotos.length;
+  storyMPhotoIdx   = newIdx;
+  storyActivePhoto = newIdx;
+  storyMShowPhotoOverlay(newIdx);
+  // Highlight dot on main map too
+  document.querySelectorAll('.story-m-dot-pin').forEach(el => el.classList.remove('active'));
+  const pin = document.getElementById(`story-pin-${newIdx}`);
+  if (pin) pin.classList.add('active');
+}
+
+/* ── Mini-map ──────────────────────────────────────────────────── */
+function storyMInitMiniMap() {
+  storyMiniMap = L.map('story-m-minimap', {
+    zoomControl: false, attributionControl: false,
+    dragging: false, touchZoom: false, scrollWheelZoom: false,
+    doubleClickZoom: false, boxZoom: false, keyboard: false, tap: false
+  });
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(storyMiniMap);
+
+  if (storyFullRoute.length > 1) {
+    const latLngs = storyFullRoute.map(p => [p.lat, p.lng]);
+    L.polyline(latLngs, { color: '#CBD5E1', weight: 2, opacity: 0.8 }).addTo(storyMiniMap);
+    storyMiniMap.fitBounds(L.latLngBounds(latLngs), { padding: [6, 6] });
+  } else if (storyFullRoute.length === 1) {
+    storyMiniMap.setView([storyFullRoute[0].lat, storyFullRoute[0].lng], 15);
+  } else {
+    storyMiniMap.setView([20, 0], 2);
+  }
+
+  // Photo dots
+  storyMiniDots = storyPhotos.map(photo => {
+    if (photo.lat == null || isNaN(photo.lat)) return null;
+    return L.circleMarker([photo.lat, photo.lng], {
+      radius: 4, color: '#fff', weight: 1.5, fillColor: '#94A3B8', fillOpacity: 1
+    }).addTo(storyMiniMap);
+  });
+
+  storyMUpdateMiniMapDot(storyMPhotoIdx);
+  // Tap mini-map → back to map mode
+  storyMiniMap.on('click', () => storyMSwitchMode('map'));
+}
+
+function storyMUpdateMiniMapDot(activeIdx) {
+  storyMiniDots.forEach((dot, i) => {
+    if (!dot) return;
+    dot.setStyle(i === activeIdx
+      ? { fillColor: '#3B82F6', radius: 7, color: '#fff', weight: 2 }
+      : { fillColor: '#94A3B8', radius: 4, color: '#fff', weight: 1.5 }
+    );
+  });
+}
+
+/* ── Playback bar minimize / expand ────────────────────────────── */
+function storyMTogglePlaybar() {
+  storyMPlaybarMin = !storyMPlaybarMin;
+  const bar  = document.getElementById('story-m-playback');
+  const pill = document.getElementById('story-m-play-pill');
+  if (storyMPlaybarMin) {
+    bar.classList.add('minimized');
+    if (pill) { pill.style.display = 'flex'; }
+  } else {
+    bar.classList.remove('minimized');
+    if (pill) { pill.style.display = 'none'; }
+  }
+}
+
+/* ── Mobile event listeners ────────────────────────────────────── */
+// Mode toggle
+document.getElementById('story-m-mode-btn').addEventListener('click', () => {
+  if (storyMobileMode === 'map') {
+    storyMPhotoIdx = Math.max(0, storyActivePhoto);
+    storyMSwitchMode('photo');
+  } else {
+    storyMSwitchMode('map');
+  }
+});
+
+// Photo card dismiss
+document.getElementById('story-m-card-close').addEventListener('click', storyMDismissCard);
+document.getElementById('story-m-photo-card').addEventListener('click', function(e) {
+  if (e.target === this) storyMDismissCard();
+});
+
+// Photo nav arrows
+document.getElementById('story-m-nav-prev').addEventListener('click', () => storyMNavPhoto(-1));
+document.getElementById('story-m-nav-next').addEventListener('click', () => storyMNavPhoto(1));
+
+// Touch swipe in photo overlay
+document.getElementById('story-m-photo-overlay').addEventListener('touchstart', e => {
+  storyMTouchX = e.touches[0].clientX;
+  storyMTouchY = e.touches[0].clientY;
+}, { passive: true });
+document.getElementById('story-m-photo-overlay').addEventListener('touchend', e => {
+  if (storyMTouchX === null) return;
+  const dx = e.changedTouches[0].clientX - storyMTouchX;
+  const dy = e.changedTouches[0].clientY - storyMTouchY;
+  storyMTouchX = null; storyMTouchY = null;
+  if (Math.abs(dx) < 40 || Math.abs(dy) > Math.abs(dx)) return;
+  dx < 0 ? storyMNavPhoto(1) : storyMNavPhoto(-1);
+});
+
+// Mobile playback controls (call same shared functions as desktop)
+document.getElementById('story-m-rewind-btn').addEventListener('click', storyPlayRewind);
+document.getElementById('story-m-play-btn').addEventListener('click', storyPlayToggle);
+document.getElementById('story-m-play-pill').addEventListener('click', () => {
+  storyMTogglePlaybar();   // expand bar
+  storyPlayToggle();       // also toggle play
+});
+document.getElementById('story-m-minimize-btn').addEventListener('click', storyMTogglePlaybar);
+
+document.getElementById('story-m-scrubber').addEventListener('input', function() {
+  storyHandleScrubber(this.value);
+});
+
+document.getElementById('story-m-speed-btn').addEventListener('click', function() {
+  const speeds = [1, 2, 3];
+  storySpeed   = speeds[(speeds.indexOf(storySpeed) + 1) % speeds.length];
+  this.textContent = `${storySpeed}×`;
+  // Also update desktop speed btn
+  const desktopSpeedBtn = document.getElementById('story-speed-btn');
+  if (desktopSpeedBtn) desktopSpeedBtn.textContent = `${storySpeed}×`;
+  // Recalculate banked elapsed
+  storyPlayElapsed   = storyProgress * (STORY_DURATION_MS / storySpeed);
+  storyPlayStartTime = null;
+});
+
+/* ════════════════════════════════════════════════════════════════
    EVENT LISTENERS
 ════════════════════════════════════════════════════════════════ */
 document.getElementById('start-walk-btn').addEventListener('click', startWalk);
+
+/* ── Device ID sheet ───────────────────────────────────────── */
+(function () {
+  const btn      = document.getElementById('device-id-btn');
+  const overlay  = document.getElementById('device-id-overlay');
+  const valueEl  = document.getElementById('device-id-value');
+  const copyBtn  = document.getElementById('device-id-copy-btn');
+  const closeBtn = document.getElementById('device-id-close-btn');
+
+  const aliasInput   = document.getElementById('device-id-alias-input');
+  const aliasSaveBtn = document.getElementById('device-id-alias-save-btn');
+
+  btn.addEventListener('click', () => {
+    valueEl.textContent  = DEVICE_ID;
+    aliasInput.value     = getAlias() || '';
+    overlay.classList.add('open');
+  });
+
+  aliasSaveBtn.addEventListener('click', async () => {
+    const name = aliasInput.value.trim() || null;
+    localStorage.setItem('user_alias', name || '');
+    // Update all walks belonging to this device
+    try {
+      await sb.from('walks')
+        .update({ creator_name: name })
+        .eq('device_id', DEVICE_ID);
+    } catch(err) { console.error('Alias update failed:', err); }
+    aliasSaveBtn.textContent = '✓ Saved!';
+    aliasSaveBtn.classList.add('saved');
+    setTimeout(() => {
+      aliasSaveBtn.textContent = 'Save name';
+      aliasSaveBtn.classList.remove('saved');
+    }, 2000);
+    renderWalkList(); // refresh cards
+  });
+
+  function showCopiedFeedback() {
+    copyBtn.textContent = '✓ Copied!';
+    copyBtn.classList.add('copied');
+    setTimeout(() => {
+      copyBtn.textContent = 'Copy Device ID';
+      copyBtn.classList.remove('copied');
+    }, 2000);
+  }
+
+  copyBtn.addEventListener('click', () => {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(DEVICE_ID)
+        .then(showCopiedFeedback)
+        .catch(() => {
+          // Fallback for restricted environments
+          try {
+            const ta = document.createElement('textarea');
+            ta.value = DEVICE_ID;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.focus();
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+          } catch(e) {}
+          showCopiedFeedback();
+        });
+    } else {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = DEVICE_ID;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      } catch(e) {}
+      showCopiedFeedback();
+    }
+  });
+
+  closeBtn.addEventListener('click', () => overlay.classList.remove('open'));
+  overlay.addEventListener('click', e => { if (e.target === overlay) overlay.classList.remove('open'); });
+})();
 document.getElementById('end-walk-btn').addEventListener('click', endWalk);
 document.getElementById('detail-back-btn').addEventListener('click', () => {
   if (detailMap) { detailMap.remove(); detailMap = null; }
@@ -2034,6 +4349,7 @@ document.getElementById('geo-retry-btn').addEventListener('click', () => {
    INIT
 ════════════════════════════════════════════════════════════════ */
 (async function init() {
+  await initDB();
   await renderHistory();
 })();
 </script>
