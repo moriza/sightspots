@@ -483,6 +483,19 @@
     padding: 2px 7px;
   }
 
+  /* Local-only badge on walk card */
+  .walk-local-badge {
+    display: inline-flex;
+    align-items: center;
+    font-size: 10px;
+    font-weight: 600;
+    color: #6B7280;
+    background: #F3F4F6;
+    border: 1px solid #E5E7EB;
+    border-radius: 5px;
+    padding: 2px 7px;
+  }
+
   /* Share toggle row in detail screen */
   .detail-share-row {
     display: flex;
@@ -654,30 +667,38 @@
   .end-walk-btn {
     background: #FEF2F2;
     color: var(--red);
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 600;
-    padding: 8px 14px;
-    border-radius: 8px;
+    padding: 0 22px;
+    height: 80px;
+    border-radius: 40px;
     border: 1px solid #FECACA;
-    min-height: 36px;
-    min-width: 76px;
     white-space: nowrap;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.18);
     transition: background 0.12s, transform 0.1s;
-    flex-shrink: 0;
   }
   .end-walk-btn:active { background: #FEE2E2; transform: scale(0.96); }
 
-  /* Camera Button */
-  .camera-btn-wrap {
+  /* Walk bottom bar — End Walk (left) + Camera (right-center) */
+  .walk-bottom-bar {
     position: absolute;
     bottom: 32px;
-    left: 50%;
-    transform: translateX(-50%);
+    left: 0;
+    right: 0;
     z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 32px;
+    padding: 0 32px;
+    pointer-events: none; /* let map clicks through the gap */
   }
+  .walk-bottom-bar > * { pointer-events: auto; }
+
+  /* Camera Button */
   .camera-btn {
-    width: 64px;
-    height: 64px;
+    width: 80px;
+    height: 80px;
     border-radius: 50%;
     background: #111111;
     display: flex;
@@ -940,6 +961,19 @@
     width: 100%;
   }
   .detail-camera-roll-btn:active { background: #2a2a2a; transform: scale(0.98); }
+  .detail-share-walk-btn {
+    padding: 12px;
+    background: #111111;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+    border-radius: 10px;
+    border: none;
+    min-height: 48px;
+    transition: background 0.12s, transform 0.1s;
+    width: 100%;
+  }
+  .detail-share-walk-btn:active { background: #2a2a2a; transform: scale(0.98); }
 
   /* ════════════════════════════════════════════════════════════════
      END-OF-WALK MODAL
@@ -1918,14 +1952,13 @@
         <span class="statsbar-val" id="stat-mi">0.00</span>
         <span class="statsbar-lbl">miles</span>
       </div>
-      <div class="statsbar-div"></div>
-      <button id="end-walk-btn" class="end-walk-btn">End Walk</button>
     </div>
 
-    <div class="camera-btn-wrap">
+    <div class="walk-bottom-bar">
+      <button id="end-walk-btn" class="end-walk-btn">End Walk</button>
       <button class="camera-btn" aria-label="Take photo">
         <input type="file" accept="image/*" capture="environment" id="camera-input" aria-label="Camera">
-        <svg width="26" height="26" viewBox="0 0 26 26" fill="none">
+        <svg width="34" height="34" viewBox="0 0 26 26" fill="none">
           <rect x="2" y="6" width="22" height="16" rx="3" stroke="white" stroke-width="1.8"/>
           <circle cx="13" cy="14" r="4" stroke="white" stroke-width="1.8"/>
           <path d="M9 6l1.5-2.5h5L17 6" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
@@ -2261,6 +2294,91 @@ const DEVICE_ID = localStorage.getItem('device_id');
 function getAlias() { return localStorage.getItem('user_alias') || null; }
 
 /* ════════════════════════════════════════════════════════════════
+   LOCAL DATABASE (IndexedDB)
+   Stores walks and photos locally until the user chooses to share.
+════════════════════════════════════════════════════════════════ */
+let localDB = null;
+
+function initDB() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open('sightspots-local', 1);
+    req.onupgradeneeded = e => {
+      const db = e.target.result;
+      if (!db.objectStoreNames.contains('local_walks')) {
+        db.createObjectStore('local_walks', { keyPath: 'id' });
+      }
+      if (!db.objectStoreNames.contains('local_photos')) {
+        const ps = db.createObjectStore('local_photos', { keyPath: 'id' });
+        ps.createIndex('walkId', 'walkId', { unique: false });
+      }
+    };
+    req.onsuccess  = e => { localDB = e.target.result; resolve(localDB); };
+    req.onerror    = e => reject(e.target.error);
+  });
+}
+
+function dbPut(store, value) {
+  return new Promise((resolve, reject) => {
+    const tx  = localDB.transaction(store, 'readwrite');
+    const req = tx.objectStore(store).put(value);
+    req.onsuccess = () => resolve();
+    req.onerror   = e => reject(e.target.error);
+  });
+}
+
+function dbGet(store, key) {
+  return new Promise((resolve, reject) => {
+    const tx  = localDB.transaction(store, 'readonly');
+    const req = tx.objectStore(store).get(key);
+    req.onsuccess = e => resolve(e.target.result || null);
+    req.onerror   = e => reject(e.target.error);
+  });
+}
+
+function dbGetAll(store) {
+  return new Promise((resolve, reject) => {
+    const tx  = localDB.transaction(store, 'readonly');
+    const req = tx.objectStore(store).getAll();
+    req.onsuccess = e => resolve(e.target.result || []);
+    req.onerror   = e => reject(e.target.error);
+  });
+}
+
+function dbDelete(store, key) {
+  return new Promise((resolve, reject) => {
+    const tx  = localDB.transaction(store, 'readwrite');
+    const req = tx.objectStore(store).delete(key);
+    req.onsuccess = () => resolve();
+    req.onerror   = e => reject(e.target.error);
+  });
+}
+
+function dbGetByIndex(store, indexName, value) {
+  return new Promise((resolve, reject) => {
+    const tx  = localDB.transaction(store, 'readonly');
+    const req = tx.objectStore(store).index(indexName).getAll(value);
+    req.onsuccess = e => resolve(e.target.result || []);
+    req.onerror   = e => reject(e.target.error);
+  });
+}
+
+async function dbGetLocalWalks() {
+  const rows = await dbGetAll('local_walks');
+  return rows.map(r => ({ ...r, isLocal: true }))
+             .sort((a, b) => new Date(b.startTime) - new Date(a.startTime));
+}
+
+async function dbGetLocalPhotosByWalkId(walkId) {
+  return dbGetByIndex('local_photos', 'walkId', walkId);
+}
+
+async function dbDeleteWalkAndPhotos(walkId) {
+  const photos = await dbGetLocalPhotosByWalkId(walkId);
+  for (const p of photos) await dbDelete('local_photos', p.id);
+  await dbDelete('local_walks', walkId);
+}
+
+/* ════════════════════════════════════════════════════════════════
    STATE
 ════════════════════════════════════════════════════════════════ */
 let activeWalk       = null;
@@ -2512,7 +2630,14 @@ async function renderHistory() {
   const wrap = document.getElementById('walk-list-wrap');
   wrap.innerHTML = `<div class="walk-list-label" style="text-align:center;padding:24px 4px;color:var(--text-lt);">Loading…</div>`;
 
-  const walks = await getWalks();
+  // Merge local (IndexedDB) walks with remote (Supabase) walks
+  const [localWalks, remoteWalks] = await Promise.all([
+    dbGetLocalWalks(),
+    getWalks()
+  ]);
+  // Local walk IDs should never appear in Supabase (they haven't been shared yet)
+  const walks = [...localWalks, ...remoteWalks]
+    .sort((a, b) => new Date(b.startTime) - new Date(a.startTime));
 
   if (walks.length === 0) {
     wrap.innerHTML = `
@@ -2546,19 +2671,21 @@ async function renderHistory() {
          </div>`
       : `<span class="walk-card-date">${formatDate(walk.startTime)}</span>`;
 
-    const isOwn = walk.deviceId === DEVICE_ID;
-    const sharedBadge = walk.isShared
-      ? `<span class="walk-shared-badge">
-           <svg width="9" height="9" viewBox="0 0 10 10" fill="none">
-             <circle cx="2" cy="5" r="1.5" fill="#059669"/>
-             <circle cx="8" cy="2" r="1.5" fill="#059669"/>
-             <circle cx="8" cy="8" r="1.5" fill="#059669"/>
-             <line x1="2" y1="5" x2="8" y2="2" stroke="#059669" stroke-width="1"/>
-             <line x1="2" y1="5" x2="8" y2="8" stroke="#059669" stroke-width="1"/>
-           </svg>
-           Shared
-         </span>`
-      : '';
+    const isOwn = walk.isLocal || walk.deviceId === DEVICE_ID;
+    const sharedBadge = walk.isLocal
+      ? `<span class="walk-local-badge">On device</span>`
+      : walk.isShared
+        ? `<span class="walk-shared-badge">
+             <svg width="9" height="9" viewBox="0 0 10 10" fill="none">
+               <circle cx="2" cy="5" r="1.5" fill="#059669"/>
+               <circle cx="8" cy="2" r="1.5" fill="#059669"/>
+               <circle cx="8" cy="8" r="1.5" fill="#059669"/>
+               <line x1="2" y1="5" x2="8" y2="2" stroke="#059669" stroke-width="1"/>
+               <line x1="2" y1="5" x2="8" y2="8" stroke="#059669" stroke-width="1"/>
+             </svg>
+             Shared
+           </span>`
+        : '';
 
     html += `
       <div class="walk-card" data-walkid="${walk.id}" data-own="${isOwn}" style="animation-delay:${idx * 0.04}s">
@@ -2642,21 +2769,15 @@ async function startWalk() {
     endTime:   null,
     route:     [],
     photoIds:  [],
-    uploaded:  false
+    uploaded:  false,
+    isLocal:   true
   };
 
-  // ── Pre-create walk stub in Supabase immediately so photos can
-  //    reference it via foreign key during the walk
+  // Save stub locally — no Supabase upload until user taps Share Walk
   try {
-    await sb.from('walks').insert({
-      id:           activeWalk.id,
-      device_id:    DEVICE_ID,
-      creator_name: getAlias(),
-      started_at:   activeWalk.startTime,
-      uploaded:     false
-    });
+    await dbPut('local_walks', activeWalk);
   } catch (err) {
-    console.error('Failed to create walk stub:', err);
+    console.error('Failed to create local walk stub:', err);
   }
 
   activeStartMs = Date.now();
@@ -2742,35 +2863,33 @@ document.getElementById('camera-input').addEventListener('change', async functio
   // Read as dataURL
   const dataUrl = await new Promise((resolve, reject) => {
     const reader = new FileReader();
-    reader.onload  = e => resolve(e.target.result);
+    reader.onload  = ev => resolve(ev.target.result);
     reader.onerror = reject;
     reader.readAsDataURL(file);
   });
 
-  // Disable camera button while uploading to Supabase
-  const cameraBtn = document.querySelector('.camera-btn');
-  cameraBtn.style.opacity       = '0.5';
-  cameraBtn.style.pointerEvents = 'none';
-
   const photoId = crypto.randomUUID();
+  const photoData = {
+    id:        photoId,
+    walkId:    activeWalk.id,
+    lat, lng,
+    timestamp: new Date().toISOString(),
+    dataUrl,
+    url:       null   // filled in after Supabase upload when shared
+  };
+
+  // Save locally and update the map immediately — no network wait
   try {
-    const photoData = {
-      id:        photoId,
-      walkId:    activeWalk.id,
-      lat, lng,
-      timestamp: new Date().toISOString(),
-      dataUrl
-    };
-    const savedPhoto = await uploadPhoto(photoData);
+    await dbPut('local_photos', photoData);
     walkPhotoIds.push(photoId);
-    walkPhotos.push(savedPhoto);
-    addPhotoPin(savedPhoto, walkMap, walkPhotos);  // walkPhotos is live — swipe sees all taken so far
+    walkPhotos.push(photoData);
+    activeWalk.photoIds   = walkPhotoIds.slice();
+    activeWalk.photo_count = walkPhotoIds.length;
+    await dbPut('local_walks', activeWalk);   // keep walk photo count in sync
+    addPhotoPin(photoData, walkMap, walkPhotos);
   } catch (err) {
-    console.error('Photo upload failed:', err);
+    console.error('Failed to save photo locally:', err);
     alert(`Failed to save photo: ${err.message || JSON.stringify(err)}`);
-  } finally {
-    cameraBtn.style.opacity       = '';
-    cameraBtn.style.pointerEvents = '';
   }
 
   e.target.value = '';
@@ -2778,7 +2897,7 @@ document.getElementById('camera-input').addEventListener('change', async functio
 
 function addPhotoPin(photo, map, allPhotos) {
   if (photo.lat == null || photo.lng == null || isNaN(photo.lat) || isNaN(photo.lng)) return;
-  const imgSrc = photo.url || '';
+  const imgSrc = photo.url || photo.dataUrl || '';
   const icon = L.divIcon({
     className: '',
     html:      `<div class="photo-pin-wrap"><img src="${imgSrc}" alt="photo" loading="lazy"></div>`,
@@ -2796,22 +2915,18 @@ async function endWalk() {
   if (activeWatchId !== null) { navigator.geolocation.clearWatch(activeWatchId); activeWatchId = null; }
   if (activeTimer) { clearInterval(activeTimer); activeTimer = null; }
 
-  activeWalk.endTime  = new Date().toISOString();
-  activeWalk.route    = walkRoute.slice();
-  activeWalk.photoIds = walkPhotoIds.slice();
+  activeWalk.endTime    = new Date().toISOString();
+  activeWalk.route      = walkRoute.slice();
+  activeWalk.photoIds   = walkPhotoIds.slice();
+  activeWalk.duration   = Math.round((new Date(activeWalk.endTime) - new Date(activeWalk.startTime)) / 1000);
+  activeWalk.distance   = calcDistance(activeWalk.route);
+  activeWalk.photo_count = activeWalk.photoIds.length;
 
-  // Update the walk stub in Supabase with final route/stats
+  // Persist final walk locally
   try {
-    await updateWalk(activeWalk.id, {
-      ended_at:    activeWalk.endTime,
-      duration:    Math.round((new Date(activeWalk.endTime) - new Date(activeWalk.startTime)) / 1000),
-      distance:    calcDistance(activeWalk.route),
-      photo_count: activeWalk.photoIds.length,
-      route:       activeWalk.route
-    });
+    await dbPut('local_walks', activeWalk);
   } catch (err) {
-    console.error('Failed to finalize walk:', err);
-    alert('Walk data could not be saved. Please check your connection.');
+    console.error('Failed to save walk locally:', err);
   }
 
   showEndModal();
@@ -2835,13 +2950,15 @@ function showEndModal() {
   const actionsWrap = document.getElementById('modal-actions-wrap');
   actionsWrap.innerHTML = `
     <div class="modal-actions">
-      <button id="modal-camera-roll-btn" class="modal-btn-primary" style="gap:6px;display:flex;align-items:center;justify-content:center;">
+      <button id="modal-share-btn" class="modal-btn-primary" style="gap:6px;display:flex;align-items:center;justify-content:center;">
         <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-          <rect x="1" y="4" width="14" height="10" rx="2" stroke="white" stroke-width="1.4"/>
-          <circle cx="8" cy="9" r="2.5" stroke="white" stroke-width="1.4"/>
-          <path d="M5.5 4l.75-1.5h3.5L10.5 4" stroke="white" stroke-width="1.4" stroke-linecap="round"/>
+          <circle cx="3"  cy="8"  r="2" fill="white"/>
+          <circle cx="13" cy="3"  r="2" fill="white"/>
+          <circle cx="13" cy="13" r="2" fill="white"/>
+          <line x1="3" y1="8" x2="13" y2="3"  stroke="white" stroke-width="1.4"/>
+          <line x1="3" y1="8" x2="13" y2="13" stroke="white" stroke-width="1.4"/>
         </svg>
-        Save to Camera Roll
+        Share Walk
       </button>
       <button id="modal-save-btn" class="modal-btn-secondary">Done</button>
     </div>`;
@@ -2851,14 +2968,14 @@ function showEndModal() {
     const ni = document.getElementById('modal-name-input');
     const name = ni ? ni.value.trim() || null : null;
     if (name) {
-      updateWalk(activeWalk.id, { name }).catch(console.error);
       activeWalk.name = name;
+      dbPut('local_walks', activeWalk).catch(console.error);
     }
     fn();
   };
 
-  document.getElementById('modal-camera-roll-btn').addEventListener('click', () => {
-    saveNameAndThen(() => savePhotosToCameraRoll(activeWalk));
+  document.getElementById('modal-share-btn').addEventListener('click', () => {
+    saveNameAndThen(() => shareWalk(activeWalk));
   });
 
   document.getElementById('modal-save-btn').addEventListener('click', () => {
@@ -2877,6 +2994,50 @@ function goToHistory() {
   if (walkMap) { walkMap.remove(); walkMap = null; }
   showScreen('screen-history');
   renderHistory();
+}
+
+/* ════════════════════════════════════════════════════════════════
+   SHARE WALK — upload to Supabase and make visible to all devices
+════════════════════════════════════════════════════════════════ */
+async function shareWalk(walk) {
+  const btn = document.getElementById('modal-share-btn');
+  if (btn) { btn.textContent = 'Uploading…'; btn.disabled = true; }
+
+  try {
+    const photos = await dbGetLocalPhotosByWalkId(walk.id);
+
+    // 1. Create walk row in Supabase (shared + visible)
+    const { error: walkErr } = await sb.from('walks').insert({
+      id:           walk.id,
+      device_id:    DEVICE_ID,
+      creator_name: getAlias(),
+      started_at:   walk.startTime,
+      ended_at:     walk.endTime,
+      duration:     walk.duration  || Math.round((new Date(walk.endTime) - new Date(walk.startTime)) / 1000),
+      distance:     walk.distance  || calcDistance(walk.route),
+      photo_count:  photos.length,
+      route:        walk.route,
+      is_shared:    true,
+      uploaded:     true,
+      name:         walk.name || null
+    });
+    if (walkErr) throw walkErr;
+
+    // 2. Upload each photo
+    for (const photo of photos) {
+      await uploadPhoto({ ...photo });   // uploadPhoto reads photo.dataUrl + creates storage + DB row
+    }
+
+    // 3. Remove from local DB (now lives in Supabase)
+    await dbDeleteWalkAndPhotos(walk.id);
+
+    closeModal();
+    goToHistory();
+  } catch (err) {
+    console.error('Share walk failed:', err);
+    alert(`Failed to share walk: ${err.message || JSON.stringify(err)}`);
+    if (btn) { btn.textContent = 'Share Walk'; btn.disabled = false; }
+  }
 }
 
 /* ════════════════════════════════════════════════════════════════
@@ -2951,7 +3112,7 @@ function renderLightboxSlide(dir) {
     imgWrap.classList.add(dir === 'next' ? 'lb-next' : 'lb-prev');
   }
 
-  document.getElementById('lightbox-img').src = photo.url || '';
+  document.getElementById('lightbox-img').src = photo.url || photo.dataUrl || '';
   document.getElementById('lightbox-ts').textContent = formatTS(photo.timestamp);
   document.getElementById('lightbox-coords').textContent =
     (photo.lat != null && !isNaN(photo.lat))
@@ -3047,8 +3208,12 @@ function startDetailTitleEdit(walk) {
   const commit = async () => {
     const newName = input.value.trim() || null;
     if (newName !== walk.name) {
-      await updateWalk(walk.id, { name: newName }).catch(console.error);
       walk.name = newName;
+      if (walk.isLocal) {
+        await dbPut('local_walks', walk).catch(console.error);
+      } else {
+        await updateWalk(walk.id, { name: newName }).catch(console.error);
+      }
     }
     renderDetailTitle(walk);
     // Re-attach tap listener after re-render
@@ -3067,7 +3232,10 @@ function startDetailTitleEdit(walk) {
 
 async function openDetail(walkId) {
   currentDetailWalkId = walkId;
-  const walk = await getWalkById(walkId);
+  // Check local DB first, then Supabase
+  let walk = await dbGet('local_walks', walkId);
+  if (walk) { walk.isLocal = true; }
+  else { walk = await getWalkById(walkId); }
   if (!walk) return;
 
   showScreen('screen-detail');
@@ -3089,29 +3257,77 @@ async function openDetail(walkId) {
   document.getElementById('detail-mi').textContent       = kmToMi(km).toFixed(2);
   document.getElementById('detail-photos').textContent   = walk.photo_count || 0;
 
-  // Camera Roll button
+  // Camera Roll button — only for remote (already shared) walks
   const cameraRollArea = document.getElementById('detail-camera-roll-area');
-  const photoCount = walk.photo_count || 0;
-  if (photoCount > 0) {
-    cameraRollArea.innerHTML = `
-      <button class="detail-camera-roll-btn" id="detail-camera-roll-btn">
-        <svg width="15" height="15" viewBox="0 0 15 15" fill="none">
-          <rect x="1" y="3.5" width="13" height="9.5" rx="1.5" stroke="white" stroke-width="1.3"/>
-          <circle cx="7.5" cy="8.25" r="2.3" stroke="white" stroke-width="1.3"/>
-          <path d="M5 3.5l.75-1.5h3.5L10 3.5" stroke="white" stroke-width="1.3" stroke-linecap="round"/>
-        </svg>
-        Save ${photoCount} photo${photoCount !== 1 ? 's' : ''} to Camera Roll
-      </button>`;
-    document.getElementById('detail-camera-roll-btn').addEventListener('click', () => {
-      savePhotosToCameraRoll(walk);
-    });
+  if (!walk.isLocal) {
+    const photoCount = walk.photo_count || 0;
+    if (photoCount > 0) {
+      cameraRollArea.innerHTML = `
+        <button class="detail-camera-roll-btn" id="detail-camera-roll-btn">
+          <svg width="15" height="15" viewBox="0 0 15 15" fill="none">
+            <rect x="1" y="3.5" width="13" height="9.5" rx="1.5" stroke="white" stroke-width="1.3"/>
+            <circle cx="7.5" cy="8.25" r="2.3" stroke="white" stroke-width="1.3"/>
+            <path d="M5 3.5l.75-1.5h3.5L10 3.5" stroke="white" stroke-width="1.3" stroke-linecap="round"/>
+          </svg>
+          Save ${photoCount} photo${photoCount !== 1 ? 's' : ''} to Camera Roll
+        </button>`;
+      document.getElementById('detail-camera-roll-btn').addEventListener('click', () => {
+        savePhotosToCameraRoll(walk);
+      });
+    } else {
+      cameraRollArea.innerHTML = '';
+    }
   } else {
     cameraRollArea.innerHTML = '';
   }
 
-  // Share toggle (own walks only)
+  // Share area
   const shareArea = document.getElementById('detail-share-area');
-  if (walk.deviceId === DEVICE_ID) {
+  if (walk.isLocal) {
+    // Local walk — show Share Walk button
+    shareArea.innerHTML = `
+      <button class="detail-share-walk-btn" id="detail-share-walk-btn" style="display:flex;align-items:center;gap:6px;width:100%;justify-content:center;">
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none">
+          <circle cx="3"  cy="8"  r="2" fill="white"/>
+          <circle cx="13" cy="3"  r="2" fill="white"/>
+          <circle cx="13" cy="13" r="2" fill="white"/>
+          <line x1="3" y1="8" x2="13" y2="3"  stroke="white" stroke-width="1.4"/>
+          <line x1="3" y1="8" x2="13" y2="13" stroke="white" stroke-width="1.4"/>
+        </svg>
+        Share Walk
+      </button>`;
+    document.getElementById('detail-share-walk-btn').addEventListener('click', async () => {
+      const btn = document.getElementById('detail-share-walk-btn');
+      btn.textContent = 'Uploading…'; btn.disabled = true;
+      try {
+        const photos = await dbGetLocalPhotosByWalkId(walk.id);
+        const { error: walkErr } = await sb.from('walks').insert({
+          id:           walk.id,
+          device_id:    DEVICE_ID,
+          creator_name: getAlias(),
+          started_at:   walk.startTime,
+          ended_at:     walk.endTime,
+          duration:     walk.duration  || 0,
+          distance:     walk.distance  || calcDistance(walk.route),
+          photo_count:  photos.length,
+          route:        walk.route,
+          is_shared:    true,
+          uploaded:     true,
+          name:         walk.name || null
+        });
+        if (walkErr) throw walkErr;
+        for (const photo of photos) await uploadPhoto({ ...photo });
+        await dbDeleteWalkAndPhotos(walk.id);
+        showScreen('screen-history');
+        renderHistory();
+      } catch (err) {
+        console.error('Share from detail failed:', err);
+        alert(`Failed to share: ${err.message || JSON.stringify(err)}`);
+        if (btn) { btn.textContent = 'Share Walk'; btn.disabled = false; }
+      }
+    });
+  } else if (walk.deviceId === DEVICE_ID) {
+    // Remote own walk — show share toggle
     shareArea.innerHTML = `
       <div class="detail-share-row">
         <div class="detail-share-text">
@@ -3130,7 +3346,7 @@ async function openDetail(walkId) {
         walk.isShared = newVal;
       } catch(err) {
         console.error('Share toggle failed:', err);
-        e.target.checked = !newVal; // revert on error
+        e.target.checked = !newVal;
       }
     });
   } else {
@@ -3155,8 +3371,10 @@ async function openDetail(walkId) {
   // Destroy old map
   if (detailMap) { detailMap.remove(); detailMap = null; }
 
-  // Load photos from Supabase
-  const photos = await getPhotosByWalkId(walkId);
+  // Load photos — from IndexedDB for local walks, from Supabase for shared
+  const photos = walk.isLocal
+    ? await dbGetLocalPhotosByWalkId(walkId)
+    : await getPhotosByWalkId(walkId);
 
   requestAnimationFrame(() => {
     detailMap = L.map('detail-map', { zoomControl: false, attributionControl: false });
@@ -4086,6 +4304,7 @@ document.getElementById('geo-retry-btn').addEventListener('click', () => {
    INIT
 ════════════════════════════════════════════════════════════════ */
 (async function init() {
+  await initDB();
   await renderHistory();
 })();
 </script>
