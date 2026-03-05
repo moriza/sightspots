@@ -2913,33 +2913,37 @@ function addPhotoPin(photo, map, allPhotos) {
 /* ════════════════════════════════════════════════════════════════
    END WALK
 ════════════════════════════════════════════════════════════════ */
-async function endWalk() {
+function endWalk() {
+  // Just show the panel — GPS and timer keep running so the user
+  // can swipe it down to continue the walk.
+  showEndModal();
+}
+
+async function finalizeWalk() {
+  // Called only when the user confirms (Done or Share Walk).
   if (activeWatchId !== null) { navigator.geolocation.clearWatch(activeWatchId); activeWatchId = null; }
   if (activeTimer) { clearInterval(activeTimer); activeTimer = null; }
 
-  activeWalk.endTime    = new Date().toISOString();
-  activeWalk.route      = walkRoute.slice();
-  activeWalk.photoIds   = walkPhotoIds.slice();
-  activeWalk.duration   = Math.round((new Date(activeWalk.endTime) - new Date(activeWalk.startTime)) / 1000);
-  activeWalk.distance   = calcDistance(activeWalk.route);
+  activeWalk.endTime     = new Date().toISOString();
+  activeWalk.route       = walkRoute.slice();
+  activeWalk.photoIds    = walkPhotoIds.slice();
+  activeWalk.duration    = Math.round((new Date(activeWalk.endTime) - new Date(activeWalk.startTime)) / 1000);
+  activeWalk.distance    = calcDistance(activeWalk.route);
   activeWalk.photo_count = activeWalk.photoIds.length;
 
-  // Persist final walk locally
   try {
     await dbPut('local_walks', activeWalk);
   } catch (err) {
     console.error('Failed to save walk locally:', err);
   }
-
-  showEndModal();
 }
 
 /* ════════════════════════════════════════════════════════════════
    END-OF-WALK MODAL
 ════════════════════════════════════════════════════════════════ */
 function showEndModal() {
-  const ms = new Date(activeWalk.endTime) - new Date(activeWalk.startTime);
-  const km = calcDistance(activeWalk.route);
+  const ms = Date.now() - new Date(activeWalk.startTime).getTime();
+  const km = calcDistance(walkRoute);
 
   document.getElementById('modal-duration').textContent = formatDurationShort(ms);
   document.getElementById('modal-dist').textContent     = `${km.toFixed(2)} km`;
@@ -2976,19 +2980,58 @@ function showEndModal() {
     fn();
   };
 
-  document.getElementById('modal-share-btn').addEventListener('click', () => {
+  document.getElementById('modal-share-btn').addEventListener('click', async () => {
+    await finalizeWalk();
     saveNameAndThen(() => shareWalk(activeWalk));
   });
 
-  document.getElementById('modal-save-btn').addEventListener('click', () => {
+  document.getElementById('modal-save-btn').addEventListener('click', async () => {
+    await finalizeWalk();
     saveNameAndThen(() => { closeModal(); goToHistory(); });
   });
 
   document.getElementById('modal-overlay').classList.add('open');
+  initModalSwipeDismiss();
 }
 
 function closeModal() {
+  const sheet = document.querySelector('.modal-sheet');
+  if (sheet) sheet.style.transform = '';
   document.getElementById('modal-overlay').classList.remove('open');
+}
+
+/* Swipe-down to dismiss — continues the walk */
+function initModalSwipeDismiss() {
+  const sheet   = document.querySelector('.modal-sheet');
+  const overlay = document.getElementById('modal-overlay');
+  let startY = null;
+  let dragging = false;
+
+  sheet.addEventListener('touchstart', e => {
+    startY   = e.touches[0].clientY;
+    dragging = true;
+    sheet.style.transition = 'none';
+  }, { passive: true });
+
+  sheet.addEventListener('touchmove', e => {
+    if (!dragging || startY === null) return;
+    const dy = e.touches[0].clientY - startY;
+    if (dy > 0) sheet.style.transform = `translateY(${dy}px)`;
+  }, { passive: true });
+
+  sheet.addEventListener('touchend', e => {
+    if (!dragging) return;
+    dragging = false;
+    sheet.style.transition = '';
+    const dy = e.changedTouches[0].clientY - startY;
+    if (dy > 80) {
+      // Dismissed — walk continues
+      closeModal();
+    } else {
+      sheet.style.transform = '';
+    }
+    startY = null;
+  }, { passive: true });
 }
 
 function goToHistory() {
