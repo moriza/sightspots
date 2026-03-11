@@ -207,31 +207,6 @@
     color: var(--text-lt);
     margin: 0 0 16px;
   }
-  .device-id-value {
-    background: #F3F4F6;
-    border: 1px solid #E5E7EB;
-    border-radius: 10px;
-    padding: 12px 14px;
-    font-family: monospace;
-    font-size: 13px;
-    color: #1F2937;
-    word-break: break-all;
-    margin-bottom: 14px;
-  }
-  .device-id-copy-btn {
-    width: 100%;
-    padding: 14px;
-    background: #111;
-    color: #fff;
-    border: none;
-    border-radius: 12px;
-    font-size: 15px;
-    font-weight: 600;
-    cursor: pointer;
-  }
-  .device-id-copy-btn.copied {
-    background: #34c759;
-  }
   .device-id-close-btn {
     width: 100%;
     padding: 12px;
@@ -275,11 +250,6 @@
     margin-bottom: 14px;
   }
   .device-id-alias-save-btn.saved { background: #D1FAE5; color: #059669; }
-  .device-id-divider {
-    border: none;
-    border-top: 1px solid #E5E7EB;
-    margin: 4px 0 16px;
-  }
 
   /* Start Walk Button */
   .start-walk-btn {
@@ -1977,23 +1947,14 @@
       </button>
     </div>
 
-    <!-- Device ID bottom sheet -->
+    <!-- Profile sheet -->
     <div class="device-id-sheet-overlay" id="device-id-overlay">
       <div class="device-id-sheet">
-        <h3>Your Device</h3>
-
-        <!-- Alias section -->
+        <h3>Your Profile</h3>
         <label class="device-id-alias-label" for="device-id-alias-input">Your name</label>
         <input class="device-id-alias-input" id="device-id-alias-input"
                type="text" placeholder="e.g. Sarah" maxlength="30" autocomplete="off">
         <button class="device-id-alias-save-btn" id="device-id-alias-save-btn">Save name</button>
-
-        <hr class="device-id-divider">
-
-        <!-- Device ID section -->
-        <p>Share this ID with the admin to link your walks.</p>
-        <div class="device-id-value" id="device-id-value">—</div>
-        <button class="device-id-copy-btn" id="device-id-copy-btn">Copy Device ID</button>
         <button class="device-id-close-btn" id="device-id-close-btn">Close</button>
       </div>
     </div>
@@ -4406,83 +4367,34 @@ document.getElementById('story-m-speed-btn').addEventListener('click', function(
 ════════════════════════════════════════════════════════════════ */
 document.getElementById('start-walk-btn').addEventListener('click', startWalk);
 
-/* ── Device ID sheet ───────────────────────────────────────── */
+/* ── Profile sheet ─────────────────────────────────────────── */
 (function () {
-  const btn      = document.getElementById('device-id-btn');
-  const overlay  = document.getElementById('device-id-overlay');
-  const valueEl  = document.getElementById('device-id-value');
-  const copyBtn  = document.getElementById('device-id-copy-btn');
-  const closeBtn = document.getElementById('device-id-close-btn');
-
-  const aliasInput   = document.getElementById('device-id-alias-input');
-  const aliasSaveBtn = document.getElementById('device-id-alias-save-btn');
+  const btn        = document.getElementById('device-id-btn');
+  const overlay    = document.getElementById('device-id-overlay');
+  const closeBtn   = document.getElementById('device-id-close-btn');
+  const aliasInput = document.getElementById('device-id-alias-input');
+  const saveBtn    = document.getElementById('device-id-alias-save-btn');
 
   btn.addEventListener('click', () => {
-    valueEl.textContent  = DEVICE_ID;
-    aliasInput.value     = getAlias() || '';
+    aliasInput.value = getAlias() || '';
     overlay.classList.add('open');
   });
 
-  aliasSaveBtn.addEventListener('click', async () => {
+  saveBtn.addEventListener('click', async () => {
     const name = aliasInput.value.trim() || null;
     localStorage.setItem('user_alias', name || '');
-    // Update all walks belonging to this device
     try {
       await sb.from('walks')
         .update({ creator_name: name })
         .eq('device_id', DEVICE_ID);
     } catch(err) { console.error('Alias update failed:', err); }
-    aliasSaveBtn.textContent = '✓ Saved!';
-    aliasSaveBtn.classList.add('saved');
+    saveBtn.textContent = '✓ Saved!';
+    saveBtn.classList.add('saved');
     setTimeout(() => {
-      aliasSaveBtn.textContent = 'Save name';
-      aliasSaveBtn.classList.remove('saved');
+      saveBtn.textContent = 'Save name';
+      saveBtn.classList.remove('saved');
     }, 2000);
     renderHistory(); // refresh cards
-  });
-
-  function showCopiedFeedback() {
-    copyBtn.textContent = '✓ Copied!';
-    copyBtn.classList.add('copied');
-    setTimeout(() => {
-      copyBtn.textContent = 'Copy Device ID';
-      copyBtn.classList.remove('copied');
-    }, 2000);
-  }
-
-  copyBtn.addEventListener('click', () => {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(DEVICE_ID)
-        .then(showCopiedFeedback)
-        .catch(() => {
-          // Fallback for restricted environments
-          try {
-            const ta = document.createElement('textarea');
-            ta.value = DEVICE_ID;
-            ta.style.position = 'fixed';
-            ta.style.opacity = '0';
-            document.body.appendChild(ta);
-            ta.focus();
-            ta.select();
-            document.execCommand('copy');
-            document.body.removeChild(ta);
-          } catch(e) {}
-          showCopiedFeedback();
-        });
-    } else {
-      try {
-        const ta = document.createElement('textarea');
-        ta.value = DEVICE_ID;
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.focus();
-        ta.select();
-        document.execCommand('copy');
-        document.body.removeChild(ta);
-      } catch(e) {}
-      showCopiedFeedback();
-    }
   });
 
   closeBtn.addEventListener('click', () => overlay.classList.remove('open'));
