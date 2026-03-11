@@ -2381,50 +2381,69 @@ function initDB() {
         ps.createIndex('walkId', 'walkId', { unique: false });
       }
     };
-    req.onsuccess  = e => { localDB = e.target.result; resolve(localDB); };
-    req.onerror    = e => reject(e.target.error);
+    req.onsuccess = e => {
+      localDB = e.target.result;
+      // iOS Safari closes the IDB connection when the app is backgrounded
+      // (e.g. switching to the camera). Detect this and clear the reference
+      // so getDB() will reopen it on the next operation.
+      localDB.addEventListener('close', () => { localDB = null; });
+      resolve(localDB);
+    };
+    req.onerror = e => reject(e.target.error);
   });
 }
 
-function dbPut(store, value) {
+// Always call getDB() instead of using localDB directly — it
+// reopens the connection automatically if iOS has closed it.
+async function getDB() {
+  if (!localDB) await initDB();
+  return localDB;
+}
+
+async function dbPut(store, value) {
+  const db = await getDB();
   return new Promise((resolve, reject) => {
-    const tx  = localDB.transaction(store, 'readwrite');
+    const tx  = db.transaction(store, 'readwrite');
     const req = tx.objectStore(store).put(value);
     req.onsuccess = () => resolve();
     req.onerror   = e => reject(e.target.error);
   });
 }
 
-function dbGet(store, key) {
+async function dbGet(store, key) {
+  const db = await getDB();
   return new Promise((resolve, reject) => {
-    const tx  = localDB.transaction(store, 'readonly');
+    const tx  = db.transaction(store, 'readonly');
     const req = tx.objectStore(store).get(key);
     req.onsuccess = e => resolve(e.target.result || null);
     req.onerror   = e => reject(e.target.error);
   });
 }
 
-function dbGetAll(store) {
+async function dbGetAll(store) {
+  const db = await getDB();
   return new Promise((resolve, reject) => {
-    const tx  = localDB.transaction(store, 'readonly');
+    const tx  = db.transaction(store, 'readonly');
     const req = tx.objectStore(store).getAll();
     req.onsuccess = e => resolve(e.target.result || []);
     req.onerror   = e => reject(e.target.error);
   });
 }
 
-function dbDelete(store, key) {
+async function dbDelete(store, key) {
+  const db = await getDB();
   return new Promise((resolve, reject) => {
-    const tx  = localDB.transaction(store, 'readwrite');
+    const tx  = db.transaction(store, 'readwrite');
     const req = tx.objectStore(store).delete(key);
     req.onsuccess = () => resolve();
     req.onerror   = e => reject(e.target.error);
   });
 }
 
-function dbGetByIndex(store, indexName, value) {
+async function dbGetByIndex(store, indexName, value) {
+  const db = await getDB();
   return new Promise((resolve, reject) => {
-    const tx  = localDB.transaction(store, 'readonly');
+    const tx  = db.transaction(store, 'readonly');
     const req = tx.objectStore(store).index(indexName).getAll(value);
     req.onsuccess = e => resolve(e.target.result || []);
     req.onerror   = e => reject(e.target.error);
