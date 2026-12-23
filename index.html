@@ -361,17 +361,18 @@
 
   /* Walk Card */
   .walk-card {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    text-align: left;
     background: var(--bg);
     border-radius: var(--radius);
     box-shadow: var(--shadow);
     border: 1px solid var(--border);
-    padding: 14px 16px;
+    padding: 12px;
     margin-bottom: 10px;
-    cursor: pointer;
     transition: transform 0.12s, box-shadow 0.12s;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
     animation: cardIn 0.25s ease both;
   }
   @keyframes cardIn {
@@ -379,75 +380,54 @@
     to   { opacity: 1; transform: translateY(0); }
   }
   .walk-card:active { transform: scale(0.98); box-shadow: var(--shadow-md); }
-  .walk-card-top {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 8px;
+  .walk-card-route {
+    width: 84px;
+    height: 84px;
+    border-radius: 8px;
+    background: #F1F1EE;
+    flex-shrink: 0;
   }
-  .walk-card-date {
-    font-size: 14px;
-    font-weight: 600;
-    color: var(--text);
+  .walk-card-route svg { display: block; width: 100%; height: 100%; }
+  .walk-card-route polyline {
+    fill: none;
+    stroke: var(--blue);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
-  .walk-card-title-col {
+  .walk-card-route circle { fill: #111; }
+  .walk-card-body {
     display: flex;
     flex-direction: column;
-    gap: 1px;
+    gap: 3px;
     min-width: 0;
+    flex: 1;
   }
   .walk-card-name {
-    font-size: 15px;
+    font-size: 16px;
     font-weight: 700;
     color: var(--text);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  .walk-card-date-sub {
-    font-size: 12px;
-    font-weight: 400;
+  .walk-card-sub {
+    font-size: 13px;
     color: var(--text-lt);
-  }
-  .badge-uploaded {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    background: var(--green-lt);
-    color: var(--green);
-    font-size: 11px;
-    font-weight: 600;
-    padding: 3px 8px;
-    border-radius: 999px;
     white-space: nowrap;
-    flex-shrink: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .walk-card-stats {
-    display: flex;
-    gap: 16px;
-  }
-  .walk-stat {
-    display: flex;
-    flex-direction: column;
-    gap: 1px;
-  }
-  .walk-stat-val {
-    font-family: var(--mono);
     font-size: 13px;
     font-weight: 500;
-    color: var(--text);
-  }
-  .walk-stat-lbl {
-    font-size: 10px;
-    font-weight: 500;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-    color: var(--text-lt);
+    color: var(--text-md);
   }
   .walk-card-bottom {
     display: flex;
     align-items: center;
     gap: 6px;
+    margin-top: 3px;
   }
   .photo-chip {
     display: inline-flex;
@@ -462,24 +442,14 @@
     border-radius: 6px;
   }
 
-  /* Creator name on walk card */
-  .walk-card-creator {
-    font-size: 11px;
-    color: var(--text-lt);
-    margin-top: 6px;
-    display: flex;
-    align-items: center;
-    gap: 4px;
-  }
-
   /* Shared badge on walk card */
   .walk-shared-badge {
     display: inline-flex;
     align-items: center;
     gap: 3px;
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 600;
-    color: #059669;
+    color: #047857;
     background: #ECFDF5;
     border: 1px solid #A7F3D0;
     border-radius: 5px;
@@ -490,9 +460,9 @@
   .walk-local-badge {
     display: inline-flex;
     align-items: center;
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 600;
-    color: #6B7280;
+    color: #4B5563;
     background: #F3F4F6;
     border: 1px solid #E5E7EB;
     border-radius: 5px;
@@ -1915,6 +1885,19 @@
 
     /* A tall photo must not push the close button off screen */
     .lightbox-img-wrap img { max-height: 62vh; object-fit: contain; }
+    /* History: Start Walk sits at the bottom, in thumb reach */
+    .start-walk-btn {
+      order: 3;
+      margin: 0;
+      width: 100%;
+      min-height: calc(76px + var(--sab));
+      padding: 12px 20px calc(12px + var(--sab));
+      border-radius: 20px 20px 0 0;
+      font-size: 18px;
+      box-shadow: 0 -4px 20px rgba(0,0,0,0.14);
+    }
+    .start-walk-btn:active { transform: none; }
+    .walk-list-wrap  { padding-top: 14px; min-height: 0; }
   /* ── end phone layout ── */
   }
 </style>
@@ -2676,6 +2659,34 @@ function showScreen(id) {
 /* ════════════════════════════════════════════════════════════════
    HISTORY SCREEN
 ════════════════════════════════════════════════════════════════ */
+function formatDateShort(isoStr) {
+  return new Date(isoStr).toLocaleDateString('en-US', { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' });
+}
+
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+}
+
+/* Small outline of a walk's route, drawn without loading a map */
+function routeSketch(route) {
+  const step = Math.max(1, Math.floor((route || []).length / 60));
+  const pts  = (route || []).filter((_, i) => i % step === 0 || i === route.length - 1);
+  if (pts.length < 2) return '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="4"/></svg>';
+
+  const shrink = Math.cos(pts[0].lat * Math.PI / 180);  // longitude degrees get narrower away from the equator
+  const xs = pts.map(p => Number(p.lng) * shrink);
+  const ys = pts.map(p => -Number(p.lat));
+  const minX = Math.min(...xs), minY = Math.min(...ys);
+  const w = Math.max(...xs) - minX, h = Math.max(...ys) - minY;
+  const scale = 44 / (Math.max(w, h) || 1);
+  const xy = xs.map((x, i) => [
+    (32 + (x - minX - w / 2) * scale).toFixed(1),
+    (32 + (ys[i] - minY - h / 2) * scale).toFixed(1)
+  ]);
+  const [ex, ey] = xy[xy.length - 1];
+  return `<svg viewBox="0 0 64 64" aria-hidden="true"><polyline points="${xy.map(q => q.join(',')).join(' ')}"/><circle cx="${ex}" cy="${ey}" r="3.5"/></svg>`;
+}
+
 async function renderHistory() {
   const wrap = document.getElementById('walk-list-wrap');
   wrap.innerHTML = `<div class="walk-list-label" style="text-align:center;padding:24px 4px;color:var(--text-lt);">Loading…</div>`;
@@ -2711,71 +2722,27 @@ async function renderHistory() {
     const distMi = kmToMi(distKm);
     const ms     = (walk.duration || 0) * 1000;
     const count  = walk.photo_count || 0;
-    const uploadedBadge = walk.uploaded
-      ? `<span class="badge-uploaded"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 5l2.5 2.5L8 3" stroke="#10B981" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Uploaded</span>`
-      : '';
-    const cardTitle = walk.name
-      ? `<div class="walk-card-title-col">
-           <span class="walk-card-name">${walk.name}</span>
-           <span class="walk-card-date-sub">${formatDate(walk.startTime)}</span>
-         </div>`
-      : `<span class="walk-card-date">${formatDate(walk.startTime)}</span>`;
-
-    const isOwn = walk.isLocal || walk.deviceId === DEVICE_ID;
-    const sharedBadge = walk.isLocal
-      ? `<span class="walk-local-badge">On device</span>`
-      : walk.isShared
-        ? `<span class="walk-shared-badge">
-             <svg width="9" height="9" viewBox="0 0 10 10" fill="none">
-               <circle cx="2" cy="5" r="1.5" fill="#059669"/>
-               <circle cx="8" cy="2" r="1.5" fill="#059669"/>
-               <circle cx="8" cy="8" r="1.5" fill="#059669"/>
-               <line x1="2" y1="5" x2="8" y2="2" stroke="#059669" stroke-width="1"/>
-               <line x1="2" y1="5" x2="8" y2="8" stroke="#059669" stroke-width="1"/>
-             </svg>
-             Shared
-           </span>`
-        : '';
+    const isOwn   = walk.isLocal || walk.deviceId === DEVICE_ID;
+    const title   = walk.name || formatDate(walk.startTime);
+    const creator = isOwn ? 'You' : (walk.creatorName || 'Anonymous');
+    const sub     = walk.name ? `${formatDateShort(walk.startTime)} · ${creator}` : creator;
+    const badge   = walk.isLocal
+      ? '<span class="walk-local-badge">On device</span>'
+      : walk.isShared ? '<span class="walk-shared-badge">Shared</span>' : '';
 
     html += `
-      <div class="walk-card" data-walkid="${walk.id}" data-own="${isOwn}" style="animation-delay:${idx * 0.04}s">
-        <div class="walk-card-top">
-          ${cardTitle}
-          ${uploadedBadge}
-        </div>
-        <div class="walk-card-stats">
-          <div class="walk-stat">
-            <span class="walk-stat-val">${formatDurationShort(ms)}</span>
-            <span class="walk-stat-lbl">Duration</span>
-          </div>
-          <div class="walk-stat">
-            <span class="walk-stat-val">${distKm.toFixed(2)}</span>
-            <span class="walk-stat-lbl">km</span>
-          </div>
-          <div class="walk-stat">
-            <span class="walk-stat-val">${distMi.toFixed(2)}</span>
-            <span class="walk-stat-lbl">mi</span>
-          </div>
-        </div>
-        <div class="walk-card-bottom">
-          <div class="photo-chip">
-            <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
-              <rect x="1" y="3" width="10" height="7" rx="1.5" stroke="#4B5563" stroke-width="1"/>
-              <circle cx="6" cy="6.5" r="1.8" stroke="#4B5563" stroke-width="1"/>
-              <path d="M4 3l.75-1.25h2.5L8 3" stroke="#4B5563" stroke-width="1" stroke-linecap="round"/>
-            </svg>
-            ${count} photo${count !== 1 ? 's' : ''}
-          </div>
-          ${sharedBadge}
-        </div>
-        <div class="walk-card-creator">
-          <svg width="10" height="10" viewBox="0 0 24 24" fill="none">
-            <circle cx="12" cy="8" r="4" stroke="#9CA3AF" stroke-width="1.8"/>
-            <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" stroke="#9CA3AF" stroke-width="1.8" stroke-linecap="round"/>
-          </svg>
-          ${walk.creatorName || 'Anonymous'}
-        </div>
-      </div>`;
+      <button class="walk-card" data-walkid="${escapeHtml(walk.id)}" data-own="${isOwn}" style="animation-delay:${Math.min(idx, 10) * 0.04}s">
+        <span class="walk-card-route">${routeSketch(walk.route)}</span>
+        <span class="walk-card-body">
+          <span class="walk-card-name">${escapeHtml(title)}</span>
+          <span class="walk-card-sub">${escapeHtml(sub)}</span>
+          <span class="walk-card-stats">${formatDurationShort(ms)} · ${distKm.toFixed(2)} km · ${distMi.toFixed(2)} mi</span>
+          <span class="walk-card-bottom">
+            <span class="photo-chip">${count} photo${count !== 1 ? 's' : ''}</span>
+            ${badge}
+          </span>
+        </span>
+      </button>`;
   });
   html += '</div>'; // close .walk-cards-grid
   wrap.innerHTML = html;
