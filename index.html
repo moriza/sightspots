@@ -439,16 +439,16 @@
     padding: 2px 7px;
   }
 
-  /* Share toggle row in detail screen */
+  /* Sharing status in detail screen */
   .detail-share-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 12px;
     padding: 14px 0 10px;
     border-top: 1px solid var(--border);
     margin-top: 6px;
   }
-  .detail-share-text {}
   .detail-share-label {
     font-size: 14px;
     font-weight: 600;
@@ -461,40 +461,20 @@
     display: block;
     margin-top: 2px;
   }
-  .share-toggle {
-    position: relative;
-    width: 44px;
-    height: 26px;
+  .detail-unshare-btn {
     flex-shrink: 0;
+    min-height: 44px;
+    padding: 0 16px;
+    background: #fff;
+    color: #B91C1C;
+    border: 1.5px solid #FCA5A5;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
   }
-  .share-toggle input {
-    opacity: 0;
-    width: 0;
-    height: 0;
-    position: absolute;
-  }
-  .share-toggle-slider {
-    position: absolute;
-    inset: 0;
-    background: #D1D5DB;
-    border-radius: 13px;
-    cursor: pointer;
-    transition: background 0.2s;
-  }
-  .share-toggle-slider::before {
-    content: '';
-    position: absolute;
-    width: 20px;
-    height: 20px;
-    left: 3px;
-    top: 3px;
-    background: white;
-    border-radius: 50%;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.2);
-    transition: transform 0.2s;
-  }
-  .share-toggle input:checked + .share-toggle-slider { background: #111; }
-  .share-toggle input:checked + .share-toggle-slider::before { transform: translateX(18px); }
+  .detail-unshare-btn:active   { background: #FEF2F2; }
+  .detail-unshare-btn:disabled { opacity: 0.6; }
 
   /* ── Desktop history layout (≥ 900px) ───────────────────────── */
   @media (min-width: 900px) {
@@ -3552,6 +3532,54 @@ function startDetailTitleEdit(walk) {
   });
 }
 
+/* Share Walk, or for a walk that is public: Stop sharing */
+function renderShareArea(walk) {
+  const shareArea = document.getElementById('detail-share-area');
+  if (!walk.isLocal && !walk.isMine) { shareArea.innerHTML = ''; return; }
+
+  if (walk.isLocal || !walk.isShared) {
+    shareArea.innerHTML = `
+      <button class="detail-share-walk-btn" id="detail-share-walk-btn" style="display:flex;align-items:center;gap:6px;width:100%;justify-content:center;">
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none">
+          <circle cx="3"  cy="8"  r="2" fill="white"/>
+          <circle cx="13" cy="3"  r="2" fill="white"/>
+          <circle cx="13" cy="13" r="2" fill="white"/>
+          <line x1="3" y1="8" x2="13" y2="3"  stroke="white" stroke-width="1.4"/>
+          <line x1="3" y1="8" x2="13" y2="13" stroke="white" stroke-width="1.4"/>
+        </svg>
+        Share Walk
+      </button>`;
+    document.getElementById('detail-share-walk-btn').addEventListener('click', async () => {
+      if (await openShareSheet(walk.id)) openDetail(walk.id);
+    });
+    return;
+  }
+
+  shareArea.innerHTML = `
+    <div class="detail-share-row">
+      <div>
+        <span class="detail-share-label">This walk is public</span>
+        <span class="detail-share-sub">Anyone can see it</span>
+      </div>
+      <button class="detail-unshare-btn" id="detail-unshare-btn">Stop sharing</button>
+    </div>`;
+  const button = document.getElementById('detail-unshare-btn');
+  button.addEventListener('click', async () => {
+    button.disabled = true;
+    button.textContent = 'Stopping…';
+    try {
+      await unshareWalk(walk.id);
+      walk.isShared = false;
+      if (currentDetailWalkId === walk.id) renderShareArea(walk);
+    } catch (err) {
+      console.error('Stop sharing failed:', err);
+      button.disabled = false;
+      button.textContent = 'Stop sharing';
+      alert('This walk is still public. Check your connection and try again.');
+    }
+  });
+}
+
 async function openDetail(walkId) {
   currentDetailWalkId = walkId;
   // Check local DB first, then Supabase
@@ -3603,56 +3631,7 @@ async function openDetail(walkId) {
     cameraRollArea.innerHTML = '';
   }
 
-  // Share area
-  const shareArea = document.getElementById('detail-share-area');
-  if (walk.isLocal) {
-    // Local walk — show Share Walk button
-    shareArea.innerHTML = `
-      <button class="detail-share-walk-btn" id="detail-share-walk-btn" style="display:flex;align-items:center;gap:6px;width:100%;justify-content:center;">
-        <svg width="15" height="15" viewBox="0 0 16 16" fill="none">
-          <circle cx="3"  cy="8"  r="2" fill="white"/>
-          <circle cx="13" cy="3"  r="2" fill="white"/>
-          <circle cx="13" cy="13" r="2" fill="white"/>
-          <line x1="3" y1="8" x2="13" y2="3"  stroke="white" stroke-width="1.4"/>
-          <line x1="3" y1="8" x2="13" y2="13" stroke="white" stroke-width="1.4"/>
-        </svg>
-        Share Walk
-      </button>`;
-    document.getElementById('detail-share-walk-btn').addEventListener('click', async () => {
-      if (await openShareSheet(walk.id)) openDetail(walk.id);
-    });
-  } else if (walk.isMine) {
-    // Remote own walk — show share toggle
-    shareArea.innerHTML = `
-      <div class="detail-share-row">
-        <div class="detail-share-text">
-          <span class="detail-share-label">Share this walk</span>
-          <span class="detail-share-sub">Anyone can see it when this is on</span>
-        </div>
-        <label class="share-toggle">
-          <input type="checkbox" id="detail-share-toggle" ${walk.isShared ? 'checked' : ''}>
-          <span class="share-toggle-slider"></span>
-        </label>
-      </div>`;
-    document.getElementById('detail-share-toggle').addEventListener('change', async (e) => {
-      const newVal = e.target.checked;
-      const toggle = e.target;
-      try {
-        if (newVal) {
-          if (!await openShareSheet(walk.id)) { toggle.checked = false; return; }
-        } else {
-          await unshareWalk(walk.id);
-        }
-        walk.isShared = newVal;
-      } catch(err) {
-        console.error('Share toggle failed:', err);
-        toggle.checked = !newVal;
-        alert('That change was not saved. Please try again.');
-      }
-    });
-  } else {
-    shareArea.innerHTML = '';
-  }
+  renderShareArea(walk);
 
   // View Story button
   const storyArea = document.getElementById('detail-story-area');
@@ -3678,6 +3657,8 @@ async function openDetail(walkId) {
     : await getPhotosByWalkId(walkId);
 
   requestAnimationFrame(() => {
+    if (currentDetailWalkId !== walkId) return;   // another walk was opened meanwhile
+    if (detailMap) detailMap.remove();
     detailMap = L.map('detail-map', { zoomControl: false, attributionControl: false });
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution: '© OpenStreetMap',

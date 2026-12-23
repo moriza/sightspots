@@ -23,7 +23,7 @@ I built it to document street art on foot, but it works for any walk worth remem
 - **Story replay.** Swipe through a walk's photos in order, then jump to the route map.
 - **Walk history.** Past walks listed newest first, each with date, duration, distance and photo count.
 - **Private by default.** A finished walk is saved to the server, where only you can see it. If there's no connection, it stays on the phone and uploads later.
-- **Shared walks.** Anyone who opens the app can browse a shared walk, including its full route and photos. Your identity stays hidden unless you pick a username. You can turn sharing off again from the walk's detail screen on the phone that recorded it.
+- **Shared walks.** Anyone who opens the app can browse a shared walk, including its full route and photos. Your identity stays hidden unless you pick a username. To hide it again, open the walk on the phone that recorded it and tap **Stop sharing**.
 - **No accounts.** Each browser gets its own private identity, an anonymous Supabase user. Clearing your browser data loses access to your walks.
 - **Desktop view.** On a laptop, walks show in a grid and open straight into the story.
 
