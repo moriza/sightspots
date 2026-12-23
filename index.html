@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 
 <!-- ── Primary SEO ───────────────────────────────────────────── -->
 <title>SightSpots — Record Walks, Capture Places, Relive Stories</title>
@@ -70,7 +70,7 @@
     --red:     #EF4444;
     --text:    #1F2937;
     --text-md: #4B5563;
-    --text-lt: #9CA3AF;
+    --text-lt: #6B7280;
     --bg:      #FFFFFF;
     --bg-soft: #F9FAFB;
     --border:  #E5E7EB;
@@ -84,6 +84,8 @@
     --header-h: 56px;
     --footer-h: 64px;
     --statsbar-h: 52px;
+    --sat: env(safe-area-inset-top, 0px);     /* notch */
+    --sab: env(safe-area-inset-bottom, 0px);  /* home bar */
   }
 
   /* ─── Reset & Base ──────────────────────────────────────────────── */
@@ -110,7 +112,8 @@
   #app {
     width: 100%;
     max-width: var(--max-w);
-    height: 100vh;          /* explicit height — critical for child absolute positioning */
+    height: 100vh;
+    height: 100dvh;         /* explicit height — critical for child absolute positioning */
     position: relative;
     background: var(--bg);
     overflow: hidden;       /* clip only #app's own overflow, not the map */
@@ -1882,6 +1885,38 @@
     100% { transform: scale(1);   box-shadow: 0 0 0 0   rgba(59,130,246,0); }
   }
   .pin-pulse { animation: pinPulse 0.75s ease; }
+
+  /* ════════════════════════════════════════════════════════════════
+     PHONE LAYOUT (< 900px)
+     Clears the notch and home bar, keeps tap targets at 44px or more,
+     and inputs at 16px so iOS doesn't zoom in on focus.
+  ════════════════════════════════════════════════════════════════ */
+  @media (max-width: 899px) {
+    html, body { overscroll-behavior: none; }
+
+    .history-header { padding-top: calc(14px + var(--sat)); padding-bottom: 14px; }
+    .detail-header  { height: calc(var(--header-h) + var(--sat)); padding-top: var(--sat); }
+    .story-header   { height: calc(56px + var(--sat)); padding-top: var(--sat); }
+    .lightbox       { padding-bottom: calc(24px + var(--sab)); }
+    .lightbox-topbar{ padding-top: calc(16px + var(--sat)); }
+    .detail-footer  { padding-bottom: calc(16px + var(--sab)); }
+    .modal-sheet    { padding-bottom: calc(20px + var(--sab)); }
+    .device-id-sheet{ padding-bottom: calc(20px + var(--sab)); }
+
+    .device-id-btn  { width: 44px; height: 44px; margin: -8px -10px -8px auto; }
+    .back-btn, .delete-btn, .lightbox-close { width: 44px; height: 44px; }
+    .story-back-btn { min-height: 44px; }
+    .detail-title-wrap { min-height: 44px; }
+    .device-id-close-btn { min-height: 44px; }
+
+    .detail-title-input, .device-id-alias-input, .modal-name-input::placeholder { font-size: 16px; }
+    .device-id-alias-input { font-family: var(--font); }
+    .device-id-sheet p { font-size: 13px; }
+
+    /* A tall photo must not push the close button off screen */
+    .lightbox-img-wrap img { max-height: 62vh; object-fit: contain; }
+  /* ── end phone layout ── */
+  }
 </style>
 </head>
 <body>
@@ -4361,7 +4396,7 @@ document.getElementById('start-walk-btn').addEventListener('click', startWalk);
       aliasSaveBtn.textContent = 'Save name';
       aliasSaveBtn.classList.remove('saved');
     }, 2000);
-    renderWalkList(); // refresh cards
+    renderHistory(); // refresh cards
   });
 
   function showCopiedFeedback() {
