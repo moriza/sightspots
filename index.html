@@ -2326,7 +2326,8 @@
 const CONFIG = {
   SUPABASE_URL:      'https://youftofragbqwhbayury.supabase.co',
   SUPABASE_ANON_KEY: 'sb_publishable_0AejEjbj0TAKyMMPZPyUIQ_4Rx79O4O',
-  PHOTO_BUCKET:      'walk-photos'
+  PHOTO_BUCKET:      'walk-photos',
+  OLD_PHOTO_BUCKET:  'sightspots-photos'
 };
 
 /* ════════════════════════════════════════════════════════════════
@@ -2703,8 +2704,9 @@ async function deleteFromServer(walkId) {
   if (error) throw error;
 
   // Files first. If this fails the walk stays, so it can be tried again.
-  for (const bucket of new Set(photos.map(p => p.bucket))) {
-    const paths = photos.filter(p => p.bucket === bucket).map(p => p.storage_path);
+  // Older photos can have an original and a smaller copy, one in each bucket.
+  const paths = photos.map(p => p.storage_path);
+  for (const bucket of paths.length ? [CONFIG.PHOTO_BUCKET, CONFIG.OLD_PHOTO_BUCKET] : []) {
     const { error: fileError } = await sb.storage.from(bucket).remove(paths);
     if (fileError) throw fileError;
   }

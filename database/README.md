@@ -26,15 +26,63 @@ They have no proven owner. A device ID can't prove it, because device IDs used t
 
 - Shared ones stay public, now without a name.
 - Unshared ones on the server are visible to nobody in the app.
-- To get them back, the person opens their profile in the same browser they recorded with, taps **Ask for my older walks** and sends you the code. Check that it really is them, then run:
+- Walks saved only on a phone stay there until the person shares them.
+
+Once a person owns their old walks, shared or not, they can stop sharing and delete them in the app like any other walk. Deleting also removes the photo files: the original and any smaller copy.
+
+### The person still has the browser they recorded with
+
+They open their profile there, tap **Ask for my older walks** and send you the code. First see which walks the code covers, and ask the person something only the owner would know, such as where or when they walked:
+
+```sql
+select w.id, w.name, w.started_at, w.photo_count, w.is_shared
+from private.claim_requests r
+join private.walk_owners o on o.legacy_device_id = r.legacy_device_id and o.owner_id is null
+join public.walks w on w.id = o.walk_id
+where r.code = 'CODE';
+```
+
+If it's them:
 
 ```sql
 select private.approve_claim('CODE');
 ```
 
-It returns how many walks moved. A device's walks can only be claimed once.
+It returns how many walks moved. A walk can only be claimed once.
 
-- Walks saved only on a phone stay there until the person shares them.
+### The old browser is gone
+
+Make up a name, such as `Test 4821`, and give it to the person. They record a short walk with that name in the new app and don't share it. Find both walks:
+
+```sql
+select w.id, w.name, w.started_at, w.photo_count, w.is_shared, o.owner_id is not null as has_owner
+from public.walks w join private.walk_owners o on o.walk_id = w.id
+order by w.started_at desc;
+```
+
+Then move the old walk to them, along with every unclaimed walk from the same old browser:
+
+```sql
+update private.walk_owners old
+set owner_id = new.owner_id
+from private.walk_owners new
+where new.walk_id = 'THEIR NEW WALK ID'
+  and new.owner_id is not null
+  and old.owner_id is null
+  and old.legacy_device_id = (
+    select legacy_device_id from private.walk_owners where walk_id = 'OLD WALK ID')
+returning old.walk_id;
+```
+
+### Hiding or removing an old walk yourself
+
+To hide it (set it to `true` to show it again):
+
+```sql
+update public.walks set is_shared = false where id = 'OLD WALK ID';
+```
+
+To remove it for good, move it to your own phone with the steps above, then delete it in the app. Don't delete the row in SQL, because that leaves the photo files behind.
 
 ## Limits
 
