@@ -2754,24 +2754,11 @@ async function renderHistory() {
 /* ════════════════════════════════════════════════════════════════
    START WALK
 ════════════════════════════════════════════════════════════════ */
+const ACTIVE_WALK_KEY = 'active_walk_id';          // set while a walk is being recorded
+const RESUME_LIMIT_MS = 6 * 60 * 60 * 1000;        // older unfinished walks are closed, not resumed
+
 async function startWalk() {
-  // Destroy old map BEFORE switching screens
-  if (walkMap) { walkMap.remove(); walkMap = null; }
-  locationMarker = null;
-
-  showScreen('screen-walk');
-  document.getElementById('geo-error').classList.add('hidden');
-
-  // Reset stats UI
-  document.getElementById('stat-time').textContent = '00:00:00';
-  document.getElementById('stat-km').textContent   = '0.00';
-  document.getElementById('stat-mi').textContent   = '0.00';
-
-  walkRoute    = [];
-  walkPhotoIds = [];
-  walkPhotos   = [];
-
-  activeWalk = {
+  const walk = {
     id:        crypto.randomUUID(),
     startTime: new Date().toISOString(),
     endTime:   null,
@@ -2783,12 +2770,35 @@ async function startWalk() {
 
   // Save stub locally — no Supabase upload until user taps Share Walk
   try {
-    await dbPut('local_walks', activeWalk);
+    await dbPut('local_walks', walk);
   } catch (err) {
     console.error('Failed to create local walk stub:', err);
   }
 
-  activeStartMs = Date.now();
+  trackWalk(walk, []);
+}
+
+/* Record a walk: a new one, or one picked up again after a reload or GPS error */
+function trackWalk(walk, photos) {
+  // Destroy old map BEFORE switching screens
+  if (walkMap) { walkMap.remove(); walkMap = null; }
+  locationMarker = null;
+  currentPos     = null;
+
+  activeWalk   = walk;
+  walkRoute    = walk.route.slice();
+  walkPhotos   = photos;
+  walkPhotoIds = photos.map(p => p.id);
+  localStorage.setItem(ACTIVE_WALK_KEY, walk.id);
+
+  showScreen('screen-walk');
+  document.getElementById('geo-error').classList.add('hidden');
+
+  activeStartMs = new Date(walk.startTime).getTime();
+  const startKm = calcDistance(walkRoute);
+  document.getElementById('stat-time').textContent = formatDuration(Date.now() - activeStartMs);
+  document.getElementById('stat-km').textContent   = startKm.toFixed(2);
+  document.getElementById('stat-mi').textContent   = kmToMi(startKm).toFixed(2);
 
   if (activeTimer) clearInterval(activeTimer);
   activeTimer = setInterval(() => {
@@ -2804,8 +2814,11 @@ async function startWalk() {
     }).addTo(walkMap);
     L.control.attribution({ position: 'bottomleft', prefix: false }).addTo(walkMap);
 
-    walkPolyline = L.polyline([], { color: '#3B82F6', weight: 4, opacity: 0.85, lineJoin: 'round' }).addTo(walkMap);
-    walkMap.setView([20, 0], 2);
+    walkPolyline = L.polyline(walkRoute.map(p => [p.lat, p.lng]), { color: '#3B82F6', weight: 4, opacity: 0.85, lineJoin: 'round' }).addTo(walkMap);
+    const last = walkRoute[walkRoute.length - 1];
+    if (last) walkMap.setView([last.lat, last.lng], 16);
+    else      walkMap.setView([20, 0], 2);
+    walkPhotos.forEach(p => addPhotoPin(p, walkMap, walkPhotos));
 
     if (!navigator.geolocation) { showGeoError(); return; }
 
@@ -2830,11 +2843,52 @@ async function startWalk() {
         const km = calcDistance(walkRoute);
         document.getElementById('stat-km').textContent = km.toFixed(2);
         document.getElementById('stat-mi').textContent = kmToMi(km).toFixed(2);
+
+        // Save every point so a reload can't lose the route
+        activeWalk.route    = walkRoute.slice();
+        activeWalk.distance = km;
+        activeWalk.duration = Math.round((now - activeStartMs) / 1000);
+        dbPut('local_walks', activeWalk).catch(err => console.error('Failed to save route:', err));
       },
-      err => { console.warn('Geolocation error:', err); showGeoError(); },
+      err => {
+        console.warn('Geolocation error:', err);
+        // Without permission a reload should open history, not this error again
+        if (err.code === err.PERMISSION_DENIED) localStorage.removeItem(ACTIVE_WALK_KEY);
+        showGeoError();
+      },
       { enableHighAccuracy: true, timeout: 15000, maximumAge: 5000 }
     );
   });
+}
+
+/* On page load: resume the walk that was being recorded, close any other unfinished one.
+   Returns true if a walk was resumed. */
+async function recoverUnfinishedWalks() {
+  const activeId = localStorage.getItem(ACTIVE_WALK_KEY);
+  localStorage.removeItem(ACTIVE_WALK_KEY);
+  let resume = null;
+
+  for (const walk of await dbGetAll('local_walks')) {
+    if (walk.endTime) continue;
+    const photos = await dbGetLocalPhotosByWalkId(walk.id);
+    const lastMs = Math.max(
+      ...[walk.startTime, ...walk.route.map(p => p.timestamp), ...photos.map(p => p.timestamp)]
+        .map(t => new Date(t).getTime())
+    );
+    if (walk.id === activeId && Date.now() - lastMs < RESUME_LIMIT_MS) {
+      resume = { walk, photos };
+      continue;
+    }
+    walk.endTime     = new Date(lastMs).toISOString();
+    walk.duration    = Math.round((lastMs - new Date(walk.startTime).getTime()) / 1000);
+    walk.distance    = calcDistance(walk.route);
+    walk.photoIds    = photos.map(p => p.id);
+    walk.photo_count = photos.length;
+    await dbPut('local_walks', walk);
+  }
+
+  if (resume) trackWalk(resume.walk, resume.photos);
+  return !!resume;
 }
 
 let locationMarker = null;
@@ -2929,6 +2983,7 @@ async function finalizeWalk() {
   // Called only when the user confirms (Done or Share Walk).
   if (activeWatchId !== null) { navigator.geolocation.clearWatch(activeWatchId); activeWatchId = null; }
   if (activeTimer) { clearInterval(activeTimer); activeTimer = null; }
+  localStorage.removeItem(ACTIVE_WALK_KEY);
 
   activeWalk.endTime     = new Date().toISOString();
   activeWalk.route       = walkRoute.slice();
@@ -4348,7 +4403,9 @@ document.getElementById('detail-back-btn').addEventListener('click', () => {
   renderHistory();
 });
 document.getElementById('geo-retry-btn').addEventListener('click', () => {
-  startWalk();
+  // Pick the same walk up again so its route and photos aren't lost
+  if (activeWalk && !activeWalk.endTime) trackWalk(activeWalk, walkPhotos);
+  else startWalk();
 });
 
 /* ════════════════════════════════════════════════════════════════
@@ -4356,6 +4413,7 @@ document.getElementById('geo-retry-btn').addEventListener('click', () => {
 ════════════════════════════════════════════════════════════════ */
 (async function init() {
   await initDB();
+  if (await recoverUnfinishedWalks()) return;
   await renderHistory();
 })();
 </script>

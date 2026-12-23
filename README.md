@@ -109,6 +109,7 @@ I test with friends using this list.
 - Photos taken close together
 - GPS turned off (should fail gracefully with a clear message)
 - App sent to the background mid-walk
+- Page reloaded mid-walk (route, photos and timer should carry on)
 - Weak or no network while sharing a walk (should show an error and let you try again)
 
 **Multi-device:** two people on the same URL each see their own walks plus shared ones. An unshared walk never shows up for the other person, on phone or desktop.
@@ -120,7 +121,7 @@ I test with friends using this list.
 ## Known limits
 
 - Mobile browsers may pause GPS when the screen locks or the tab is in the background. Keep the app open in the foreground for the most accurate route.
-- Reloading the page mid-walk ends tracking, and the route so far is lost.
+- Reloading the page mid-walk picks the walk up again, but the time the page was closed shows as a straight line. After six hours the walk is closed instead.
 - Story replay only works for shared walks.
 - Deleting only works for shared walks. An unshared walk stays in the browser.
 - Photos taken at the same spot stack on top of each other on the map.
