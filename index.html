@@ -2348,7 +2348,11 @@ const CONFIG = {
 /* ════════════════════════════════════════════════════════════════
    SUPABASE CLIENT
 ════════════════════════════════════════════════════════════════ */
-const sb = supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY);
+// The sign-in has its own storage name. Under the default name, an older copy of
+// this app on the same site would pick it up and stop seeing other people's walks.
+const sb = supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY, {
+  auth: { storageKey: 'sightspots-identity' }
+});
 
 /* ── Private identity (no login required) ────────────────────────
    Each browser gets its own anonymous Supabase user the first time it saves
