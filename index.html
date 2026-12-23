@@ -2371,7 +2371,8 @@ async function dbGetLocalWalks() {
 }
 
 async function dbGetLocalPhotosByWalkId(walkId) {
-  return dbGetByIndex('local_photos', 'walkId', walkId);
+  const photos = await dbGetByIndex('local_photos', 'walkId', walkId);
+  return photos.sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp)); // order taken
 }
 
 async function dbDeleteWalkAndPhotos(walkId) {
@@ -3131,7 +3132,8 @@ async function shareWalk(walk) {
       route:        walk.route,
       is_shared:    true,
       uploaded:     true,
-      name:         walk.name || null
+      name:         walk.name || null,
+      description:  walk.description || null
     });
     if (walkErr) throw walkErr;
 
@@ -3425,7 +3427,8 @@ async function openDetail(walkId) {
           route:        walk.route,
           is_shared:    true,
           uploaded:     true,
-          name:         walk.name || null
+          name:         walk.name || null,
+          description:  walk.description || null
         });
         if (walkErr) throw walkErr;
         for (const photo of photos) await uploadPhoto({ ...photo });
@@ -3555,8 +3558,14 @@ document.getElementById('confirm-delete').addEventListener('click', async () => 
 
 /* ── Entry / exit ──────────────────────────────────────────────── */
 async function openStory(walkId) {
-  storyWalk   = await getWalkById(walkId);
-  storyPhotos = await getPhotosByWalkId(walkId);
+  const localWalk = await dbGet('local_walks', walkId);
+  if (localWalk) {
+    storyWalk   = { ...localWalk, isLocal: true };
+    storyPhotos = (await dbGetLocalPhotosByWalkId(walkId)).map(p => ({ ...p, url: p.dataUrl }));
+  } else {
+    storyWalk   = await getWalkById(walkId);
+    storyPhotos = await getPhotosByWalkId(walkId);
+  }
   if (!storyWalk) return;
 
   storyFullRoute         = storyWalk.route || [];
@@ -4058,7 +4067,8 @@ document.getElementById('story-info-desc').addEventListener('blur', async functi
   const desc = this.value.trim() || null;
   if (desc !== storyWalk.description) {
     storyWalk.description = desc;
-    await updateWalk(storyWalk.id, { description: desc }).catch(console.error);
+    if (storyWalk.isLocal) await dbPut('local_walks', storyWalk).catch(console.error);
+    else await updateWalk(storyWalk.id, { description: desc }).catch(console.error);
   }
 });
 

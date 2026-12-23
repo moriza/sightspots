@@ -13,7 +13,7 @@ I built it to document street art on foot, but it works for any walk worth remem
 1. Tap **Start Walk**. The app asks for location permission and starts drawing your route.
 2. Tap the **camera button** whenever you see something. Each photo is tagged with your GPS position and appears on the map as a round thumbnail.
 3. Tap **End Walk**. You get a summary: time, distance, and photo count. Tap **Done** to keep the walk on your device, or **Share Walk** to upload it.
-4. Open a shared walk from your history and **swipe through the story**. Tap the map icon to see the whole route with every photo pinned in place.
+4. Open a walk from your history and **swipe through the story**. Tap the map icon to see the whole route with every photo pinned in place.
 
 ## Features
 
@@ -122,7 +122,6 @@ I test with friends using this list.
 
 - Mobile browsers may pause GPS when the screen locks or the tab is in the background. Keep the app open in the foreground for the most accurate route.
 - Reloading the page mid-walk picks the walk up again, but the time the page was closed shows as a straight line. After six hours the walk is closed instead.
-- Story replay only works for shared walks.
 - Photos taken at the same spot stack on top of each other on the map.
 - Photos are stored as data URLs, so very long walks with many photos use a lot of browser storage.
 
