@@ -2465,14 +2465,16 @@ function normalizePhoto(row) {
 }
 
 /* ─── Walks ───────────────────────────────────────────────────── */
+// This device's own walks, plus walks other devices have shared.
+// This only limits what the app asks for. Access itself has to be
+// enforced by row-level security in Supabase.
+const VISIBLE_WALKS = `device_id.eq.${DEVICE_ID},is_shared.eq.true`;
+
 async function getWalks() {
-  let query = sb.from('walks').select('*').order('created_at', { ascending: false });
-  if (window.innerWidth < 900) {
-    // Mobile: show own walks + any walks shared by other devices
-    query = query.or(`device_id.eq.${DEVICE_ID},is_shared.eq.true`);
-  }
-  // Desktop: show all walks (viewer mode)
-  const { data, error } = await query;
+  const { data, error } = await sb.from('walks')
+    .select('*')
+    .or(VISIBLE_WALKS)
+    .order('created_at', { ascending: false });
   if (error) { console.error('getWalks:', error); return []; }
   return (data || []).map(normalizeWalk);
 }
@@ -2521,7 +2523,11 @@ async function deleteWalk(walkId) {
 }
 
 async function getWalkById(walkId) {
-  const { data, error } = await sb.from('walks').select('*').eq('id', walkId).single();
+  const { data, error } = await sb.from('walks')
+    .select('*')
+    .eq('id', walkId)
+    .or(VISIBLE_WALKS)
+    .single();
   if (error) { console.error('getWalkById:', error); return null; }
   return normalizeWalk(data);
 }
