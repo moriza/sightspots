@@ -12,7 +12,7 @@ I built it to document street art on foot, but it works for any walk worth remem
 
 1. Tap **Start Walk**. The app asks for location permission and starts drawing your route.
 2. Tap the **camera button** whenever you see something. Each photo is tagged with your GPS position and appears on the map as a round thumbnail.
-3. Tap **End Walk**. You get a summary: time, distance, and photo count. Tap **Save Walk** to keep the walk on your device, **Share Walk** to upload it, or **Keep walking** if you are not finished.
+3. Tap **End Walk**. You get a summary: time, distance, and photo count. Tap **Save Walk** to save it privately, **Share Walk** to make it public, or **Keep walking** if you are not finished.
 4. Open a walk from your history and **swipe through the story**. Tap the map icon to see the whole route with every photo pinned in place.
 
 ## Features
@@ -22,9 +22,9 @@ I built it to document street art on foot, but it works for any walk worth remem
 - **Geotagged photo pins.** Photos land on the map where you took them.
 - **Story replay.** Swipe through a walk's photos in order, then jump to the route map.
 - **Walk history.** Past walks listed newest first, each with date, duration, distance and photo count.
-- **Local until shared.** New walks and photos stay in your browser until you tap Share Walk.
-- **Shared walks.** A shared walk, including its route and photos, appears in the history of everyone who opens the app. You can turn sharing off again from the walk's detail screen on the phone that recorded it.
-- **No accounts.** Each browser gets its own device ID, which is how the app knows which walks are yours.
+- **Private by default.** A finished walk is saved to the server, where only you can see it. If there's no connection, it stays on the phone and uploads later.
+- **Shared walks.** Anyone who opens the app can browse a shared walk, including its full route and photos. Your identity stays hidden unless you pick a username. You can turn sharing off again from the walk's detail screen on the phone that recorded it.
+- **No accounts.** Each browser gets its own private identity, an anonymous Supabase user. Clearing your browser data loses access to your walks.
 - **Desktop view.** On a laptop, walks show in a grid and open straight into the story.
 
 ## Built with
@@ -34,7 +34,7 @@ I built it to document street art on foot, but it works for any walk worth remem
 | App | Vanilla HTML, CSS and JavaScript, no framework and no build step |
 | Map | [Leaflet](https://leafletjs.com/) 1.9.4 with OpenStreetMap tiles |
 | Distance | Haversine formula (the standard way to measure distance between two GPS points on a sphere) |
-| Local storage | IndexedDB for unshared walks and photos, LocalStorage for the device ID and display name |
+| Local storage | IndexedDB for walks being recorded or waiting to upload, LocalStorage for the private identity and username |
 | Sharing | [Supabase](https://supabase.com/) (hosted Postgres database and file storage) |
 | Fonts | DM Sans and DM Mono |
 
@@ -65,17 +65,17 @@ Supabase connection details live in the config object at the top of the script:
 const CONFIG = {
   SUPABASE_URL:      'https://YOUR-PROJECT.supabase.co',
   SUPABASE_ANON_KEY: 'YOUR_ANON_KEY',
-  STORAGE_BUCKET:    'sightspots-photos'
+  PHOTO_BUCKET:      'walk-photos'
 };
 ```
 
-To run your own copy, you need a Supabase project with a `walks` table, a `photos` table, and a public storage bucket with the name above.
+To run your own copy, you need a Supabase project with a `walks` table, a `photos` table, anonymous sign-ins turned on, and the rules in [`database/`](database/README.md).
 
-The anon key is meant to be public. The app only asks for your own walks and shared walks, but that is a filter in the browser, not a lock. Use row-level security (database rules that limit which rows each request can read or change) to enforce it.
+The anon key is meant to be public. The rules in [`database/`](database/README.md) decide what each person can read or change, not the app.
 
 ## Data model
 
-An unshared walk, stored in the browser:
+A walk that isn't on the server yet, stored in the browser:
 
 ```js
 {
@@ -88,16 +88,18 @@ An unshared walk, stored in the browser:
 }
 ```
 
-An unshared photo, stored in the browser:
+Its photos, stored in the browser:
 
 ```js
 { id, walkId, lat, lng, timestamp, dataUrl }
 ```
 
-Sharing a walk copies it to Supabase and removes the local copy:
+Saving a walk copies it to Supabase, always as private, and then removes the local copy:
 
-- **`walks`**: `id`, `device_id`, `creator_name`, `name`, `description`, `started_at`, `ended_at`, `duration`, `distance`, `photo_count`, `route`, `is_shared`, `uploaded`
-- **`photos`**: `id`, `walk_id`, `lat`, `lng`, `taken_at`, `storage_path`, `url`
+- **`walks`**: `id`, `creator_name` (the optional username), `name`, `description`, `started_at`, `ended_at`, `duration`, `distance`, `photo_count`, `route`, `is_shared`, `uploaded`
+- **`photos`**: `id`, `walk_id`, `lat`, `lng`, `taken_at`, `bucket`, `storage_path`
+
+Who owns a walk is kept in a separate table that the app can't read. Photo files are redrawn before upload, which removes GPS position, phone model and other hidden details.
 
 ## Testing checklist
 

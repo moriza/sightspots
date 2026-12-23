@@ -175,7 +175,7 @@
   }
   .device-id-btn:active { opacity: 0.6; }
 
-  /* Device ID bottom sheet */
+  /* Profile bottom sheet */
   .device-id-sheet-overlay {
     display: none;
     position: fixed;
@@ -959,6 +959,14 @@
     border-radius: 999px;
     margin: 12px auto 20px;
   }
+  .share-points p { font-size: 14px; line-height: 1.45; color: var(--text); margin: 0 0 10px; }
+  #share-overlay .modal-sheet   { padding: 26px 24px calc(20px + var(--sab)); }
+  #share-overlay .modal-title   { margin-bottom: 14px; }
+  #share-overlay .modal-actions { padding: 0; }
+  .share-hint     { font-size: 12px; color: var(--text-lt); margin: 0 0 6px; }
+  .share-error    { font-size: 13px; color: #B91C1C; min-height: 18px; margin: 0 0 8px; }
+  .walk-list-notice { font-size: 13px; color: var(--text); background: #FEF3C7; border-radius: 10px; padding: 10px 14px; margin: 0 0 12px; }
+  #old-walks-area { border-top: 1px solid #E5E7EB; padding-top: 14px; }
   .modal-title {
     font-size: 22px;
     font-weight: 700;
@@ -1939,7 +1947,7 @@
     <div class="history-header">
       <img src="public/modomatic-logo.png" class="brand-logo" alt="SightSpots">
       <span class="header-app-name">SightSpot</span>
-      <button class="device-id-btn" id="device-id-btn" title="Device ID">
+      <button class="device-id-btn" id="device-id-btn" title="Your profile" aria-label="Your profile">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
           <circle cx="12" cy="8" r="4" stroke="#1F2937" stroke-width="1.7"/>
           <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" stroke="#1F2937" stroke-width="1.7" stroke-linecap="round"/>
@@ -1951,10 +1959,15 @@
     <div class="device-id-sheet-overlay" id="device-id-overlay">
       <div class="device-id-sheet">
         <h3>Your Profile</h3>
-        <label class="device-id-alias-label" for="device-id-alias-input">Your name</label>
+        <p>Your identity is hidden. If you pick a username, it shows on every walk you share, so people can tell they come from the same person.</p>
+        <label class="device-id-alias-label" for="device-id-alias-input">Username (optional)</label>
         <input class="device-id-alias-input" id="device-id-alias-input"
-               type="text" placeholder="e.g. Sarah" maxlength="30" autocomplete="off">
-        <button class="device-id-alias-save-btn" id="device-id-alias-save-btn">Save name</button>
+               type="text" placeholder="Leave empty to stay hidden" maxlength="30" autocomplete="off">
+        <button class="device-id-alias-save-btn" id="device-id-alias-save-btn">Save username</button>
+        <div id="old-walks-area" hidden>
+          <p id="old-walks-text">Recorded walks here before private saving was added?</p>
+          <button class="device-id-alias-save-btn" id="old-walks-btn">Ask for my older walks</button>
+        </div>
         <button class="device-id-close-btn" id="device-id-close-btn">Close</button>
       </div>
     </div>
@@ -2078,7 +2091,7 @@
     <div class="modal-sheet">
       <div class="modal-handle"></div>
       <div class="modal-title">End this walk?</div>
-      <div class="modal-subtitle">Saved walks stay on this phone. Shared walks can be seen by everyone using SightSpots.</div>
+      <div class="modal-subtitle">Saved walks are private. Only you can see them unless you share them.</div>
       <div class="modal-name-wrap">
         <input type="text" id="modal-name-input" class="modal-name-input"
                placeholder="Name this walk… (optional)" maxlength="60" autocomplete="off">
@@ -2099,6 +2112,28 @@
       </div>
       <div id="modal-actions-wrap">
         <!-- populated by showEndModal() -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       SHARE SHEET
+  ══════════════════════════════════════ -->
+  <div id="share-overlay" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="share-title">
+    <div class="modal-sheet">
+      <div class="modal-title" id="share-title">Share this walk?</div>
+      <div class="share-points">
+        <p><strong>Your identity is hidden.</strong> Other people can't see who recorded this walk.</p>
+        <p><strong>The whole route is public,</strong> including where it starts and ends. So are its name, description, photos, times and places.</p>
+      </div>
+      <label class="device-id-alias-label" for="share-username-input">Username (optional)</label>
+      <input class="device-id-alias-input" id="share-username-input" type="text"
+             placeholder="Leave empty to stay hidden" maxlength="30" autocomplete="off">
+      <p class="share-hint">If you add one, people can tell which shared walks are yours.</p>
+      <p class="share-error" id="share-error" role="alert"></p>
+      <div class="modal-actions">
+        <button id="share-confirm-btn" class="modal-btn-primary">Share Walk</button>
+        <button id="share-cancel-btn" class="modal-btn-text">Not now</button>
       </div>
     </div>
   </div>
@@ -2307,7 +2342,7 @@
 const CONFIG = {
   SUPABASE_URL:      'https://youftofragbqwhbayury.supabase.co',
   SUPABASE_ANON_KEY: 'sb_publishable_0AejEjbj0TAKyMMPZPyUIQ_4Rx79O4O',
-  STORAGE_BUCKET:    'sightspots-photos'
+  PHOTO_BUCKET:      'walk-photos'
 };
 
 /* ════════════════════════════════════════════════════════════════
@@ -2315,17 +2350,47 @@ const CONFIG = {
 ════════════════════════════════════════════════════════════════ */
 const sb = supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY);
 
-/* ── Device identity (no login required) ─────────────────────── */
-if (!localStorage.getItem('device_id')) {
-  localStorage.setItem('device_id', crypto.randomUUID());
-}
-const DEVICE_ID = localStorage.getItem('device_id');
+/* ── Private identity (no login required) ────────────────────────
+   Each browser gets its own anonymous Supabase user the first time it saves
+   a walk. The database uses it to decide who may see or change a walk.
+   It is never shown to anyone else. */
+let identityPromise = null;
 
-function getAlias() { return localStorage.getItem('user_alias') || null; }
+async function currentUserId() {
+  const { data, error } = await sb.auth.getSession();
+  // An error can just mean "offline". Never treat that as "no identity yet",
+  // because a new identity would lose access to this person's walks.
+  if (error) throw error;
+  return data.session ? data.session.user.id : null;
+}
+
+function ensureIdentity() {
+  if (!identityPromise) {
+    identityPromise = (async () => {
+      const existing = await currentUserId();
+      if (existing) return existing;
+      const { data, error } = await sb.auth.signInAnonymously();
+      if (error) throw error;
+      return data.user.id;
+    })().finally(() => { identityPromise = null; });
+  }
+  return identityPromise;
+}
+
+// Older versions kept a device ID. It is only used to ask for older walks back.
+const OLD_DEVICE_ID = localStorage.getItem('device_id');
+
+// Public name, only if the person picked one. Older versions stored "Your name"
+// under another key without saying it was public, so that one is not reused.
+function getUsername() { return localStorage.getItem('public_username') || null; }
+function setUsername(name) {
+  if (name) localStorage.setItem('public_username', name);
+  else      localStorage.removeItem('public_username');
+}
 
 /* ════════════════════════════════════════════════════════════════
    LOCAL DATABASE (IndexedDB)
-   Stores walks and photos locally until the user chooses to share.
+   Keeps walks and photos on the phone until they are safely on the server.
 ════════════════════════════════════════════════════════════════ */
 let localDB = null;
 
@@ -2482,7 +2547,7 @@ let storyMTouchY      = null;
 ════════════════════════════════════════════════════════════════ */
 
 /* ─── Normalizers ─────────────────────────────────────────────── */
-function normalizeWalk(row) {
+function normalizeWalk(row, isMine) {
   return {
     id:          row.id,
     name:        row.name        || null,
@@ -2495,8 +2560,8 @@ function normalizeWalk(row) {
     route:       row.route       || [],
     uploaded:    row.uploaded    || false,
     isShared:     row.is_shared    || false,
-    deviceId:     row.device_id    || null,
-    creatorName:  row.creator_name || null
+    creatorName:  row.creator_name || null,
+    isMine
   };
 }
 
@@ -2507,121 +2572,216 @@ function normalizePhoto(row) {
     lat:          parseFloat(row.lat),
     lng:          parseFloat(row.lng),
     timestamp:    row.taken_at,
-    url:          row.url,
+    url:          null,            // short-lived link, added by getPhotosByWalkId
+    bucket:       row.bucket,
     storage_path: row.storage_path
   };
 }
 
 /* ─── Walks ───────────────────────────────────────────────────── */
-// This device's own walks, plus walks other devices have shared.
-// This only limits what the app asks for. Access itself has to be
-// enforced by row-level security in Supabase.
-const VISIBLE_WALKS = `device_id.eq.${DEVICE_ID},is_shared.eq.true`;
-
+// my_walks, shared_walks and visible_photos are read-only database views.
+// They leave out everything that says who recorded a walk.
 async function getWalks() {
-  const { data, error } = await sb.from('walks')
-    .select('*')
-    .or(VISIBLE_WALKS)
-    .order('created_at', { ascending: false });
-  if (error) { console.error('getWalks:', error); return []; }
-  return (data || []).map(normalizeWalk);
-}
+  const uid = await currentUserId().catch(() => null);
+  const newest = view => sb.from(view).select('*').order('created_at', { ascending: false });
+  const [mine, shared] = await Promise.all([
+    uid ? newest('my_walks') : { data: [], error: null },
+    newest('shared_walks')
+  ]);
+  if (mine.error)   console.error('getWalks (mine):', mine.error);
+  if (shared.error) console.error('getWalks (shared):', shared.error);
 
-async function addWalk(walk) {
-  const { error } = await sb.from('walks').insert({
-    id:           walk.id,
-    device_id:    DEVICE_ID,
-    creator_name: getAlias(),
-    started_at:   walk.startTime,
-    ended_at:     walk.endTime,
-    duration:     Math.round((new Date(walk.endTime) - new Date(walk.startTime)) / 1000),
-    distance:     calcDistance(walk.route),
-    photo_count:  walk.photoIds.length,
-    route:        walk.route,
-    uploaded:     false
-  });
-  if (error) throw error;
-}
-
-async function updateWalk(walkId, updates) {
-  const { error } = await sb.from('walks').update(updates).eq('id', walkId);
-  if (error) throw error;
-}
-
-async function updateWalkShared(walkId, isShared) {
-  const { error } = await sb.from('walks')
-    .update({ is_shared: isShared })
-    .eq('id', walkId)
-    .eq('device_id', DEVICE_ID); // only owner can share
-  if (error) throw error;
-}
-
-async function deleteWalk(walkId) {
-  // Unshared walks only exist on this device
-  if (await dbGet('local_walks', walkId)) {
-    await dbDeleteWalkAndPhotos(walkId);
-    return;
-  }
-
-  // Clean up storage files first
-  try {
-    const { data: files } = await sb.storage.from(CONFIG.STORAGE_BUCKET).list(walkId);
-    if (files && files.length > 0) {
-      const paths = files.map(f => `${walkId}/${f.name}`);
-      await sb.storage.from(CONFIG.STORAGE_BUCKET).remove(paths);
-    }
-  } catch (e) { console.warn('Storage cleanup error:', e); }
-  // Delete walk row — photos cascade via FK
-  const { error } = await sb.from('walks').delete().eq('id', walkId).eq('device_id', DEVICE_ID);
-  if (error) throw error;
+  const own    = (mine.data || []).map(r => normalizeWalk(r, true));
+  const ownIds = new Set(own.map(w => w.id));
+  const others = (shared.data || []).filter(r => !ownIds.has(r.id)).map(r => normalizeWalk(r, false));
+  return { walks: [...own, ...others], failed: !!(mine.error || shared.error) };
 }
 
 async function getWalkById(walkId) {
-  const { data, error } = await sb.from('walks')
-    .select('*')
-    .eq('id', walkId)
-    .or(VISIBLE_WALKS)
-    .single();
-  if (error) { console.error('getWalkById:', error); return null; }
-  return normalizeWalk(data);
+  const uid = await currentUserId().catch(() => null);
+  for (const view of uid ? ['my_walks', 'shared_walks'] : ['shared_walks']) {
+    const { data, error } = await sb.from(view).select('*').eq('id', walkId).maybeSingle();
+    if (error) console.error('getWalkById:', error);
+    if (data) return normalizeWalk(data, view === 'my_walks');
+  }
+  return null;
+}
+
+async function updateWalk(walkId, updates) {
+  const { data, error } = await sb.from('walks').update(updates).eq('id', walkId).select('id');
+  if (error) throw error;
+  if (!data.length) throw new Error('This walk could not be changed from this phone.');
+}
+
+// Rename or describe a walk wherever it is right now. It can move from the
+// phone to the server while its screen is open.
+async function editWalk(walkId, updates) {
+  const local = await dbGet('local_walks', walkId);
+  if (local) await dbPut('local_walks', { ...local, ...updates });
+  else       await updateWalk(walkId, updates);
+}
+
+/* ─── Saving to the server ────────────────────────────────────── */
+// Every step can be repeated, so a save that was cut off just runs again.
+// The phone's copy is deleted only after everything has arrived.
+const savesInProgress = new Map();
+
+function saveWalkToServer(walkId) {
+  if (!savesInProgress.has(walkId)) {
+    savesInProgress.set(walkId, uploadWalk(walkId).finally(() => savesInProgress.delete(walkId)));
+  }
+  return savesInProgress.get(walkId);
+}
+
+async function uploadWalk(walkId) {
+  let walk = await dbGet('local_walks', walkId);
+  if (!walk) return;                       // already on the server
+  await ensureIdentity();
+  await dbPut('local_walks', { ...walk, uploadStarted: true });
+
+  const { error } = await sb.from('walks').insert({
+    id:          walk.id,
+    started_at:  walk.startTime,
+    ended_at:    walk.endTime,
+    duration:    walk.duration || Math.round((new Date(walk.endTime) - new Date(walk.startTime)) / 1000),
+    distance:    walk.distance || calcDistance(walk.route),
+    photo_count: walk.photo_count || 0,
+    route:       walk.route,
+    name:        walk.name || null,
+    description: walk.description || null,
+    is_shared:   false,                    // always private first
+    uploaded:    false
+  });
+  if (error && error.code !== DUPLICATE) throw error;
+
+  const photos = await dbGetLocalPhotosByWalkId(walkId);
+  for (const photo of photos) await uploadPhoto(photo);
+
+  // Send the name and description last, in case they changed during the upload
+  let sent;
+  do {
+    walk = await dbGet('local_walks', walkId);
+    if (!walk) return;                     // deleted meanwhile
+    sent = { name: walk.name || null, description: walk.description || null };
+    await updateWalk(walkId, { ...sent, photo_count: photos.length, uploaded: true });
+    walk = await dbGet('local_walks', walkId);
+  } while (walk && ((walk.name || null) !== sent.name || (walk.description || null) !== sent.description));
+
+  await dbDeleteWalkAndPhotos(walkId);
+}
+
+// Save every finished walk that is still waiting. Walks from older versions
+// were promised to stay on the phone, so they wait until they are shared.
+async function saveWaitingWalks() {
+  const waiting = (await dbGetLocalWalks()).filter(w => w.endTime && w.saveToServer);
+  if (!waiting.length) return;
+  let saved = false;
+  for (const walk of waiting) {
+    try { await saveWalkToServer(walk.id); saved = true; }
+    catch (err) { console.warn('Walk not saved to the server yet:', err); }
+  }
+  if (saved && document.getElementById('screen-history').classList.contains('active')) renderHistory();
+}
+window.addEventListener('online', () => saveWaitingWalks().catch(console.error));
+
+/* ─── Sharing ─────────────────────────────────────────────────── */
+async function publishWalk(walkId, username) {
+  await saveWalkToServer(walkId);
+  await updateWalk(walkId, { is_shared: true, creator_name: username });
+}
+
+async function unshareWalk(walkId) {
+  await updateWalk(walkId, { is_shared: false, creator_name: null });
+}
+
+/* ─── Deleting ────────────────────────────────────────────────── */
+async function deleteWalk(walkId) {
+  const saving = savesInProgress.get(walkId);
+  if (saving) await saving.catch(() => {});
+
+  const local = await dbGet('local_walks', walkId);
+  if (!local || local.uploadStarted) await deleteFromServer(walkId);
+  if (local) await dbDeleteWalkAndPhotos(walkId);
+}
+
+async function deleteFromServer(walkId) {
+  if (!await currentUserId()) return;
+  const { data: photos, error } = await sb.from('visible_photos').select('bucket, storage_path').eq('walk_id', walkId);
+  if (error) throw error;
+
+  // Files first. If this fails the walk stays, so it can be tried again.
+  for (const bucket of new Set(photos.map(p => p.bucket))) {
+    const paths = photos.filter(p => p.bucket === bucket).map(p => p.storage_path);
+    const { error: fileError } = await sb.storage.from(bucket).remove(paths);
+    if (fileError) throw fileError;
+  }
+  const { error: photoError } = await sb.from('photos').delete().eq('walk_id', walkId);
+  if (photoError) throw photoError;
+  const { error: walkError } = await sb.from('walks').delete().eq('id', walkId);
+  if (walkError) throw walkError;
 }
 
 /* ─── Photos ──────────────────────────────────────────────────── */
+const DUPLICATE     = '23505';   // Postgres: this row already exists
+const PHOTO_LINK_S  = 60 * 60;   // photo links stop working after an hour
+const PHOTO_MAX_PX  = 4096;      // keeps a 12 MP phone photo at full size
+
 async function getPhotosByWalkId(walkId) {
-  const { data, error } = await sb.from('photos')
+  const { data, error } = await sb.from('visible_photos')
     .select('*')
     .eq('walk_id', walkId)
-    .order('created_at', { ascending: true });
+    .order('taken_at', { ascending: true });
   if (error) { console.error('getPhotosByWalkId:', error); return []; }
-  return (data || []).map(normalizePhoto);
+
+  const photos = (data || []).map(normalizePhoto);
+  for (const bucket of new Set(photos.map(p => p.bucket))) {
+    const group = photos.filter(p => p.bucket === bucket);
+    const { data: links, error: linkError } = await sb.storage.from(bucket)
+      .createSignedUrls(group.map(p => p.storage_path), PHOTO_LINK_S);
+    if (linkError) { console.error('Photo links:', linkError); continue; }
+    const byPath = new Map(links.map(l => [l.path, l.signedUrl]));
+    group.forEach(p => { p.url = byPath.get(p.storage_path) || null; });
+  }
+  return photos;
 }
 
-async function uploadPhoto(photoData) {
-  // photoData: { id, walkId, lat, lng, timestamp, dataUrl }
-  const blob         = await fetch(photoData.dataUrl).then(r => r.blob());
-  const storagePath  = `${photoData.walkId}/${photoData.id}.jpg`;
+// Redraw the photo so the file holds only the picture. Camera files can also
+// hold GPS position, time, phone model and serial numbers.
+async function cleanPhoto(dataUrl) {
+  const img = new Image();
+  img.src = dataUrl;
+  await img.decode();
+  const scale  = Math.min(1, PHOTO_MAX_PX / Math.max(img.naturalWidth, img.naturalHeight));
+  const canvas = document.createElement('canvas');
+  canvas.width  = Math.round(img.naturalWidth  * scale);
+  canvas.height = Math.round(img.naturalHeight * scale);
+  canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+  const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.92));
+  canvas.width = canvas.height = 0;        // free the memory now, phones have little
+  if (!blob) throw new Error('This photo could not be prepared for upload.');
+  return blob;
+}
 
-  const { error: uploadError } = await sb.storage
-    .from(CONFIG.STORAGE_BUCKET)
-    .upload(storagePath, blob, { contentType: 'image/jpeg', upsert: false });
-  if (uploadError) throw uploadError;
+async function uploadPhoto(photo) {
+  // photo: { id, walkId, lat, lng, timestamp, dataUrl }
+  const path = `${photo.walkId}/${photo.id}.jpg`;
+  const blob = await cleanPhoto(photo.dataUrl);
 
-  const { data: { publicUrl } } = sb.storage
-    .from(CONFIG.STORAGE_BUCKET)
-    .getPublicUrl(storagePath);
+  const { error: fileError } = await sb.storage.from(CONFIG.PHOTO_BUCKET)
+    .upload(path, blob, { contentType: 'image/jpeg', upsert: false });
+  const alreadyThere = fileError && (String(fileError.statusCode) === '409' || fileError.error === 'Duplicate');
+  if (fileError && !alreadyThere) throw fileError;
 
-  const { error: insertError } = await sb.from('photos').insert({
-    id:           photoData.id,
-    walk_id:      photoData.walkId,
-    lat:          photoData.lat,
-    lng:          photoData.lng,
-    taken_at:     photoData.timestamp,
-    storage_path: storagePath,
-    url:          publicUrl
+  const { error } = await sb.from('photos').insert({
+    id:           photo.id,
+    walk_id:      photo.walkId,
+    lat:          photo.lat,
+    lng:          photo.lng,
+    taken_at:     photo.timestamp,
+    bucket:       CONFIG.PHOTO_BUCKET,
+    storage_path: path
   });
-  if (insertError) throw insertError;
-
-  return { ...photoData, url: publicUrl, storage_path: storagePath };
+  if (error && error.code !== DUPLICATE) throw error;
 }
 
 /* ════════════════════════════════════════════════════════════════
@@ -2721,16 +2881,21 @@ async function renderHistory() {
   wrap.innerHTML = `<div class="walk-list-label" style="text-align:center;padding:24px 4px;color:var(--text-lt);">Loading…</div>`;
 
   // Merge local (IndexedDB) walks with remote (Supabase) walks
-  const [localWalks, remoteWalks] = await Promise.all([
+  const [localWalks, remote] = await Promise.all([
     dbGetLocalWalks(),
-    getWalks()
+    getWalks().catch(err => { console.error('getWalks:', err); return { walks: [], failed: true }; })
   ]);
-  // Local walk IDs should never appear in Supabase (they haven't been shared yet)
-  const walks = [...localWalks, ...remoteWalks]
+  // A walk that is still being saved is in both places. Show the phone's copy.
+  const localIds = new Set(localWalks.map(w => w.id));
+  const walks = [...localWalks, ...remote.walks.filter(w => !localIds.has(w.id))]
     .sort((a, b) => new Date(b.startTime) - new Date(a.startTime));
 
+  const notice = remote.failed
+    ? '<p class="walk-list-notice">Can\'t reach SightSpots right now. Walks still on this phone are safe.</p>'
+    : '';
+
   if (walks.length === 0) {
-    wrap.innerHTML = `
+    wrap.innerHTML = notice + `
       <div class="empty-state">
         <div class="empty-state-icon">
           <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
@@ -2745,19 +2910,20 @@ async function renderHistory() {
     return;
   }
 
-  let html = '<div class="walk-list-label">Past Walks</div><div class="walk-cards-grid">';
+  let html = notice + '<div class="walk-list-label">Past Walks</div><div class="walk-cards-grid">';
   walks.forEach((walk, idx) => {
     const distKm = walk.distance || calcDistance(walk.route);
     const distMi = kmToMi(distKm);
     const ms     = (walk.duration || 0) * 1000;
     const count  = walk.photo_count || 0;
-    const isOwn   = walk.isLocal || walk.deviceId === DEVICE_ID;
+    const isOwn   = walk.isLocal || walk.isMine;
     const title   = walk.name || formatDate(walk.startTime);
     const creator = isOwn ? 'You' : (walk.creatorName || 'Anonymous');
     const sub     = walk.name ? `${formatDateShort(walk.startTime)} · ${creator}` : creator;
     const badge   = walk.isLocal
-      ? '<span class="walk-local-badge">On device</span>'
-      : walk.isShared ? '<span class="walk-shared-badge">Shared</span>' : '';
+      ? `<span class="walk-local-badge">${savesInProgress.has(walk.id) ? 'Saving…' : walk.saveToServer ? 'Waiting to save' : 'On this phone'}</span>`
+      : walk.isShared ? '<span class="walk-shared-badge">Shared</span>'
+      : '<span class="walk-local-badge">Private</span>';
 
     html += `
       <button class="walk-card" data-walkid="${escapeHtml(walk.id)}" data-own="${isOwn}" style="animation-delay:${Math.min(idx, 10) * 0.04}s">
@@ -2803,10 +2969,11 @@ async function startWalk() {
     route:     [],
     photoIds:  [],
     uploaded:  false,
-    isLocal:   true
+    isLocal:   true,
+    saveToServer: true   // goes to the server, privately, once the walk ends
   };
 
-  // Save stub locally — no Supabase upload until user taps Share Walk
+  // Save stub locally — nothing is uploaded while the walk is being recorded
   try {
     await dbPut('local_walks', walk);
   } catch (err) {
@@ -2979,7 +3146,7 @@ document.getElementById('camera-input').addEventListener('change', async functio
     lat, lng,
     timestamp: new Date().toISOString(),
     dataUrl,
-    url:       null   // filled in after Supabase upload when shared
+    url:       null
   };
 
   // Save locally and update the map immediately — no network wait
@@ -3065,12 +3232,12 @@ function showEndModal() {
     </div>`;
 
   // Helper: save any typed name then act
-  const saveNameAndThen = (fn) => {
+  const saveNameAndThen = async (fn) => {
     const ni = document.getElementById('modal-name-input');
     const name = ni ? ni.value.trim() || null : null;
     if (name) {
       activeWalk.name = name;
-      dbPut('local_walks', activeWalk).catch(console.error);
+      await dbPut('local_walks', activeWalk).catch(console.error);
     }
     fn();
   };
@@ -3080,12 +3247,22 @@ function showEndModal() {
   document.getElementById('modal-share-btn').addEventListener('click', async () => {
     document.getElementById('modal-keep-btn').remove();  // tracking stops here
     await finalizeWalk();
-    saveNameAndThen(() => shareWalk(activeWalk));
+    saveNameAndThen(() => {
+      const walkId = activeWalk.id;
+      closeModal(); goToHistory();
+      openShareSheet(walkId).then(shared => {
+        if (shared) renderHistory();
+        else        saveWaitingWalks().catch(console.error);   // kept as a private walk
+      });
+    });
   });
 
   document.getElementById('modal-save-btn').addEventListener('click', async () => {
     await finalizeWalk();
-    saveNameAndThen(() => { closeModal(); goToHistory(); });
+    saveNameAndThen(() => {
+      closeModal(); goToHistory();
+      saveWaitingWalks().catch(console.error);
+    });
   });
 
   document.getElementById('modal-overlay').classList.add('open');
@@ -3140,48 +3317,43 @@ function goToHistory() {
 }
 
 /* ════════════════════════════════════════════════════════════════
-   SHARE WALK — upload to Supabase and make visible to all devices
+   SHARE SHEET — says what becomes public before anything is shared
+   Resolves to true once the walk is shared, false if cancelled.
 ════════════════════════════════════════════════════════════════ */
-async function shareWalk(walk) {
-  const btn = document.getElementById('modal-share-btn');
-  if (btn) { btn.textContent = 'Uploading…'; btn.disabled = true; }
+function openShareSheet(walkId) {
+  const overlay = document.getElementById('share-overlay');
+  const input   = document.getElementById('share-username-input');
+  const errorEl = document.getElementById('share-error');
+  const confirm = document.getElementById('share-confirm-btn');
+  const cancel  = document.getElementById('share-cancel-btn');
 
-  try {
-    const photos = await dbGetLocalPhotosByWalkId(walk.id);
+  input.value = getUsername() || '';
+  errorEl.textContent = '';
+  confirm.textContent = 'Share Walk';
+  confirm.disabled = cancel.disabled = input.disabled = false;
+  overlay.classList.add('open');
 
-    // 1. Create walk row in Supabase (shared + visible)
-    const { error: walkErr } = await sb.from('walks').insert({
-      id:           walk.id,
-      device_id:    DEVICE_ID,
-      creator_name: getAlias(),
-      started_at:   walk.startTime,
-      ended_at:     walk.endTime,
-      duration:     walk.duration  || Math.round((new Date(walk.endTime) - new Date(walk.startTime)) / 1000),
-      distance:     walk.distance  || calcDistance(walk.route),
-      photo_count:  photos.length,
-      route:        walk.route,
-      is_shared:    true,
-      uploaded:     true,
-      name:         walk.name || null,
-      description:  walk.description || null
-    });
-    if (walkErr) throw walkErr;
-
-    // 2. Upload each photo
-    for (const photo of photos) {
-      await uploadPhoto({ ...photo });   // uploadPhoto reads photo.dataUrl + creates storage + DB row
-    }
-
-    // 3. Remove from local DB (now lives in Supabase)
-    await dbDeleteWalkAndPhotos(walk.id);
-
-    closeModal();
-    goToHistory();
-  } catch (err) {
-    console.error('Share walk failed:', err);
-    alert(`Failed to share walk: ${err.message || JSON.stringify(err)}`);
-    if (btn) { btn.textContent = 'Share Walk'; btn.disabled = false; }
-  }
+  return new Promise(resolve => {
+    const close = shared => { overlay.classList.remove('open'); resolve(shared); };
+    cancel.onclick  = () => close(false);
+    overlay.onclick = e => { if (e.target === overlay && !cancel.disabled) close(false); };
+    confirm.onclick = async () => {
+      const username = input.value.trim() || null;
+      confirm.textContent = 'Sharing…';
+      confirm.disabled = cancel.disabled = input.disabled = true;
+      errorEl.textContent = '';
+      try {
+        await publishWalk(walkId, username);
+        setUsername(username);
+        close(true);
+      } catch (err) {
+        console.error('Share failed:', err);
+        errorEl.textContent = "This walk isn't shared yet. Check your connection and try again.";
+        confirm.textContent = 'Try again';
+        confirm.disabled = cancel.disabled = input.disabled = false;
+      }
+    };
+  });
 }
 
 /* ════════════════════════════════════════════════════════════════
@@ -3190,7 +3362,7 @@ async function shareWalk(walk) {
    • iOS Safari: Web Share API (navigator.share with File objects)
      → native share sheet → "Save Image" → Camera Roll
    • Desktop / Android: <a download> fallback
-   Photos are fetched from Supabase Storage public URL.
+   Photos are fetched through short-lived storage links.
 ════════════════════════════════════════════════════════════════ */
 async function savePhotosToCameraRoll(walk) {
   const photos = await getPhotosByWalkId(walk.id);
@@ -3330,7 +3502,7 @@ function renderDetailTitle(walk) {
   const wrap = document.getElementById('detail-title-wrap');
   if (!wrap) return;
   wrap.innerHTML = `
-    <span class="detail-title" id="detail-title">${walk.name || formatDate(walk.startTime)}</span>
+    <span class="detail-title" id="detail-title">${escapeHtml(walk.name || formatDate(walk.startTime))}</span>
     <svg class="detail-title-pencil" width="12" height="12" viewBox="0 0 12 12" fill="none">
       <path d="M8.5 1.5l2 2-7.5 7.5H1V9L8.5 1.5z" stroke="#6B7280" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
     </svg>`;
@@ -3342,7 +3514,7 @@ function startDetailTitleEdit(walk) {
   const current = walk.name || '';
   wrap.innerHTML = `
     <input class="detail-title-input" id="detail-title-input"
-           value="${current.replace(/"/g, '&quot;')}"
+           value="${escapeHtml(current)}"
            placeholder="${formatDate(walk.startTime)}"
            maxlength="60" autocomplete="off">`;
   const input = document.getElementById('detail-title-input');
@@ -3352,11 +3524,13 @@ function startDetailTitleEdit(walk) {
   const commit = async () => {
     const newName = input.value.trim() || null;
     if (newName !== walk.name) {
+      const oldName = walk.name;
       walk.name = newName;
-      if (walk.isLocal) {
-        await dbPut('local_walks', walk).catch(console.error);
-      } else {
-        await updateWalk(walk.id, { name: newName }).catch(console.error);
+      try { await editWalk(walk.id, { name: newName }); }
+      catch (err) {
+        console.error('Rename failed:', err);
+        walk.name = oldName;
+        alert("The new name wasn't saved. Please try again.");
       }
     }
     renderDetailTitle(walk);
@@ -3441,43 +3615,15 @@ async function openDetail(walkId) {
         Share Walk
       </button>`;
     document.getElementById('detail-share-walk-btn').addEventListener('click', async () => {
-      const btn = document.getElementById('detail-share-walk-btn');
-      btn.textContent = 'Uploading…'; btn.disabled = true;
-      try {
-        const photos = await dbGetLocalPhotosByWalkId(walk.id);
-        const { error: walkErr } = await sb.from('walks').insert({
-          id:           walk.id,
-          device_id:    DEVICE_ID,
-          creator_name: getAlias(),
-          started_at:   walk.startTime,
-          ended_at:     walk.endTime,
-          duration:     walk.duration  || 0,
-          distance:     walk.distance  || calcDistance(walk.route),
-          photo_count:  photos.length,
-          route:        walk.route,
-          is_shared:    true,
-          uploaded:     true,
-          name:         walk.name || null,
-          description:  walk.description || null
-        });
-        if (walkErr) throw walkErr;
-        for (const photo of photos) await uploadPhoto({ ...photo });
-        await dbDeleteWalkAndPhotos(walk.id);
-        showScreen('screen-history');
-        renderHistory();
-      } catch (err) {
-        console.error('Share from detail failed:', err);
-        alert(`Failed to share: ${err.message || JSON.stringify(err)}`);
-        if (btn) { btn.textContent = 'Share Walk'; btn.disabled = false; }
-      }
+      if (await openShareSheet(walk.id)) openDetail(walk.id);
     });
-  } else if (walk.deviceId === DEVICE_ID) {
+  } else if (walk.isMine) {
     // Remote own walk — show share toggle
     shareArea.innerHTML = `
       <div class="detail-share-row">
         <div class="detail-share-text">
           <span class="detail-share-label">Share this walk</span>
-          <span class="detail-share-sub">Visible to other devices when on</span>
+          <span class="detail-share-sub">Anyone can see it when this is on</span>
         </div>
         <label class="share-toggle">
           <input type="checkbox" id="detail-share-toggle" ${walk.isShared ? 'checked' : ''}>
@@ -3486,12 +3632,18 @@ async function openDetail(walkId) {
       </div>`;
     document.getElementById('detail-share-toggle').addEventListener('change', async (e) => {
       const newVal = e.target.checked;
+      const toggle = e.target;
       try {
-        await updateWalkShared(walk.id, newVal);
+        if (newVal) {
+          if (!await openShareSheet(walk.id)) { toggle.checked = false; return; }
+        } else {
+          await unshareWalk(walk.id);
+        }
         walk.isShared = newVal;
       } catch(err) {
         console.error('Share toggle failed:', err);
-        e.target.checked = !newVal;
+        toggle.checked = !newVal;
+        alert('That change was not saved. Please try again.');
       }
     });
   } else {
@@ -3628,6 +3780,7 @@ async function openStory(walkId) {
   document.getElementById('story-info-date').textContent = formatDate(storyWalk.startTime);
   storyRenderInfoStats();
   document.getElementById('story-info-desc').value = storyWalk.description || '';
+  document.getElementById('story-info-desc').readOnly = !(storyWalk.isLocal || storyWalk.isMine);
 
   // Gallery (default scroll)
   storyRenderGallery('scroll');
@@ -4104,8 +4257,7 @@ document.getElementById('story-info-desc').addEventListener('blur', async functi
   const desc = this.value.trim() || null;
   if (desc !== storyWalk.description) {
     storyWalk.description = desc;
-    if (storyWalk.isLocal) await dbPut('local_walks', storyWalk).catch(console.error);
-    else await updateWalk(storyWalk.id, { description: desc }).catch(console.error);
+    await editWalk(storyWalk.id, { description: desc }).catch(console.error);
   }
 });
 
@@ -4376,25 +4528,54 @@ document.getElementById('start-walk-btn').addEventListener('click', startWalk);
   const saveBtn    = document.getElementById('device-id-alias-save-btn');
 
   btn.addEventListener('click', () => {
-    aliasInput.value = getAlias() || '';
+    aliasInput.value = getUsername() || '';
+    document.getElementById('old-walks-area').hidden = !OLD_DEVICE_ID;
     overlay.classList.add('open');
   });
 
   saveBtn.addEventListener('click', async () => {
     const name = aliasInput.value.trim() || null;
-    localStorage.setItem('user_alias', name || '');
+    saveBtn.disabled = true;
     try {
-      await sb.from('walks')
-        .update({ creator_name: name })
-        .eq('device_id', DEVICE_ID);
-    } catch(err) { console.error('Alias update failed:', err); }
-    saveBtn.textContent = '✓ Saved!';
-    saveBtn.classList.add('saved');
+      // Keep walks that are already shared in step with the new choice
+      if (await currentUserId()) {
+        const { error } = await sb.from('walks').update({ creator_name: name }).eq('is_shared', true);
+        if (error) throw error;
+      }
+      setUsername(name);
+      saveBtn.textContent = '✓ Saved!';
+      saveBtn.classList.add('saved');
+      renderHistory(); // refresh cards
+    } catch(err) {
+      console.error('Username update failed:', err);
+      saveBtn.textContent = 'Not saved. Try again';
+    }
+    saveBtn.disabled = false;
     setTimeout(() => {
-      saveBtn.textContent = 'Save name';
+      saveBtn.textContent = 'Save username';
       saveBtn.classList.remove('saved');
     }, 2000);
-    renderHistory(); // refresh cards
+  });
+
+  // Walks recorded before private identities have no proven owner, so the
+  // person running SightSpots approves each request by its code.
+  document.getElementById('old-walks-btn').addEventListener('click', async () => {
+    const text = document.getElementById('old-walks-text');
+    const btn  = document.getElementById('old-walks-btn');
+    btn.disabled = true;
+    try {
+      await ensureIdentity();
+      const { data: code, error } = await sb.rpc('request_old_walks', { old_device_id: OLD_DEVICE_ID });
+      if (error) throw error;
+      text.textContent = code === 'approved'
+        ? 'Your older walks are back in your list.'
+        : `Send this code to the person who runs SightSpots: ${code}`;
+      if (code === 'approved') renderHistory();
+    } catch (err) {
+      console.error('Older walks request failed:', err);
+      text.textContent = "That didn't work. Check your connection and try again.";
+    }
+    btn.disabled = false;
   });
 
   closeBtn.addEventListener('click', () => overlay.classList.remove('open'));
@@ -4424,8 +4605,9 @@ document.getElementById('geo-retry-btn').addEventListener('click', () => {
 ════════════════════════════════════════════════════════════════ */
 (async function init() {
   await initDB();
-  if (await recoverUnfinishedWalks()) return;
-  await renderHistory();
+  const resumed = await recoverUnfinishedWalks();
+  if (!resumed) await renderHistory();
+  await saveWaitingWalks();
 })();
 </script>
 </body>
