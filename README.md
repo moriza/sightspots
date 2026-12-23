@@ -12,21 +12,20 @@ I built it to document street art on foot, but it works for any walk worth remem
 
 1. Tap **Start Walk**. The app asks for location permission and starts drawing your route.
 2. Tap the **camera button** whenever you see something. Each photo is tagged with your GPS position and appears on the map as a round thumbnail.
-3. Tap **End Walk**. You get a summary: time, distance, and photo count.
-4. Open the walk from your history and **swipe through the story**. Tap the map icon to see the whole route with every photo pinned in place.
+3. Tap **End Walk**. You get a summary: time, distance, and photo count. Tap **Done** to keep the walk on your device, or **Share Walk** to upload it.
+4. Open a shared walk from your history and **swipe through the story**. Tap the map icon to see the whole route with every photo pinned in place.
 
 ## Features
 
 - **One-button start.** No setup, no account screens. Start Walk is the whole interface.
 - **Live route tracking.** A blue line grows as you move, with a pulsing dot at your current position and a running timer and distance (km and miles).
-- **Geotagged photo pins.** Photos land on the map where you took them. Photos taken close together are spread apart slightly so pins don't stack on top of each other.
+- **Geotagged photo pins.** Photos land on the map where you took them.
 - **Story replay.** Swipe through a walk's photos in order, then jump to the route map.
 - **Walk history.** Past walks listed newest first, each with date, duration, distance and photo count.
-- **Per-device walks.** Each browser gets its own device ID, so several people can use the same URL and see only their own walks.
+- **Local until shared.** New walks and photos stay in your browser until you tap Share Walk.
+- **Shared walks.** A shared walk, including its route and photos, appears in the history of everyone who opens the app. You can turn sharing off again from the walk's detail screen on the phone that recorded it.
+- **No accounts.** Each browser gets its own device ID, which is how the app knows which walks are yours.
 - **Desktop view.** On a laptop, walks show in a grid and open straight into the story.
-<!-- VERIFY: is the Google Photos upload from the original spec still in the shipped app? If yes, add:
-- **Google Photos backup (optional).** Send a walk's photos to a new Google Photos album named "SightSpots YYYY-MM-DD".
--->
 
 ## Built with
 
@@ -35,19 +34,19 @@ I built it to document street art on foot, but it works for any walk worth remem
 | App | Vanilla HTML, CSS and JavaScript, no framework and no build step |
 | Map | [Leaflet](https://leafletjs.com/) 1.9.4 with OpenStreetMap tiles |
 | Distance | Haversine formula (the standard way to measure distance between two GPS points on a sphere) |
-| Local storage | LocalStorage for walk data, IndexedDB for photos |
-| Sync and multi-device | [Supabase](https://supabase.com/) (hosted Postgres database and file storage) |
-| Font | Inter |
+| Local storage | IndexedDB for unshared walks and photos, LocalStorage for the device ID and display name |
+| Sharing | [Supabase](https://supabase.com/) (hosted Postgres database and file storage) |
+| Fonts | DM Sans and DM Mono |
 
-<!-- VERIFY: confirm the file layout. The original build was a single index.html with embedded CSS and JS. -->
+The whole app is one file, `index.html`, with its CSS and JavaScript inside. Icons and the logo are in `public/`.
 
 ## Run it locally
 
 No install step. The app is static files.
 
 ```bash
-git clone https://github.com/moriza/sightspot.git
-cd sightspot
+git clone https://github.com/moriza/sightspots.git
+cd sightspots
 python3 -m http.server 8000
 ```
 
@@ -60,38 +59,45 @@ Two things to know:
 
 ## Configuration
 
-<!-- VERIFY: replace with the real config names and Supabase table/bucket names from the code. -->
-
 Supabase connection details live in the config object at the top of the script:
 
 ```js
 const CONFIG = {
-  SUPABASE_URL: "https://YOUR-PROJECT.supabase.co",
-  SUPABASE_ANON_KEY: "YOUR_ANON_KEY"
+  SUPABASE_URL:      'https://YOUR-PROJECT.supabase.co',
+  SUPABASE_ANON_KEY: 'YOUR_ANON_KEY',
+  STORAGE_BUCKET:    'sightspots-photos'
 };
 ```
 
-The anon key is meant to be public, but your Supabase tables should use row-level security (rules that limit each row to its owner) so one device can't read another device's walks.
+To run your own copy, you need a Supabase project with a `walks` table, a `photos` table, and a public storage bucket with the name above.
+
+The anon key is meant to be public. The app only asks for your own walks and shared walks, but that is a filter in the browser, not a lock. Use row-level security (database rules that limit which rows each request can read or change) to enforce it.
 
 ## Data model
 
-Each walk is stored as:
+An unshared walk, stored in the browser:
 
 ```js
 {
-  id: "uuid",
-  startTime: "ISO date",
-  endTime: "ISO date",
-  route: [{ lat, lng, timestamp }, ...],
-  photoIds: ["uuid", ...]
+  id, name, startTime, endTime,
+  duration,      // seconds
+  distance,      // km
+  photo_count,
+  photoIds: ["uuid", ...],
+  route: [{ lat, lng, timestamp }, ...]
 }
 ```
 
-Each photo is stored as:
+An unshared photo, stored in the browser:
 
 ```js
 { id, walkId, lat, lng, timestamp, dataUrl }
 ```
+
+Sharing a walk copies it to Supabase and removes the local copy:
+
+- **`walks`**: `id`, `device_id`, `creator_name`, `name`, `description`, `started_at`, `ended_at`, `duration`, `distance`, `photo_count`, `route`, `is_shared`, `uploaded`
+- **`photos`**: `id`, `walk_id`, `lat`, `lng`, `taken_at`, `storage_path`, `url`
 
 ## Testing checklist
 
@@ -100,13 +106,12 @@ I test with friends using this list.
 **Core flow:** start a walk, take 2–3 photos, end it, check the summary, find it in history, swipe the story, open the route map.
 
 **Stress tests:**
-- Photos taken close together (pins should spread, not stack)
+- Photos taken close together
 - GPS turned off (should fail gracefully with a clear message)
-- App sent to the background mid-walk (should resume)
-- Weak or no network (photo upload should retry)
-- Page reloaded mid-walk (active walk should survive)
+- App sent to the background mid-walk
+- Weak or no network while sharing a walk (should show an error and let you try again)
 
-**Multi-device:** two people on the same URL each see only their own walks; deleting one doesn't affect the other.
+**Multi-device:** two people on the same URL each see their own walks plus shared ones. An unshared walk never shows up for the other person, on phone or desktop.
 
 **Edge cases:** a walk with zero photos; a long walk (20+ minutes).
 
@@ -115,6 +120,10 @@ I test with friends using this list.
 ## Known limits
 
 - Mobile browsers may pause GPS when the screen locks or the tab is in the background. Keep the app open in the foreground for the most accurate route.
+- Reloading the page mid-walk ends tracking, and the route so far is lost.
+- Story replay only works for shared walks.
+- Deleting only works for shared walks. An unshared walk stays in the browser.
+- Photos taken at the same spot stack on top of each other on the map.
 - Photos are stored as data URLs, so very long walks with many photos use a lot of browser storage.
 
 ## Background
