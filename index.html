@@ -1280,7 +1280,7 @@
   .leaflet-container { font-family: var(--font); }
 
   /* ─── Utility ───────────────────────────────────────────────────── */
-  .hidden { display: none !important; }
+  .hidden, .story-m-chip.hidden { display: none !important; }
   .sr-only {
     position: absolute; width: 1px; height: 1px;
     padding: 0; margin: -1px; overflow: hidden;
@@ -1920,6 +1920,41 @@
       background: #fff;
       color: #B91C1C;
     }
+    /* Walk detail: the story is the main action */
+    #detail-story-area { order: 1; }
+    #detail-share-area { order: 2; }
+    #detail-camera-roll-area { order: 3; }
+    #detail-share-area:empty, #detail-camera-roll-area:empty { display: none; }
+    .detail-story-btn, .detail-share-walk-btn, .detail-camera-roll-btn { min-height: 50px; font-size: 15px; border-radius: var(--radius); }
+    .detail-story-btn { background: #111; color: #fff; }
+    .detail-story-btn:active { background: #2a2a2a; }
+    .detail-story-btn svg [stroke] { stroke: #fff; }
+    .detail-story-btn svg [fill="#111"] { fill: #fff; }
+    .detail-share-walk-btn, .detail-camera-roll-btn { background: #fff; color: #111; border: 1.5px solid #D1D5DB; }
+    .detail-share-walk-btn:active, .detail-camera-roll-btn:active { background: var(--bg-soft); }
+    .detail-share-walk-btn svg [fill="white"] { fill: #111; }
+    .detail-share-walk-btn svg [stroke], .detail-camera-roll-btn svg [stroke] { stroke: #111; }
+    .detail-share-row  { border-top: none; margin-top: 0; padding: 4px 0; }
+    .detail-stat-val   { font-size: 17px; }
+    .detail-stat-lbl   { font-size: 11px; }
+
+    /* Story: nothing overlaps, and the map is pinched rather than tapped */
+    .story-m-chip { right: 88px; border-radius: 14px; }
+    .story-m-chip-title { font-size: 14px; }
+    .story-m-chip-loc, .story-m-mode-label { font-size: 12px; }
+    #story-map .leaflet-control-zoom { display: none; }
+    #story-m-minimap { top: 98px; width: 96px; height: 132px; }
+    .story-m-playback { height: calc(68px + var(--sab)); padding-bottom: var(--sab); }
+    .story-m-ctrl-btn, .story-m-speed-btn, .story-m-minimize-btn, .story-m-card-close { width: 44px; height: 44px; }
+    .story-m-speed-btn { font-size: 14px; }
+    .story-m-scrubber::-webkit-slider-thumb { width: 24px; height: 24px; }
+    .story-m-scrubber::-moz-range-thumb { width: 24px; height: 24px; }
+    .story-m-photo-card { bottom: calc(68px + var(--sab)); }
+    .story-m-photo-meta { bottom: calc(76px + var(--sab)); }
+    .story-m-photo-coords, .story-m-card-coords { font-size: 12px; }
+    .story-m-photo-coords { color: rgba(255,255,255,0.75); }
+    .story-m-play-pill  { bottom: calc(20px + var(--sab)); }
+    .story-m-nav-btn    { background: rgba(0,0,0,0.45); }
   /* ── end phone layout ── */
   }
 </style>
@@ -3516,7 +3551,11 @@ async function openDetail(walkId) {
     if (walk.route.length > 1) {
       const latLngs = walk.route.map(p => [p.lat, p.lng]);
       L.polyline(latLngs, { color: '#3B82F6', weight: 4, opacity: 0.85, lineJoin: 'round' }).addTo(detailMap);
-      detailMap.fitBounds(L.latLngBounds(latLngs), { padding: [60, 60] });
+      // Keep the route clear of the header and the footer
+      detailMap.fitBounds(L.latLngBounds(latLngs), {
+        paddingTopLeft:     [40, document.querySelector('.detail-header').offsetHeight + 32],
+        paddingBottomRight: [40, document.getElementById('detail-footer').offsetHeight + 32]
+      });
     } else if (walk.route.length === 1) {
       detailMap.setView([walk.route[0].lat, walk.route[0].lng], 16);
     } else {
@@ -3636,7 +3675,10 @@ async function openStory(walkId) {
     if (desktopEl) desktopEl.textContent = loc || formatDate(storyWalk.startTime);
     // Mobile chip — location line (title slot)
     const mLoc = document.getElementById('story-m-chip-title');
-    if (mLoc) mLoc.textContent = loc || '';
+    if (mLoc) {
+      mLoc.textContent = loc || formatDate(storyWalk.startTime);
+      if (!loc) document.getElementById('story-m-chip-loc').textContent = '';
+    }
   });
 }
 
@@ -4124,6 +4166,7 @@ function storyMInit() {
   if (bar)  { bar.classList.remove('minimized'); bar.style.transform = ''; }
   if (pill) pill.style.display = 'none';
 
+  document.getElementById('story-m-chip').classList.remove('hidden');
   storyMUpdateModeBtn();
   storyUpdatePlayIcon();
 }
@@ -4159,7 +4202,7 @@ function storyMSwitchMode(mode) {
   if (mode === 'photo') {
     overlay.classList.add('open');
     minimap.style.display = 'block';
-    if (chip) chip.style.display = 'none';
+    if (chip) chip.classList.add('hidden');
     // Dismiss any open photo card
     storyMDismissCard();
     // Init mini-map on first open
@@ -4174,7 +4217,7 @@ function storyMSwitchMode(mode) {
   } else {
     overlay.classList.remove('open');
     minimap.style.display = 'none';
-    if (chip) chip.style.display = 'flex';
+    if (chip) chip.classList.remove('hidden');
   }
 }
 
