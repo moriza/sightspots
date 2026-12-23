@@ -12,7 +12,7 @@ I built it to document street art on foot, but it works for any walk worth remem
 
 1. Tap **Start Walk**. The app asks for location permission and starts drawing your route.
 2. Tap the **camera button** whenever you see something. Each photo is tagged with your GPS position and appears on the map as a round thumbnail.
-3. Tap **End Walk**. You get a summary: time, distance, and photo count. Tap **Done** to keep the walk on your device, or **Share Walk** to upload it.
+3. Tap **End Walk**. You get a summary: time, distance, and photo count. Tap **Save Walk** to keep the walk on your device, **Share Walk** to upload it, or **Keep walking** if you are not finished.
 4. Open a walk from your history and **swipe through the story**. Tap the map icon to see the whole route with every photo pinned in place.
 
 ## Features

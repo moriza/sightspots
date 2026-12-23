@@ -710,6 +710,7 @@
   }
   .geo-error h3 { font-size: 18px; font-weight: 600; }
   .geo-error p { font-size: 14px; color: var(--text-md); line-height: 1.6; }
+  .geo-error .geo-exit-btn { background: none; color: var(--text-md); }
   .geo-error button {
     background: #111111;
     color: #fff;
@@ -1070,6 +1071,12 @@
     min-height: 52px;
     transition: background 0.12s, transform 0.1s;
   }
+  .modal-btn-text {
+    min-height: 44px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-md);
+  }
   .modal-btn-secondary:active { background: var(--bg-soft); transform: scale(0.98); }
 
 
@@ -1268,6 +1275,8 @@
     height: 100%;
     object-fit: cover;
   }
+  /* Leaflet resets marker image widths, which left a gap inside the circle */
+  .leaflet-container .leaflet-marker-pane .photo-pin-wrap img { width: 100%; }
   .leaflet-container { font-family: var(--font); }
 
   /* ─── Utility ───────────────────────────────────────────────────── */
@@ -1898,6 +1907,19 @@
     }
     .start-walk-btn:active { transform: none; }
     .walk-list-wrap  { padding-top: 14px; min-height: 0; }
+    /* Active walk: readable at arm's length */
+    .statsbar     { height: calc(68px + var(--sat)); padding: var(--sat) 20px 0; }
+    .statsbar-val { font-size: 22px; }
+    .statsbar-lbl { font-size: 11px; }
+    .walk-bottom-bar { bottom: calc(28px + var(--sab)); }
+    #end-walk-btn {
+      left: 16px;
+      height: 52px;
+      border-radius: 26px;
+      font-size: 15px;
+      background: #fff;
+      color: #B91C1C;
+    }
   /* ── end phone layout ── */
   }
 </style>
@@ -1995,9 +2017,10 @@
           <path d="M14 9v5M14 17.5v.5" stroke="#3B82F6" stroke-width="2" stroke-linecap="round"/>
         </svg>
       </div>
-      <h3>Location Access Needed</h3>
-      <p>SightSpots needs your location to track your walk. Please enable location permissions in your browser settings and try again.</p>
+      <h3 id="geo-error-title"></h3>
+      <p id="geo-error-msg"></p>
       <button id="geo-retry-btn">Try Again</button>
+      <button id="geo-exit-btn" class="geo-exit-btn">Back to walks</button>
     </div>
   </div>
 
@@ -2058,7 +2081,8 @@
   <div id="modal-overlay" class="modal-overlay">
     <div class="modal-sheet">
       <div class="modal-handle"></div>
-      <div class="modal-title">Walk Complete!</div>
+      <div class="modal-title">End this walk?</div>
+      <div class="modal-subtitle">Saved walks stay on this phone. Shared walks can be seen by everyone using SightSpots.</div>
       <div class="modal-name-wrap">
         <input type="text" id="modal-name-input" class="modal-name-input"
                placeholder="Name this walk… (optional)" maxlength="60" autocomplete="off">
@@ -2078,17 +2102,7 @@
         </div>
       </div>
       <div id="modal-actions-wrap">
-        <div class="modal-actions">
-          <button id="modal-camera-roll-btn" class="modal-btn-primary" style="gap:6px;display:flex;align-items:center;justify-content:center;">
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-              <rect x="1" y="4" width="14" height="10" rx="2" stroke="white" stroke-width="1.4"/>
-              <circle cx="8" cy="9" r="2.5" stroke="white" stroke-width="1.4"/>
-              <path d="M5.5 4l.75-1.5h3.5L10.5 4" stroke="white" stroke-width="1.4" stroke-linecap="round"/>
-            </svg>
-            Save to Camera Roll
-          </button>
-          <button id="modal-save-btn" class="modal-btn-secondary">Done</button>
-        </div>
+        <!-- populated by showEndModal() -->
       </div>
     </div>
   </div>
@@ -2863,7 +2877,7 @@ function trackWalk(walk, photos) {
         console.warn('Geolocation error:', err);
         // Without permission a reload should open history, not this error again
         if (err.code === err.PERMISSION_DENIED) localStorage.removeItem(ACTIVE_WALK_KEY);
-        showGeoError();
+        showGeoError(err.code === err.PERMISSION_DENIED);
       },
       { enableHighAccuracy: true, timeout: 15000, maximumAge: 5000 }
     );
@@ -2911,7 +2925,11 @@ function updateLocationDot(lat, lng) {
   locationMarker = L.marker([lat, lng], { icon, zIndexOffset: 1000 }).addTo(walkMap);
 }
 
-function showGeoError() {
+function showGeoError(denied = false) {
+  document.getElementById('geo-error-title').textContent = denied ? 'Location is turned off' : "Can't find your location";
+  document.getElementById('geo-error-msg').textContent = denied
+    ? 'SightSpots needs your location to track your walk. Allow it in your browser settings, then try again.'
+    : (walkRoute.length ? 'Your walk so far is saved. ' : '') + 'Move somewhere with a clearer view of the sky, then try again.';
   if (activeWatchId !== null) { navigator.geolocation.clearWatch(activeWatchId); activeWatchId = null; }
   if (activeTimer) { clearInterval(activeTimer); activeTimer = null; }
   if (walkMap) { walkMap.remove(); walkMap = null; }
@@ -3021,22 +3039,14 @@ function showEndModal() {
 
   // Reset name input
   const nameInput = document.getElementById('modal-name-input');
-  if (nameInput) { nameInput.value = ''; nameInput.focus(); }
+  if (nameInput) { nameInput.value = activeWalk.name || ''; }
 
   const actionsWrap = document.getElementById('modal-actions-wrap');
   actionsWrap.innerHTML = `
     <div class="modal-actions">
-      <button id="modal-share-btn" class="modal-btn-primary" style="gap:6px;display:flex;align-items:center;justify-content:center;">
-        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-          <circle cx="3"  cy="8"  r="2" fill="white"/>
-          <circle cx="13" cy="3"  r="2" fill="white"/>
-          <circle cx="13" cy="13" r="2" fill="white"/>
-          <line x1="3" y1="8" x2="13" y2="3"  stroke="white" stroke-width="1.4"/>
-          <line x1="3" y1="8" x2="13" y2="13" stroke="white" stroke-width="1.4"/>
-        </svg>
-        Share Walk
-      </button>
-      <button id="modal-save-btn" class="modal-btn-secondary">Done</button>
+      <button id="modal-save-btn" class="modal-btn-primary">Save Walk</button>
+      <button id="modal-share-btn" class="modal-btn-secondary">Share Walk</button>
+      <button id="modal-keep-btn" class="modal-btn-text">Keep walking</button>
     </div>`;
 
   // Helper: save any typed name then act
@@ -3050,7 +3060,10 @@ function showEndModal() {
     fn();
   };
 
+  document.getElementById('modal-keep-btn').addEventListener('click', closeModal);
+
   document.getElementById('modal-share-btn').addEventListener('click', async () => {
+    document.getElementById('modal-keep-btn').remove();  // tracking stops here
     await finalizeWalk();
     saveNameAndThen(() => shareWalk(activeWalk));
   });
@@ -4419,6 +4432,12 @@ document.getElementById('detail-back-btn').addEventListener('click', () => {
   currentDetailWalkId = null;
   showScreen('screen-history');
   renderHistory();
+});
+document.getElementById('geo-exit-btn').addEventListener('click', async () => {
+  const empty = walkRoute.length === 0 && walkPhotoIds.length === 0;
+  await finalizeWalk();
+  if (empty) await dbDeleteWalkAndPhotos(activeWalk.id);
+  goToHistory();
 });
 document.getElementById('geo-retry-btn').addEventListener('click', () => {
   // Pick the same walk up again so its route and photos aren't lost
