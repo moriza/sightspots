@@ -2509,6 +2509,12 @@ async function updateWalkShared(walkId, isShared) {
 }
 
 async function deleteWalk(walkId) {
+  // Unshared walks only exist on this device
+  if (await dbGet('local_walks', walkId)) {
+    await dbDeleteWalkAndPhotos(walkId);
+    return;
+  }
+
   // Clean up storage files first
   try {
     const { data: files } = await sb.storage.from(CONFIG.STORAGE_BUCKET).list(walkId);

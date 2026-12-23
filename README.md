@@ -123,7 +123,6 @@ I test with friends using this list.
 - Mobile browsers may pause GPS when the screen locks or the tab is in the background. Keep the app open in the foreground for the most accurate route.
 - Reloading the page mid-walk picks the walk up again, but the time the page was closed shows as a straight line. After six hours the walk is closed instead.
 - Story replay only works for shared walks.
-- Deleting only works for shared walks. An unshared walk stays in the browser.
 - Photos taken at the same spot stack on top of each other on the map.
 - Photos are stored as data URLs, so very long walks with many photos use a lot of browser storage.
 
