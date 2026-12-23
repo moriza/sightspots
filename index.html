@@ -1443,9 +1443,13 @@
     margin: 10px auto 0;
   }
   .story-m-card-img {
-    width: 100%; max-height: 260px;
+    width: 100%; height: min(260px, 30vh);
     object-fit: cover; display: block; margin-top: 8px;
   }
+  .story-m-card-img.loading, .story-m-photo-img.loading { opacity: 0; }
+  /* Playback is waiting for a photo to load */
+  .waiting .story-m-scrubber, .waiting #story-scrubber { animation: storyWaiting 1s ease-in-out infinite; }
+  @keyframes storyWaiting { 50% { opacity: 0.35; } }
   .story-m-card-footer {
     display: flex; align-items: center;
     justify-content: space-between;
@@ -2502,7 +2506,9 @@ let storyPhotos         = [];
 let storyMap            = null;
 let storyAnimPolyline   = null;
 let storyFullRoute      = [];
-let storyPhotoRouteIdxs = [];  // per photo: index of nearest route point
+let storyPhotoCues      = [];  // per photo: playback progress (0–1) at which it appears
+let storyPhotoLoads     = new Map(); // photos being fetched ahead of playback, by index
+let storyPhotoShownAt   = -Infinity; // frame time the last photo appeared in playback
 let storyPhotoMarkers   = [];  // Leaflet markers on story map
 let storyGalleryView    = 'scroll';
 let storyCarouselIdx    = 0;
@@ -2514,7 +2520,10 @@ let storyPlayElapsed    = 0;   // ms banked before current play segment
 let storyProgress       = 0;  // 0–1
 let storySpeed          = 1;  // 1 | 2 | 3
 let storyLastActivated  = -1;
-const STORY_DURATION_MS = 30000; // full walk compressed into 30s at 1×
+const STORY_DURATION_MS   = 30000; // full walk compressed into 30s at 1×
+const STORY_PHOTO_MIN_MS  = 1000;  // the route waits so each photo is up at least this long at 1×
+const STORY_PHOTO_WAIT_MS = 10000; // stop waiting for a photo that won't load
+const STORY_PHOTOS_AHEAD  = 3;     // photos to fetch before they are due
 
 /* Mobile story state */
 let storyMobileMode   = 'map';  // 'map' | 'photo'
@@ -2708,7 +2717,8 @@ async function deleteFromServer(walkId) {
 /* ─── Photos ──────────────────────────────────────────────────── */
 const DUPLICATE     = '23505';   // Postgres: this row already exists
 const PHOTO_LINK_S  = 60 * 60;   // photo links stop working after an hour
-const PHOTO_MAX_PX  = 4096;      // keeps a 12 MP phone photo at full size
+const PHOTO_MAX_PX  = 2048;      // sharp when enlarged on a phone, about a sixth of the camera file
+const PHOTO_QUALITY = 0.8;
 
 async function getPhotosByWalkId(walkId) {
   const { data, error } = await sb.from('visible_photos')
@@ -2729,8 +2739,8 @@ async function getPhotosByWalkId(walkId) {
   return photos;
 }
 
-// Redraw the photo so the file holds only the picture. Camera files can also
-// hold GPS position, time, phone model and serial numbers.
+// Redraw the photo smaller, so it loads fast and the file holds only the picture.
+// Camera files can also hold GPS position, time, phone model and serial numbers.
 async function cleanPhoto(dataUrl) {
   const img = new Image();
   img.src = dataUrl;
@@ -2739,8 +2749,10 @@ async function cleanPhoto(dataUrl) {
   const canvas = document.createElement('canvas');
   canvas.width  = Math.round(img.naturalWidth  * scale);
   canvas.height = Math.round(img.naturalHeight * scale);
-  canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-  const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.92));
+  const ctx = canvas.getContext('2d');
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+  const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', PHOTO_QUALITY));
   canvas.width = canvas.height = 0;        // free the memory now, phones have little
   if (!blob) throw new Error('This photo could not be prepared for upload.');
   return blob;
@@ -3740,7 +3752,9 @@ async function openStory(walkId) {
   if (!storyWalk) return;
 
   storyFullRoute         = storyWalk.route || [];
-  storyPhotoRouteIdxs    = storyPhotos.map(p => storyClosestRouteIdx(p.lat, p.lng));
+  storyPhotoCues         = storyFindPhotoCues();
+  storyPhotoLoads        = new Map();
+  storyPhotoShownAt      = -Infinity;
   storyPlaying           = false;
   storyPlayRAF           = null;
   storyPlayStartTime     = null;
@@ -3773,6 +3787,8 @@ async function openStory(walkId) {
 
   // Mobile init
   storyMInit();
+
+  storyLoadAhead(0);
 
   // Open overlay
   document.getElementById('story-overlay').classList.add('open');
@@ -3808,7 +3824,9 @@ function closeStory() {
   storyAnimPolyline = null;
   storyPhotoMarkers = [];
   storyPhotos       = [];
+  storyPhotoLoads   = new Map();
   storyPlaying      = false;
+  storySetWaiting(false);
   if (storyMCardTimer) { clearTimeout(storyMCardTimer); storyMCardTimer = null; }
   // Reset mobile UI
   document.getElementById('story-m-photo-card').classList.remove('open');
@@ -3829,7 +3847,12 @@ function storyInitMap() {
   if (storyFullRoute.length > 1) {
     const latLngs = storyFullRoute.map(p => [p.lat, p.lng]);
     L.polyline(latLngs, { color: '#D1D5DB', weight: 4, opacity: 0.7, lineJoin: 'round' }).addTo(storyMap);
-    storyMap.fitBounds(L.latLngBounds(latLngs), { padding: [70, 90] });
+    // On phones the photo card covers the lower part of the map, so fit the route above it
+    const covered = document.getElementById('story-m-photo-card').offsetHeight
+                  + document.getElementById('story-m-playback').offsetHeight;
+    storyMap.fitBounds(L.latLngBounds(latLngs), storyIsMobile()
+      ? { paddingTopLeft: [40, 100], paddingBottomRight: [40, covered + 16] }
+      : { padding: [70, 90] });
   } else if (storyFullRoute.length === 1) {
     storyMap.setView([storyFullRoute[0].lat, storyFullRoute[0].lng], 16);
   } else {
@@ -3992,16 +4015,15 @@ function storySetActivePhoto(idx, fromPlayback = false) {
 
   if (window.innerWidth < 900) {
     // ── Mobile ────────────────────────────────────────────────
+    // Highlight dot pin
+    document.querySelectorAll('.story-m-dot-pin.active').forEach(el => el.classList.remove('active', 'pulse'));
+    const nextPin = document.getElementById(`story-pin-${idx}`);
+    if (nextPin) {
+      nextPin.classList.remove('pulse');
+      void nextPin.offsetWidth;
+      nextPin.classList.add('active', 'pulse');
+    }
     if (storyMobileMode === 'map') {
-      // Highlight dot pin
-      const prevPin = document.getElementById(`story-pin-${prev}`);
-      if (prevPin) prevPin.classList.remove('active', 'pulse');
-      const nextPin = document.getElementById(`story-pin-${idx}`);
-      if (nextPin) {
-        nextPin.classList.remove('pulse');
-        void nextPin.offsetWidth;
-        nextPin.classList.add('active', 'pulse');
-      }
       // Show photo card during playback; manual taps handled in storyMShowCard directly
       if (fromPlayback) storyMShowCard(idx, true);
     } else {
@@ -4059,6 +4081,7 @@ function storyPlayPause() {
   if (storyPlayRAF) { cancelAnimationFrame(storyPlayRAF); storyPlayRAF = null; }
   storyPlayElapsed   = storyProgress * (STORY_DURATION_MS / storySpeed);
   storyPlayStartTime = null;
+  storySetWaiting(false);
   storyUpdatePlayIcon();
 }
 
@@ -4067,10 +4090,11 @@ function storyPlayRewind() {
   storyProgress      = 0;
   storyPlayElapsed   = 0;
   storyLastActivated = -1;
-  storyActivePhoto   = -1;
-  document.getElementById('story-scrubber').value = 0;
+  document.getElementById('story-scrubber').value   = 0;
+  document.getElementById('story-m-scrubber').value = 0;
   if (storyAnimPolyline) storyAnimPolyline.setLatLngs([]);
-  document.querySelectorAll('.story-photo-card.active').forEach(el => el.classList.remove('active'));
+  storyClearActivePhoto();
+  storyLoadAhead(0);
 }
 
 function storyPlaySkipEnd() {
@@ -4096,6 +4120,25 @@ function storyRAFLoop(ts) {
   const elapsed  = storyPlayElapsed + (ts - storyPlayStartTime);
   storyProgress  = Math.min(elapsed / (STORY_DURATION_MS / storySpeed), 1.0);
 
+  // Photo sync: when the route reaches a photo it waits there until that photo
+  // has loaded and the one before it has been up long enough to see
+  const next   = storyLastActivated + 1;
+  const atNext = next < storyPhotos.length && storyPhotoCues[next] <= storyProgress;
+  let waiting  = false;
+  if (atNext) {
+    storyProgress      = storyPhotoCues[next];
+    storyPlayElapsed   = storyProgress * (STORY_DURATION_MS / storySpeed);
+    storyPlayStartTime = ts;
+    waiting = !storyLoadPhoto(next).done;
+    if (!waiting && ts - storyPhotoShownAt >= STORY_PHOTO_MIN_MS / storySpeed) {
+      storySetActivePhoto(next, true);
+      storyLastActivated = next;
+      storyPhotoShownAt  = ts;
+      storyLoadAhead(next + 1);
+    }
+  }
+  storySetWaiting(waiting);
+
   // Sync both scrubbers
   const _prog = Math.round(storyProgress * 1000);
   document.getElementById('story-scrubber').value = _prog;
@@ -4108,18 +4151,7 @@ function storyRAFLoop(ts) {
     storyAnimPolyline.setLatLngs(storyFullRoute.slice(0, showPts).map(p => [p.lat, p.lng]));
   }
 
-  // Photo sync
-  if (storyFullRoute.length > 0 && storyPhotoRouteIdxs.length > 0) {
-    const routeIdx = Math.floor(storyProgress * (storyFullRoute.length - 1));
-    storyPhotoRouteIdxs.forEach((photoRouteIdx, photoIdx) => {
-      if (photoRouteIdx <= routeIdx && photoIdx > storyLastActivated) {
-        storySetActivePhoto(photoIdx, true);
-        storyLastActivated = photoIdx;
-      }
-    });
-  }
-
-  if (storyProgress < 1.0) {
+  if (storyProgress < 1.0 || atNext) {
     storyPlayRAF = requestAnimationFrame(storyRAFLoop);
   } else {
     storyPlaying = false;
@@ -4140,15 +4172,63 @@ function storyUpdatePlayIcon() {
 }
 
 /* ── Helpers ───────────────────────────────────────────────────── */
-function storyClosestRouteIdx(lat, lng) {
-  if (!storyFullRoute.length || lat == null || isNaN(lat)) return 0;
-  let bestIdx = 0, bestDist = Infinity;
-  storyFullRoute.forEach((pt, i) => {
-    if (pt.lat == null || isNaN(pt.lat)) return;
-    const d = haversine(pt.lat, pt.lng, lat, lng);
-    if (d < bestDist) { bestDist = d; bestIdx = i; }
+// When each photo appears, matched by the time it was taken. Matching by place
+// goes wrong when a street is walked twice or the photo has no position.
+// Without a timed route, photos are spread evenly.
+function storyFindPhotoCues() {
+  const times = storyFullRoute.map(p => new Date(p.timestamp).getTime());
+  const timed = times.length > 1 && !times.some(isNaN);
+  return storyPhotos.map((photo, i) => {
+    if (!timed) return (i + 1) / (storyPhotos.length + 1);
+    const taken = new Date(photo.timestamp).getTime();
+    let idx = 0;
+    while (idx + 1 < times.length && times[idx + 1] <= taken) idx++;
+    return idx / (times.length - 1);
   });
-  return bestIdx;
+}
+
+// Start fetching a photo, or return the fetch already under way
+function storyLoadPhoto(idx) {
+  let load = storyPhotoLoads.get(idx);
+  if (!load) {
+    load = { img: new Image(), done: false };
+    const finish = () => { load.done = true; };
+    load.img.onload = load.img.onerror = finish;
+    if (storyPhotos[idx].url) load.img.src = storyPhotos[idx].url;
+    else finish();
+    setTimeout(finish, STORY_PHOTO_WAIT_MS);
+    storyPhotoLoads.set(idx, load);
+  }
+  return load;
+}
+
+// Keep only the next few photos (and the one on screen) in memory
+function storyLoadAhead(from) {
+  const to = Math.min(from + STORY_PHOTOS_AHEAD, storyPhotos.length);
+  for (const idx of [...storyPhotoLoads.keys()]) {
+    if (idx < from - 1 || idx >= to) storyPhotoLoads.delete(idx);
+  }
+  for (let idx = from; idx < to; idx++) storyLoadPhoto(idx);
+}
+
+// Never leave the previous picture up under the next photo's caption
+function storySwapImage(img, url) {
+  img.onload = img.onerror = () => img.classList.remove('loading');
+  img.src = url || '';
+  img.classList.toggle('loading', !!url && !img.complete);
+}
+
+function storySetWaiting(waiting) {
+  document.getElementById('story-overlay').classList.toggle('waiting', waiting);
+}
+
+function storyClearActivePhoto() {
+  storyActivePhoto  = -1;
+  storyPhotoShownAt = -Infinity;
+  document.querySelectorAll('.story-photo-card.active').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.story-m-dot-pin').forEach(el => el.classList.remove('active', 'pulse'));
+  storyMDismissCard();
+  if (storyMobileMode === 'photo') storyMShowPhotoOverlay(0);
 }
 
 function storyFmtTime(isoStr) {
@@ -4197,26 +4277,16 @@ function storyHandleScrubber(value) {
     storyAnimPolyline.setLatLngs(storyFullRoute.slice(0, showPts).map(p => [p.lat, p.lng]));
   }
 
-  // Sync photo highlights
-  if (storyFullRoute.length > 0) {
-    const routeIdx = Math.floor(storyProgress * (storyFullRoute.length - 1));
-    document.querySelectorAll('.story-photo-card').forEach(el => el.classList.remove('active'));
-    document.querySelectorAll('.story-m-dot-pin').forEach(el => el.classList.remove('active', 'pulse'));
-    storyActivePhoto   = -1;
-    storyLastActivated = -1;
-    storyPhotoRouteIdxs.forEach((photoRouteIdx, photoIdx) => {
-      if (photoRouteIdx <= routeIdx) {
-        setStoryActivePhotoQuiet(photoIdx);
-        storyActivePhoto = photoIdx;
-      }
-    });
-    if (storyActivePhoto >= 0) {
-      const cardEl = document.getElementById(`story-photo-card-${storyActivePhoto}`);
-      if (cardEl) cardEl.classList.add('active');
-      const dotEl = document.getElementById(`story-pin-${storyActivePhoto}`);
-      if (dotEl) dotEl.classList.add('active');
-    }
+  // Show the photo for this point of the walk
+  storyLastActivated = storyPhotoCues.filter(cue => cue <= storyProgress).length - 1;
+  if (storyLastActivated < 0) {
+    storyClearActivePhoto();
+  } else if (storyLastActivated !== storyActivePhoto) {
+    document.querySelectorAll('.story-photo-card.active').forEach(el => el.classList.remove('active'));
+    storySetActivePhoto(storyLastActivated, true);
+    storyPhotoShownAt = -Infinity;
   }
+  storyLoadAhead(storyLastActivated + 1);
 
   if (wasPlaying) {
     storyPlaying = true;
@@ -4344,7 +4414,7 @@ function storyMShowCard(idx, autoDismiss = true) {
   if (!photo) return;
   if (storyMCardTimer) { clearTimeout(storyMCardTimer); storyMCardTimer = null; }
 
-  document.getElementById('story-m-card-img').src     = photo.url || '';
+  storySwapImage(document.getElementById('story-m-card-img'), photo.url);
   document.getElementById('story-m-card-time').textContent   = storyFmtTime(photo.timestamp);
   document.getElementById('story-m-card-coords').textContent = storyCoordStr(photo);
   document.getElementById('story-m-photo-card').classList.add('open');
@@ -4365,7 +4435,7 @@ function storyMShowPhotoOverlay(idx) {
   if (!photo) return;
   storyMPhotoIdx = idx;
 
-  document.getElementById('story-m-photo-img').src            = photo.url || '';
+  storySwapImage(document.getElementById('story-m-photo-img'), photo.url);
   document.getElementById('story-m-photo-time').textContent   = storyFmtTime(photo.timestamp);
   document.getElementById('story-m-photo-coords').textContent = storyCoordStr(photo);
 
