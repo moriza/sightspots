@@ -1238,7 +1238,7 @@
   .leaflet-container { font-family: var(--font); }
 
   /* ─── Utility ───────────────────────────────────────────────────── */
-  .hidden, .story-m-chip.hidden { display: none !important; }
+  .hidden, .story-m-mode-btn.hidden { display: none !important; }
   .sr-only {
     position: absolute; width: 1px; height: 1px;
     padding: 0; margin: -1px; overflow: hidden;
@@ -1352,67 +1352,89 @@
     min-height: 0;
   }
 
-  /* ── Mobile layout (< 900px): map fills full width ─────────── */
+  /* ── Mobile layout (< 900px): map on top, photo strip below ── */
   @media (max-width: 899px) {
     .story-mobile-msg       { display: none !important; }
     .story-desktop-layout   { display: flex !important; }
-    .story-left             { width: 100% !important; }
+    .story-left             { width: 100% !important; display: flex; flex-direction: column; }
+    .story-left #story-map  { position: relative; inset: auto; flex: 1; min-height: 0; }
     .story-right            { display: none !important; }
     .story-info-card        { display: none !important; }
     .story-playback-bar     { display: none !important; }
     /* reveal mobile-only elements */
-    .story-m-chip           { display: flex !important; }
+    .story-m-panel          { display: block !important; }
     .story-m-mode-btn       { display: flex !important; }
     .story-m-playback       { display: flex !important; }
-    .story-m-photo-card     { display: block !important; }
   }
 
   /* ── Mobile elements (hidden on desktop by default) ─────────── */
 
-  /* Info chip — top-left */
-  .story-m-chip {
+  /* Panel under the map: place name, then the photo strip. It must stay
+     unpositioned so the photo view can cover it. */
+  .story-m-panel {
     display: none;
-    position: absolute;
-    top: 12px; left: 12px; right: 64px;
-    background: rgba(255,255,255,0.94);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border-radius: 20px;
-    padding: 8px 14px;
-    flex-direction: column;
-    gap: 1px;
-    z-index: 20;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.12);
-    pointer-events: none;
+    flex-shrink: 0;
+    background: #fff;
+    border-top: 1px solid var(--border);
+    padding: 14px 0 calc(68px + var(--sab));   /* clears the playback bar */
   }
-  .story-m-chip-row   { display: flex; align-items: center; gap: 4px; }
-  .story-m-chip-title { font-size: 13px; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .story-m-chip-loc   { font-size: 11px; color: var(--text-lt); }
+  .story-m-panel-head { display: flex; align-items: center; gap: 12px; padding: 0 16px; }
+  .story-m-panel-text { flex: 1; min-width: 0; }
+  .story-m-panel-title {
+    font-size: 18px; font-weight: 700; line-height: 1.3; color: var(--text);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .story-m-panel-sub { font-size: 13px; line-height: 1.4; min-height: 1.4em; color: var(--text-lt); }
 
-  /* Push Leaflet zoom control below the info chip on mobile */
-  @media (max-width: 899px) {
-    #story-map .leaflet-top.leaflet-left { top: 68px; }
+  /* Photo strip — the photo at the current spot is larger than the rest */
+  .story-m-strip {
+    --focus-h: clamp(110px, 21vh, 180px);
+    height: calc(var(--focus-h) + 28px);
+    display: flex; align-items: center; gap: 10px;
+    padding: 0 16px;
+    overflow-x: auto; overflow-y: hidden;
+    scrollbar-width: none;
+  }
+  .story-m-strip::-webkit-scrollbar { display: none; }
+  .story-m-tile {
+    flex: none;
+    height: calc(var(--focus-h) * 0.5);
+    aspect-ratio: 5 / 6;
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: var(--border);
+    transition: height 0.4s cubic-bezier(0.32,0.72,0,1), box-shadow 0.4s;
+  }
+  .story-m-tile.active { height: var(--focus-h); box-shadow: var(--shadow-lg); }
+  .story-m-tile img { width: 100%; height: 100%; object-fit: cover; }
+  .story-m-tile img:not([src]) { visibility: hidden; }
+  @media (max-height: 500px) {
+    .story-m-panel { padding-top: 0; }
+    .story-m-panel-head { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .story-m-tile { transition: none; }
   }
 
-  /* Mode toggle — top-right */
+  /* Mode toggle — beside the place name, or top-right over the photo view */
   .story-m-mode-btn {
     display: none;
-    position: absolute;
-    top: 12px; right: 12px;
-    width: 64px;
-    height: auto;
-    min-height: 60px;
-    padding: 10px 8px 8px;
+    min-height: 48px;
+    padding: 6px 12px;
     border-radius: 14px;
     background: rgba(255,255,255,0.95);
     border: 1px solid var(--border);
-    box-shadow: 0 2px 10px rgba(0,0,0,0.12);
-    flex-direction: column;
     align-items: center; justify-content: center;
-    gap: 4px;
+    gap: 6px;
     cursor: pointer;
-    z-index: 20;
     flex-shrink: 0;
+  }
+  .story-m-mode-btn svg { width: 22px; height: 22px; }
+  .story-m-mode-btn.over-photo {
+    position: absolute;
+    top: 12px; right: 12px;
+    z-index: 20;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.12);
   }
   .story-m-mode-label {
     font-size: 10px;
@@ -1423,47 +1445,10 @@
     pointer-events: none;
   }
 
-  /* Photo card — slides up from bottom (map mode) */
-  .story-m-photo-card {
-    display: none;
-    position: absolute;
-    bottom: 64px; left: 0; right: 0;
-    background: #fff;
-    border-radius: 18px 18px 0 0;
-    box-shadow: 0 -4px 24px rgba(0,0,0,0.14);
-    transform: translateY(110%);
-    transition: transform 0.32s cubic-bezier(0.32,0.72,0,1);
-    z-index: 20;
-    overflow: hidden;
-  }
-  .story-m-photo-card.open { transform: translateY(0); }
-  .story-m-card-handle {
-    width: 36px; height: 4px;
-    background: var(--border); border-radius: 2px;
-    margin: 10px auto 0;
-  }
-  .story-m-card-img {
-    width: 100%; height: min(260px, 30vh);
-    object-fit: cover; display: block; margin-top: 8px;
-  }
-  .story-m-card-img.loading, .story-m-photo-img.loading { opacity: 0; }
+  .story-m-photo-img.loading { opacity: 0; }
   /* Playback is waiting for a photo to load */
   .waiting .story-m-scrubber, .waiting #story-scrubber { animation: storyWaiting 1s ease-in-out infinite; }
   @keyframes storyWaiting { 50% { opacity: 0.35; } }
-  .story-m-card-footer {
-    display: flex; align-items: center;
-    justify-content: space-between;
-    padding: 10px 16px 16px;
-  }
-  .story-m-card-time   { font-size: 13px; font-weight: 600; color: var(--text); }
-  .story-m-card-coords { font-size: 11px; color: var(--text-lt); font-family: var(--mono); margin-top: 2px; }
-  .story-m-card-close {
-    width: 32px; height: 32px; border-radius: 50%;
-    background: var(--bg-soft); border: 1px solid var(--border);
-    display: flex; align-items: center; justify-content: center;
-    font-size: 14px; color: var(--text-md); cursor: pointer;
-    flex-shrink: 0;
-  }
 
   /* Photo overlay — full screen (photo mode) */
   .story-m-photo-overlay {
@@ -1901,19 +1886,16 @@
     .detail-stat-lbl   { font-size: 11px; }
 
     /* Story: nothing overlaps, and the map is pinched rather than tapped */
-    .story-m-chip { right: 88px; border-radius: 14px; }
-    .story-m-chip-title { font-size: 14px; }
-    .story-m-chip-loc, .story-m-mode-label { font-size: 12px; }
+    .story-m-mode-label { font-size: 12px; }
     #story-map .leaflet-control-zoom { display: none; }
-    #story-m-minimap { top: 98px; width: 96px; height: 132px; }
+    #story-m-minimap { top: 72px; width: 96px; height: 132px; }
     .story-m-playback { height: calc(68px + var(--sab)); padding-bottom: var(--sab); }
-    .story-m-ctrl-btn, .story-m-speed-btn, .story-m-minimize-btn, .story-m-card-close { width: 44px; height: 44px; }
+    .story-m-ctrl-btn, .story-m-speed-btn, .story-m-minimize-btn { width: 44px; height: 44px; }
     .story-m-speed-btn { font-size: 14px; }
     .story-m-scrubber::-webkit-slider-thumb { width: 24px; height: 24px; }
     .story-m-scrubber::-moz-range-thumb { width: 24px; height: 24px; }
-    .story-m-photo-card { bottom: calc(68px + var(--sab)); }
     .story-m-photo-meta { bottom: calc(76px + var(--sab)); }
-    .story-m-photo-coords, .story-m-card-coords { font-size: 12px; }
+    .story-m-photo-coords { font-size: 12px; }
     .story-m-photo-coords { color: rgba(255,255,255,0.75); }
     .story-m-play-pill  { bottom: calc(20px + var(--sab)); }
     .story-m-nav-btn    { background: rgba(0,0,0,0.45); }
@@ -2205,35 +2187,17 @@
 
       <!-- ═══ MOBILE-ONLY ELEMENTS (hidden on desktop) ═══════════ -->
 
-      <!-- Info chip -->
-      <div class="story-m-chip" id="story-m-chip">
-        <div class="story-m-chip-row">
-          <svg width="12" height="12" viewBox="0 0 100 100" fill="currentColor" style="opacity:0.45;flex-shrink:0">
-            <path d="m60 66c0 3.7695 2.1211 7.2188 5.4805 8.9219 3.3633 1.7031 7.3984 1.3711 10.438-0.85938 3.0352-2.2305 4.5625-5.9805 3.9492-9.6992-0.61719-3.7148-3.2734-6.7734-6.8672-7.9023v-19.301c-0.015625-4.8555-3.4688-9.0234-8.2383-9.9414s-9.5234 1.668-11.34 6.1719l-12.422 31c-0.75781 1.8203-2.6914 2.8594-4.625 2.4844-1.9375-0.37109-3.3477-2.0547-3.375-4.0234v-19.312c4.7109-1.4805 7.6328-6.1758 6.8828-11.055-0.74609-4.8828-4.9453-8.4844-9.8828-8.4844s-9.1367 3.6016-9.8828 8.4844c-0.75 4.8789 2.1719 9.5742 6.8828 11.055v19.301c0.015625 4.8555 3.4688 9.0234 8.2383 9.9414s9.5234-1.668 11.34-6.1719l12.398-31h0.003907c0.75781-1.8203 2.6914-2.8594 4.625-2.4844 1.9375 0.37109 3.3477 2.0547 3.375 4.0234v19.312c-4.1602 1.3164-6.9844 5.1758-6.9805 9.5391zm-30-36c1.6172 0 3.0781 0.97266 3.6953 2.4688 0.62109 1.4961 0.27734 3.2148-0.86719 4.3594s-2.8633 1.4883-4.3594 0.86719c-1.4961-0.61719-2.4688-2.0781-2.4688-3.6953 0-2.2109 1.7891-4 4-4zm40 40c-1.6172 0-3.0781-0.97266-3.6953-2.4688-0.62109-1.4961-0.27734-3.2148 0.86719-4.3594s2.8633-1.4883 4.3594-0.86719c1.4961 0.61719 2.4688 2.0781 2.4688 3.6953 0 1.0625-0.42188 2.0781-1.1719 2.8281s-1.7656 1.1719-2.8281 1.1719z"/>
-          </svg>
-          <span class="story-m-chip-title" id="story-m-chip-title">Locating…</span>
-        </div>
-        <span class="story-m-chip-loc" id="story-m-chip-loc"></span>
-      </div>
-
-      <!-- Mode toggle: map ↔ photo -->
-      <button class="story-m-mode-btn" id="story-m-mode-btn" title="Switch to Photo mode">
-        <svg width="20" height="20" viewBox="0 0 100 100" fill="#111">
-          <path d="m89.5 26.602h-12.398l-2.1992-12.5c-0.39844-2.1016-1.5-4-3.3008-5.1992-1.8008-1.1992-3.8984-1.6992-6-1.3008l-56.402 9.8984c-4.3984 0.80078-7.3008 4.8984-6.5 9.3008l8.6992 49.102c0.39844 2.1016 1.6016 3.8984 3.3008 5.1992 1.3984 1 2.8984 1.5 4.6016 1.5 0.5 0 1 0 1.3984-0.10156l3.5-0.60156v2.6992c0 4.3984 3.6016 8 8 8h57.301c4.3984 0 8-3.6016 8-8v-49.898c0-4.5-3.6016-8.0977-8-8.0977zm-4.6016 17.199c0 2.8008-2.1992 5-5 5-2.8008 0-5-2.1992-5-5s2.1992-5 5-5c2.7031 0 5 2.3008 5 5zm-65.5 32.098c-0.5 0.10156-0.89844-0.10156-1-0.19922-0.19922-0.10156-0.5-0.39844-0.60156-0.89844l-8.5977-49.102c-0.10156-0.80078 0.39844-1.5 1.1016-1.6016l56.398-10h0.19922c0.39844 0 0.69922 0.19922 0.80078 0.30078 0.19922 0.10156 0.5 0.39844 0.60156 0.89844l2 11.398-38.102 0.003907c-4.3984 0-8 3.6016-8 8v40.398zm70.102 10h-57.301c-0.80078 0-1.3984-0.60156-1.3984-1.3984v-13.602l18.699-21.5c0.5-0.60156 1.3984-0.60156 1.8984 0l11.602 13.203c0.19922 0.19922 0.30078 0.5 0.19922 0.80078l-1.5 6.8008c-0.10156 0.5 0.5 0.80078 0.80078 0.39844l11.602-12.699c0.39844-0.39844 1-0.39844 1.3008 0l15.398 16.898v9.6992c0 0.80078-0.60156 1.3984-1.3008 1.3984z"/>
-        </svg>
-      </button>
-
-      <!-- Photo card (map mode — slides up from bottom) -->
-      <div class="story-m-photo-card" id="story-m-photo-card">
-        <div class="story-m-card-handle"></div>
-        <img class="story-m-card-img" id="story-m-card-img" src="" alt="">
-        <div class="story-m-card-footer">
-          <div>
-            <div class="story-m-card-time"   id="story-m-card-time"></div>
-            <div class="story-m-card-coords" id="story-m-card-coords"></div>
+      <!-- Under the map: place name, photo strip -->
+      <div class="story-m-panel">
+        <div class="story-m-panel-head">
+          <div class="story-m-panel-text">
+            <div class="story-m-panel-title" id="story-m-title">Locating…</div>
+            <div class="story-m-panel-sub" id="story-m-sub"></div>
           </div>
-          <button class="story-m-card-close" id="story-m-card-close">✕</button>
+          <!-- Mode toggle: map ↔ photo (filled in by storyMUpdateModeBtn) -->
+          <button class="story-m-mode-btn" id="story-m-mode-btn"></button>
         </div>
+        <div class="story-m-strip" id="story-m-strip"></div>
       </div>
 
       <!-- Photo overlay (photo mode — full screen) -->
@@ -2524,13 +2488,15 @@ let storyLastActivated  = -1;
 const STORY_DURATION_MS   = 30000; // full walk compressed into 30s at 1×
 const STORY_PHOTO_MIN_MS  = 1000;  // the route waits so each photo is up at least this long at 1×
 const STORY_PHOTO_WAIT_MS = 10000; // stop waiting for a photo that won't load
+const STORY_STRIP_MS      = 450;   // strip scroll, a little longer than the tile's CSS growth
 const STORY_PHOTOS_AHEAD  = 3;     // photos to fetch before they are due
 
 /* Mobile story state */
 let storyMobileMode   = 'map';  // 'map' | 'photo'
 let storyMiniMap      = null;
 let storyMiniDots     = [];
-let storyMCardTimer   = null;
+let storyMStripRAF    = null;  // strip scroll under way
+let storyMStripWatch  = null;  // loads strip photos as they come near
 let storyMPhotoIdx    = 0;
 let storyMPlaybarMin  = false;
 let storyMTouchX      = null;
@@ -3809,12 +3775,9 @@ async function openStory(walkId) {
   storyReverseGeocode(storyWalk).then(loc => {
     const desktopEl = document.getElementById('story-info-location');
     if (desktopEl) desktopEl.textContent = loc || formatDate(storyWalk.startTime);
-    // Mobile chip — location line (title slot)
-    const mLoc = document.getElementById('story-m-chip-title');
-    if (mLoc) {
-      mLoc.textContent = loc || formatDate(storyWalk.startTime);
-      if (!loc) document.getElementById('story-m-chip-loc').textContent = '';
-    }
+    // Mobile panel title
+    document.getElementById('story-m-title').textContent = loc || formatDate(storyWalk.startTime);
+    storyMUpdateSub();
   });
 }
 
@@ -3829,9 +3792,8 @@ function closeStory() {
   storyPhotoLoads   = new Map();
   storyPlaying      = false;
   storySetWaiting(false);
-  if (storyMCardTimer) { clearTimeout(storyMCardTimer); storyMCardTimer = null; }
   // Reset mobile UI
-  document.getElementById('story-m-photo-card').classList.remove('open');
+  storyMClearStrip();
   document.getElementById('story-m-photo-overlay').classList.remove('open');
   document.getElementById('story-m-minimap').style.display = 'none';
   document.getElementById('story-overlay').classList.remove('open');
@@ -3849,12 +3811,7 @@ function storyInitMap() {
   if (storyFullRoute.length > 1) {
     const latLngs = storyFullRoute.map(p => [p.lat, p.lng]);
     L.polyline(latLngs, { color: '#D1D5DB', weight: 4, opacity: 0.7, lineJoin: 'round' }).addTo(storyMap);
-    // On phones the photo card covers the lower part of the map, so fit the route above it
-    const covered = document.getElementById('story-m-photo-card').offsetHeight
-                  + document.getElementById('story-m-playback').offsetHeight;
-    storyMap.fitBounds(L.latLngBounds(latLngs), storyIsMobile()
-      ? { paddingTopLeft: [40, 100], paddingBottomRight: [40, covered + 16] }
-      : { padding: [70, 90] });
+    storyMap.fitBounds(L.latLngBounds(latLngs), { padding: storyIsMobile() ? [36, 36] : [70, 90] });
   } else if (storyFullRoute.length === 1) {
     storyMap.setView([storyFullRoute[0].lat, storyFullRoute[0].lng], 16);
   } else {
@@ -3886,9 +3843,7 @@ function storyInitMap() {
     const marker = L.marker([pinLat, pinLng], { icon, zIndexOffset: 500 }).addTo(storyMap);
     marker.on('click', () => {
       if (isMobile) {
-        storyMPhotoIdx = idx;
-        storySetActivePhoto(idx);
-        storyMShowCard(idx, false);
+        storyMGoToPhoto(idx);
       } else {
         storySetActivePhoto(idx);
         if (storyGalleryView === 'carousel') {
@@ -4025,14 +3980,9 @@ function storySetActivePhoto(idx, fromPlayback = false) {
       void nextPin.offsetWidth;
       nextPin.classList.add('active', 'pulse');
     }
-    if (storyMobileMode === 'map') {
-      // Show photo card during playback; manual taps handled in storyMShowCard directly
-      if (fromPlayback) storyMShowCard(idx, true);
-    } else {
-      // Photo mode: update full-screen photo + mini-map dot
-      storyMPhotoIdx = idx;
-      storyMShowPhotoOverlay(idx);
-    }
+    storyMFocusTile(idx);
+    // Photo mode: update full-screen photo + mini-map dot
+    if (storyMobileMode === 'photo') storyMShowPhotoOverlay(idx);
     return;
   }
 
@@ -4229,7 +4179,7 @@ function storyClearActivePhoto() {
   storyPhotoShownAt = -Infinity;
   document.querySelectorAll('.story-photo-card.active').forEach(el => el.classList.remove('active'));
   document.querySelectorAll('.story-m-dot-pin').forEach(el => el.classList.remove('active', 'pulse'));
-  storyMDismissCard();
+  storyMFocusTile(-1);
   if (storyMobileMode === 'photo') storyMShowPhotoOverlay(0);
 }
 
@@ -4261,14 +4211,21 @@ document.getElementById('story-speed-btn').addEventListener('click', function() 
 
 // Shared scrubber handler (called by both desktop + mobile scrubbers)
 function storyHandleScrubber(value) {
+  const progress = parseInt(value) / 1000;
+  storySeek(progress, storyPhotoCues.filter(cue => cue <= progress).length - 1);
+}
+
+// Move the walk to a point, with the photo that belongs there (-1 for none yet)
+function storySeek(progress, photoIdx) {
   const wasPlaying = storyPlaying;
   if (wasPlaying) { cancelAnimationFrame(storyPlayRAF); storyPlayRAF = null; }
 
-  storyProgress      = parseInt(value) / 1000;
+  storyProgress      = progress;
   storyPlayElapsed   = storyProgress * (STORY_DURATION_MS / storySpeed);
   storyPlayStartTime = null;
 
   // Sync both scrubber UI values
+  const value = Math.round(progress * 1000);
   document.getElementById('story-scrubber').value = value;
   const ms = document.getElementById('story-m-scrubber');
   if (ms) ms.value = value;
@@ -4280,13 +4237,13 @@ function storyHandleScrubber(value) {
   }
 
   // Show the photo for this point of the walk
-  storyLastActivated = storyPhotoCues.filter(cue => cue <= storyProgress).length - 1;
+  storyLastActivated = photoIdx;
   if (storyLastActivated < 0) {
     storyClearActivePhoto();
   } else if (storyLastActivated !== storyActivePhoto) {
     document.querySelectorAll('.story-photo-card.active').forEach(el => el.classList.remove('active'));
     storySetActivePhoto(storyLastActivated, true);
-    storyPhotoShownAt = -Infinity;
+    storyPhotoShownAt = performance.now();
   }
   storyLoadAhead(storyLastActivated + 1);
 
@@ -4332,11 +4289,8 @@ function storyMInit() {
   storyMTouchX     = null;
   storyMTouchY     = null;
 
-  // Populate chip: location (filled by geocode) + date
-  const titleEl = document.getElementById('story-m-chip-title');
-  if (titleEl) titleEl.textContent = 'Locating…';
-  const locEl = document.getElementById('story-m-chip-loc');
-  if (locEl)   locEl.textContent = formatDate(storyWalk.startTime);
+  document.getElementById('story-m-title').textContent = 'Locating…';
+  storyMRenderStrip();
 
   // Reset controls
   const mScrubber = document.getElementById('story-m-scrubber');
@@ -4344,8 +4298,7 @@ function storyMInit() {
   const mSpeed = document.getElementById('story-m-speed-btn');
   if (mSpeed) mSpeed.textContent = '1×';
 
-  // Reset photo card + overlay
-  document.getElementById('story-m-photo-card').classList.remove('open');
+  // Reset photo overlay
   document.getElementById('story-m-photo-overlay').classList.remove('open');
   document.getElementById('story-m-minimap').style.display = 'none';
 
@@ -4354,8 +4307,8 @@ function storyMInit() {
   const pill = document.getElementById('story-m-play-pill');
   if (bar)  { bar.classList.remove('minimized'); bar.style.transform = ''; }
   if (pill) pill.style.display = 'none';
+  document.getElementById('story-m-minimize-btn').classList.add('hidden');
 
-  document.getElementById('story-m-chip').classList.remove('hidden');
   storyMUpdateModeBtn();
   storyUpdatePlayIcon();
 }
@@ -4364,36 +4317,36 @@ function storyMInit() {
 function storyMUpdateModeBtn() {
   const btn = document.getElementById('story-m-mode-btn');
   if (!btn) return;
+  btn.classList.toggle('hidden', storyPhotos.length === 0);
+  btn.classList.toggle('over-photo', storyMobileMode === 'photo');
   if (storyMobileMode === 'map') {
     btn.title = 'Switch to Photo mode';
     btn.innerHTML = `
       <svg width="28" height="28" viewBox="0 0 100 100" fill="#111">
         <path d="m89.5 26.602h-12.398l-2.1992-12.5c-0.39844-2.1016-1.5-4-3.3008-5.1992-1.8008-1.1992-3.8984-1.6992-6-1.3008l-56.402 9.8984c-4.3984 0.80078-7.3008 4.8984-6.5 9.3008l8.6992 49.102c0.39844 2.1016 1.6016 3.8984 3.3008 5.1992 1.3984 1 2.8984 1.5 4.6016 1.5 0.5 0 1 0 1.3984-0.10156l3.5-0.60156v2.6992c0 4.3984 3.6016 8 8 8h57.301c4.3984 0 8-3.6016 8-8v-49.898c0-4.5-3.6016-8.0977-8-8.0977zm-4.6016 17.199c0 2.8008-2.1992 5-5 5-2.8008 0-5-2.1992-5-5s2.1992-5 5-5c2.7031 0 5 2.3008 5 5zm-65.5 32.098c-0.5 0.10156-0.89844-0.10156-1-0.19922-0.19922-0.10156-0.5-0.39844-0.60156-0.89844l-8.5977-49.102c-0.10156-0.80078 0.39844-1.5 1.1016-1.6016l56.398-10h0.19922c0.39844 0 0.69922 0.19922 0.80078 0.30078 0.19922 0.10156 0.5 0.39844 0.60156 0.89844l2 11.398-38.102 0.003907c-4.3984 0-8 3.6016-8 8v40.398zm70.102 10h-57.301c-0.80078 0-1.3984-0.60156-1.3984-1.3984v-13.602l18.699-21.5c0.5-0.60156 1.3984-0.60156 1.8984 0l11.602 13.203c0.19922 0.19922 0.30078 0.5 0.19922 0.80078l-1.5 6.8008c-0.10156 0.5 0.5 0.80078 0.80078 0.39844l11.602-12.699c0.39844-0.39844 1-0.39844 1.3008 0l15.398 16.898v9.6992c0 0.80078-0.60156 1.3984-1.3008 1.3984z"/>
       </svg>
-      <span class="story-m-mode-label">Photo<br>view</span>`;
+      <span class="story-m-mode-label">Photo view</span>`;
   } else {
     btn.title = 'Back to Map';
     btn.innerHTML = `
       <svg width="30" height="30" viewBox="0 0 100 100" fill="#111">
         <path d="m60 66c0 3.7695 2.1211 7.2188 5.4805 8.9219 3.3633 1.7031 7.3984 1.3711 10.438-0.85938 3.0352-2.2305 4.5625-5.9805 3.9492-9.6992-0.61719-3.7148-3.2734-6.7734-6.8672-7.9023v-19.301c-0.015625-4.8555-3.4688-9.0234-8.2383-9.9414s-9.5234 1.668-11.34 6.1719l-12.422 31c-0.75781 1.8203-2.6914 2.8594-4.625 2.4844-1.9375-0.37109-3.3477-2.0547-3.375-4.0234v-19.312c4.7109-1.4805 7.6328-6.1758 6.8828-11.055-0.74609-4.8828-4.9453-8.4844-9.8828-8.4844s-9.1367 3.6016-9.8828 8.4844c-0.75 4.8789 2.1719 9.5742 6.8828 11.055v19.301c0.015625 4.8555 3.4688 9.0234 8.2383 9.9414s9.5234-1.668 11.34-6.1719l12.398-31h0.003907c0.75781-1.8203 2.6914-2.8594 4.625-2.4844 1.9375 0.37109 3.3477 2.0547 3.375 4.0234v19.312c-4.1602 1.3164-6.9844 5.1758-6.9805 9.5391zm-30-36c1.6172 0 3.0781 0.97266 3.6953 2.4688 0.62109 1.4961 0.27734 3.2148-0.86719 4.3594s-2.8633 1.4883-4.3594 0.86719c-1.4961-0.61719-2.4688-2.0781-2.4688-3.6953 0-2.2109 1.7891-4 4-4zm40 40c-1.6172 0-3.0781-0.97266-3.6953-2.4688-0.62109-1.4961-0.27734-3.2148 0.86719-4.3594s2.8633-1.4883 4.3594-0.86719c1.4961 0.61719 2.4688 2.0781 2.4688 3.6953 0 1.0625-0.42188 2.0781-1.1719 2.8281s-1.7656 1.1719-2.8281 1.1719z"/>
       </svg>
-      <span class="story-m-mode-label">Map<br>view</span>`;
+      <span class="story-m-mode-label">Map view</span>`;
   }
 }
 
 function storyMSwitchMode(mode) {
   storyMobileMode = mode;
   storyMUpdateModeBtn();
+  document.getElementById('story-m-minimize-btn').classList.toggle('hidden', mode === 'map');
   const overlay = document.getElementById('story-m-photo-overlay');
   const minimap = document.getElementById('story-m-minimap');
-  const chip    = document.getElementById('story-m-chip');
 
   if (mode === 'photo') {
+    storyMPhotoIdx = Math.max(0, storyActivePhoto);
     overlay.classList.add('open');
     minimap.style.display = 'block';
-    if (chip) chip.classList.add('hidden');
-    // Dismiss any open photo card
-    storyMDismissCard();
     // Init mini-map on first open
     if (!storyMiniMap) {
       requestAnimationFrame(() => {
@@ -4406,29 +4359,92 @@ function storyMSwitchMode(mode) {
   } else {
     overlay.classList.remove('open');
     minimap.style.display = 'none';
-    if (chip) chip.classList.remove('hidden');
+    // Only the photo view can hide the playback bar; the panel has room for it
+    if (storyMPlaybarMin) storyMTogglePlaybar();
   }
 }
 
-/* ── Photo card (map mode) ─────────────────────────────────────── */
-function storyMShowCard(idx, autoDismiss = true) {
-  const photo = storyPhotos[idx];
-  if (!photo) return;
-  if (storyMCardTimer) { clearTimeout(storyMCardTimer); storyMCardTimer = null; }
-
-  storySwapImage(document.getElementById('story-m-card-img'), photo.url);
-  document.getElementById('story-m-card-time').textContent   = storyFmtTime(photo.timestamp);
-  document.getElementById('story-m-card-coords').textContent = storyCoordStr(photo);
-  document.getElementById('story-m-photo-card').classList.add('open');
-
-  if (autoDismiss) {
-    storyMCardTimer = setTimeout(() => storyMDismissCard(), 4000);
-  }
+/* ── Photo strip (map mode) ────────────────────────────────────── */
+function storyMClearStrip() {
+  if (storyMStripRAF)   { cancelAnimationFrame(storyMStripRAF); storyMStripRAF = null; }
+  if (storyMStripWatch) { storyMStripWatch.disconnect(); storyMStripWatch = null; }
+  document.getElementById('story-m-strip').innerHTML = '';
 }
 
-function storyMDismissCard() {
-  if (storyMCardTimer) { clearTimeout(storyMCardTimer); storyMCardTimer = null; }
-  document.getElementById('story-m-photo-card').classList.remove('open');
+function storyMRenderStrip() {
+  storyMClearStrip();
+  const strip = document.getElementById('story-m-strip');
+  strip.classList.toggle('hidden', storyPhotos.length === 0);
+  strip.scrollLeft = 0;
+
+  // Hold only the photos in or near view: a long walk's worth of full-size
+  // pictures is more than a phone can keep in memory
+  storyMStripWatch = new IntersectionObserver(entries => {
+    for (const { target, isIntersecting } of entries) {
+      const img = target.firstChild;
+      const url = storyPhotos[target.dataset.idx]?.url;
+      if (!isIntersecting) img.removeAttribute('src');
+      else if (url && !img.hasAttribute('src')) img.src = url;
+    }
+  }, { root: strip, rootMargin: '0px 60%' });
+
+  storyPhotos.forEach((photo, idx) => {
+    const tile = document.createElement('button');
+    tile.className   = 'story-m-tile';
+    tile.id          = `story-m-tile-${idx}`;
+    tile.dataset.idx = idx;
+    tile.setAttribute('aria-label', `Photo ${idx + 1} of ${storyPhotos.length}, ${storyFmtTime(photo.timestamp)}`);
+    const img = document.createElement('img');
+    img.alt      = '';
+    img.decoding = 'async';
+    tile.append(img);
+    tile.addEventListener('click', () => {
+      if (idx === storyActivePhoto) storyMSwitchMode('photo');
+      else storyMGoToPhoto(idx);
+    });
+    strip.append(tile);
+    storyMStripWatch.observe(tile);
+  });
+  storyMUpdateSub();
+}
+
+// Enlarge one photo and bring it to the middle, or none (-1) and go back to the start
+function storyMFocusTile(idx) {
+  const strip = document.getElementById('story-m-strip');
+  const tile  = document.getElementById(`story-m-tile-${idx}`);
+  strip.querySelectorAll('.active').forEach(el => el.classList.remove('active'));
+  if (tile) tile.classList.add('active');
+  storyMUpdateSub();
+
+  if (storyMStripRAF) cancelAnimationFrame(storyMStripRAF);
+  const from = strip.scrollLeft;
+  const ms   = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : STORY_STRIP_MS;
+  let start  = null;
+  // Measured on every frame, because the tiles change size during the scroll
+  const step = ts => {
+    if (start === null) start = ts;
+    const t      = ms ? Math.min((ts - start) / ms, 1) : 1;
+    const middle = tile ? tile.offsetLeft - strip.offsetLeft + tile.offsetWidth / 2 - strip.clientWidth / 2 : 0;
+    const to     = Math.max(0, Math.min(middle, strip.scrollWidth - strip.clientWidth));
+    strip.scrollLeft = from + (to - from) * (1 - (1 - t) ** 3);
+    storyMStripRAF = t < 1 ? requestAnimationFrame(step) : null;
+  };
+  storyMStripRAF = requestAnimationFrame(step);
+}
+
+// Move the walk to a photo's spot (tapping the strip or a pin, or swiping the photo view)
+function storyMGoToPhoto(idx) {
+  storySeek(storyPhotoCues[idx], idx);
+}
+
+// Line under the place name: the date, then which photo the walk has reached
+function storyMUpdateSub() {
+  const photo = storyPhotos[storyActivePhoto];
+  const date  = formatDate(storyWalk.startTime);
+  const title = document.getElementById('story-m-title').textContent;
+  document.getElementById('story-m-sub').textContent = photo
+    ? [storyFmtTime(photo.timestamp), `Photo ${storyActivePhoto + 1} of ${storyPhotos.length}`].filter(Boolean).join(' · ')
+    : title === date ? '' : date;
 }
 
 /* ── Photo overlay (photo mode) ────────────────────────────────── */
@@ -4446,13 +4462,7 @@ function storyMShowPhotoOverlay(idx) {
 
 function storyMNavPhoto(dir) {
   const newIdx = (storyMPhotoIdx + dir + storyPhotos.length) % storyPhotos.length;
-  storyMPhotoIdx   = newIdx;
-  storyActivePhoto = newIdx;
-  storyMShowPhotoOverlay(newIdx);
-  // Highlight dot on main map too
-  document.querySelectorAll('.story-m-dot-pin').forEach(el => el.classList.remove('active'));
-  const pin = document.getElementById(`story-pin-${newIdx}`);
-  if (pin) pin.classList.add('active');
+  storyMGoToPhoto(newIdx);
 }
 
 /* ── Mini-map ──────────────────────────────────────────────────── */
@@ -4515,18 +4525,16 @@ function storyMTogglePlaybar() {
 // Mode toggle
 document.getElementById('story-m-mode-btn').addEventListener('click', () => {
   if (storyMobileMode === 'map') {
-    storyMPhotoIdx = Math.max(0, storyActivePhoto);
     storyMSwitchMode('photo');
   } else {
     storyMSwitchMode('map');
   }
 });
 
-// Photo card dismiss
-document.getElementById('story-m-card-close').addEventListener('click', storyMDismissCard);
-document.getElementById('story-m-photo-card').addEventListener('click', function(e) {
-  if (e.target === this) storyMDismissCard();
-});
+// A finger on the strip takes over from its automatic scroll
+document.getElementById('story-m-strip').addEventListener('touchstart', () => {
+  if (storyMStripRAF) { cancelAnimationFrame(storyMStripRAF); storyMStripRAF = null; }
+}, { passive: true });
 
 // Photo nav arrows
 document.getElementById('story-m-nav-prev').addEventListener('click', () => storyMNavPhoto(-1));
