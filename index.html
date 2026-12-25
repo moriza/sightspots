@@ -1376,7 +1376,7 @@
     flex-shrink: 0;
     background: #fff;
     border-top: 1px solid var(--border);
-    padding: 14px 0 calc(68px + var(--sab));   /* clears the playback bar */
+    padding: 14px 0 var(--playbar-h);   /* clears the playback bar */
   }
   .story-m-panel-head { display: flex; align-items: center; gap: 12px; padding: 0 16px; }
   .story-m-panel-text { flex: 1; min-width: 0; }
@@ -1511,60 +1511,59 @@
   }
   .story-m-dot-pin.pulse { animation: dotPinPulse 0.75s ease; }
 
-  /* Mobile playback bar — bottom */
+  /* Mobile playback bar — a 14px line of controls along the bottom. Each
+     control's touch area reaches --reach above the bar so it stays easy to hit. */
+  .story-left {
+    --playbar-h: calc(14px + max(0px, var(--sab) - 12px));
+    --reach: 24px;
+  }
   .story-m-playback {
     display: none;
     position: absolute;
     bottom: 0; left: 0; right: 0;
-    height: 64px;
+    height: var(--playbar-h);
     background: rgba(255,255,255,0.97);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
     border-top: 1px solid var(--border);
-    align-items: center;
-    padding: 0 12px;
-    gap: 8px;
+    align-items: flex-start;
+    padding: 0 8px;
     z-index: 25;
-    transition: transform 0.26s ease;
+    transition: transform 0.26s ease, visibility 0.26s;
   }
-  .story-m-playback.minimized { transform: translateY(100%); }
-  .story-m-ctrl-btn {
-    width: 36px; height: 36px; border-radius: 8px;
-    background: #111; color: #fff; border: none; cursor: pointer;
+  .story-m-playback.minimized { transform: translateY(100%); visibility: hidden; }
+  .story-m-ctrl-btn, .story-m-speed-btn, .story-m-minimize-btn {
+    position: relative;
+    width: 40px; height: 13px; padding: 0;
+    background: none; border: none; color: #111;
     display: flex; align-items: center; justify-content: center;
-    flex-shrink: 0;
-  }
-  .story-m-ctrl-btn:hover { background: #333; }
-  .story-m-scrubber-wrap { flex: 1; display: flex; align-items: center; }
-  .story-m-scrubber {
-    width: 100%; height: 4px;
-    -webkit-appearance: none; appearance: none;
-    background: var(--border); border-radius: 2px;
-    cursor: pointer; outline: none;
-  }
-  .story-m-scrubber::-webkit-slider-thumb {
-    -webkit-appearance: none;
-    width: 16px; height: 16px; border-radius: 50%;
-    background: #111; cursor: pointer;
-  }
-  .story-m-scrubber::-moz-range-thumb {
-    width: 16px; height: 16px; border-radius: 50%;
-    border: none; background: #111; cursor: pointer;
-  }
-  .story-m-speed-btn {
-    min-width: 36px; height: 36px; padding: 0 7px;
-    background: var(--bg-soft); border: 1px solid var(--border);
-    border-radius: 8px; font-family: var(--font);
-    font-size: 12px; font-weight: 600; color: var(--text);
+    font-family: var(--font); font-size: 12px; font-weight: 700; line-height: 1;
     cursor: pointer; flex-shrink: 0;
   }
-  .story-m-minimize-btn {
-    width: 28px; height: 28px; border-radius: 50%;
-    background: var(--bg-soft); border: 1px solid var(--border);
-    display: flex; align-items: center; justify-content: center;
-    cursor: pointer; flex-shrink: 0; font-size: 14px; color: var(--text-md);
-    line-height: 1;
+  .story-m-ctrl-btn::after, .story-m-speed-btn::after, .story-m-minimize-btn::after {
+    content: ''; position: absolute;
+    inset: calc(-1 * var(--reach)) 0 calc(-1 * var(--sab));
   }
+  .story-m-scrubber-wrap { flex: 1; min-width: 0; height: 13px; display: flex; align-items: flex-end; }
+  /* The slider is as tall as its touch area; the line and dot are drawn at its foot */
+  .story-m-scrubber {
+    width: 100%; height: calc(13px + var(--reach)); margin: 0;
+    -webkit-appearance: none; appearance: none;
+    background: linear-gradient(#CBD5E1, #CBD5E1) center bottom 5px / calc(100% - 24px) 3px no-repeat;
+    cursor: pointer; outline: none; flex-shrink: 0;
+  }
+  .story-m-scrubber::-webkit-slider-runnable-track { height: 100%; background: none; }
+  .story-m-scrubber::-moz-range-track { height: 100%; background: none; }
+  .story-m-scrubber::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 36px; height: calc(13px + var(--reach)); border: none; border-radius: 0; box-shadow: none;
+    background: radial-gradient(circle at 50% calc(100% - 6.5px), #111 5px, transparent 5.5px);
+    cursor: pointer;
+  }
+  .story-m-scrubber::-moz-range-thumb {
+    width: 36px; height: calc(13px + var(--reach)); border: none; border-radius: 0; box-shadow: none;
+    background: radial-gradient(circle at 50% calc(100% - 6.5px), #111 5px, transparent 5.5px);
+    cursor: pointer;
+  }
+  .story-m-playback :focus-visible { outline: 2px solid #3B82F6; outline-offset: -1px; }
 
   /* Floating play pill — shown when bar is minimized */
   .story-m-play-pill {
@@ -1889,12 +1888,7 @@
     .story-m-mode-label { font-size: 12px; }
     #story-map .leaflet-control-zoom { display: none; }
     #story-m-minimap { top: 72px; width: 96px; height: 132px; }
-    .story-m-playback { height: calc(68px + var(--sab)); padding-bottom: var(--sab); }
-    .story-m-ctrl-btn, .story-m-speed-btn, .story-m-minimize-btn { width: 44px; height: 44px; }
-    .story-m-speed-btn { font-size: 14px; }
-    .story-m-scrubber::-webkit-slider-thumb { width: 24px; height: 24px; }
-    .story-m-scrubber::-moz-range-thumb { width: 24px; height: 24px; }
-    .story-m-photo-meta { bottom: calc(76px + var(--sab)); }
+    .story-m-photo-meta { bottom: calc(var(--playbar-h) + 14px); }
     .story-m-photo-coords { font-size: 12px; }
     .story-m-photo-coords { color: rgba(255,255,255,0.75); }
     .story-m-play-pill  { bottom: calc(20px + var(--sab)); }
@@ -2219,12 +2213,12 @@
         <button class="story-m-minimize-btn" id="story-m-minimize-btn" title="Minimize">&#8211;</button>
         <button class="story-m-ctrl-btn" id="story-m-rewind-btn" title="Rewind">
           <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-            <path d="M7 2L3 7l4 5M11 2L7 7l4 5" stroke="white" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M7 2L3 7l4 5M11 2L7 7l4 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
         </button>
         <button class="story-m-ctrl-btn" id="story-m-play-btn" title="Play / Pause">
           <svg id="story-m-play-icon" width="14" height="14" viewBox="0 0 14 14" fill="none">
-            <path d="M4 2.5l7.5 4.5L4 11.5V2.5z" fill="white"/>
+            <path d="M4 2.5l7.5 4.5L4 11.5V2.5z" fill="currentColor"/>
           </svg>
         </button>
         <div class="story-m-scrubber-wrap">
@@ -4112,8 +4106,8 @@ function storyRAFLoop(ts) {
 }
 
 function storyUpdatePlayIcon() {
-  const pauseSvg = `<rect x="3.5" y="2.5" width="2.5" height="10" rx="1" fill="white"/><rect x="9" y="2.5" width="2.5" height="10" rx="1" fill="white"/>`;
-  const playSvg  = `<path d="M4.5 3l8 4.5-8 4.5V3z" fill="white"/>`;
+  const pauseSvg = `<rect x="3.5" y="2.5" width="2.5" height="10" rx="1" fill="currentColor"/><rect x="9" y="2.5" width="2.5" height="10" rx="1" fill="currentColor"/>`;
+  const playSvg  = `<path d="M4.5 3l8 4.5-8 4.5V3z" fill="currentColor"/>`;
   const desktopIcon = document.getElementById('story-play-icon');
   if (desktopIcon) desktopIcon.innerHTML = storyPlaying ? pauseSvg : playSvg;
   // Mobile icons
