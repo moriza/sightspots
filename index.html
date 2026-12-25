@@ -1390,7 +1390,8 @@
   .story-m-strip {
     --focus-h: clamp(110px, 21vh, 180px);
     height: calc(var(--focus-h) + 28px);
-    display: flex; align-items: center; gap: 10px;
+    display: flex; align-items: center;
+    isolation: isolate;   /* the photos' stacking order stays inside the strip */
     padding: 0 16px;
     overflow-x: auto; overflow-y: hidden;
     scrollbar-width: none;
@@ -1398,13 +1399,16 @@
   .story-m-strip::-webkit-scrollbar { display: none; }
   .story-m-tile {
     flex: none;
-    height: calc(var(--focus-h) * 0.5);
+    height: calc(var(--focus-h) * 0.58);
     aspect-ratio: 5 / 6;
+    border: 2px solid #fff;   /* separates photos where they overlap */
+    box-shadow: 0 1px 5px rgba(0,0,0,0.18);
     border-radius: var(--radius);
     overflow: hidden;
     background: var(--border);
     transition: height 0.4s cubic-bezier(0.32,0.72,0,1), box-shadow 0.4s;
   }
+  .story-m-tile + .story-m-tile { margin-left: -14px; }
   .story-m-tile.active { height: var(--focus-h); box-shadow: var(--shadow-lg); }
   .story-m-tile img { width: 100%; height: 100%; object-fit: cover; }
   .story-m-tile img:not([src]) { visibility: hidden; }
@@ -4399,7 +4403,7 @@ function storyMRenderStrip() {
     strip.append(tile);
     storyMStripWatch.observe(tile);
   });
-  storyMUpdateSub();
+  storyMFocusTile(-1);
 }
 
 // Enlarge one photo and bring it to the middle, or none (-1) and go back to the start
@@ -4408,6 +4412,8 @@ function storyMFocusTile(idx) {
   const tile  = document.getElementById(`story-m-tile-${idx}`);
   strip.querySelectorAll('.active').forEach(el => el.classList.remove('active'));
   if (tile) tile.classList.add('active');
+  // Photos overlap: the current one is on top, and the rest tuck under in order
+  [...strip.children].forEach((el, i) => { el.style.zIndex = storyPhotos.length + 1 - Math.abs(i - idx); });
   storyMUpdateSub();
 
   if (storyMStripRAF) cancelAnimationFrame(storyMStripRAF);
