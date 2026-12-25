@@ -1825,7 +1825,8 @@
 
     .history-header { padding-top: calc(14px + var(--sat)); padding-bottom: 14px; }
     .detail-header  { height: calc(var(--header-h) + var(--sat)); padding-top: var(--sat); }
-    .story-header   { height: calc(56px + var(--sat)); padding-top: var(--sat); }
+    .story-header   { height: calc(32px + var(--sat)); padding: var(--sat) 12px 0; gap: 8px; z-index: 30; }
+    #story-header-title { font-size: 14px; }
     .lightbox       { padding-bottom: calc(24px + var(--sab)); }
     .lightbox-topbar{ padding-top: calc(16px + var(--sat)); }
     .detail-footer  { padding-bottom: calc(16px + var(--sab)); }
@@ -1834,7 +1835,10 @@
 
     .device-id-btn  { width: 44px; height: 44px; margin: -8px -10px -8px auto; }
     .back-btn, .delete-btn, .lightbox-close { width: 44px; height: 44px; }
-    .story-back-btn { min-height: 44px; }
+    /* Arrow only; the touch area around it stays about 44px */
+    .story-back-btn { position: relative; width: 24px; height: 24px; min-height: 0; padding: 0; justify-content: center; border-radius: 6px; }
+    .story-back-btn::after { content: ''; position: absolute; inset: -8px -10px -14px -12px; }
+    .story-back-label { display: none; }
     .detail-title-wrap { min-height: 44px; }
     .device-id-close-btn { min-height: 44px; }
 
@@ -2143,11 +2147,11 @@
 
   <!-- Shared header — visible on all viewport sizes -->
   <div class="story-header">
-    <button class="story-back-btn" id="story-back-btn">
+    <button class="story-back-btn" id="story-back-btn" aria-label="Back">
       <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
         <path d="M9 2L5 7l4 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>
-      Back
+      <span class="story-back-label">Back</span>
     </button>
     <span id="story-header-title"></span>
   </div>
