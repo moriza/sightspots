@@ -1393,10 +1393,11 @@
     display: flex; align-items: center;
     isolation: isolate;   /* the photos' stacking order stays inside the strip */
     padding: 0 16px;
-    overflow-x: auto; overflow-y: hidden;
-    scrollbar-width: none;
+    overflow: hidden;       /* scrolled by storyMScrub* and storyMFocusTile */
+    touch-action: pan-y;
+    user-select: none; -webkit-user-select: none;
+    -webkit-touch-callout: none;
   }
-  .story-m-strip::-webkit-scrollbar { display: none; }
   .story-m-tile {
     flex: none;
     height: calc(var(--focus-h) * 0.58);
@@ -1451,7 +1452,7 @@
 
   .story-m-photo-img.loading { opacity: 0; }
   /* Playback is waiting for a photo to load */
-  .waiting .story-m-scrubber, .waiting #story-scrubber { animation: storyWaiting 1s ease-in-out infinite; }
+  .waiting #story-m-play-btn, .waiting #story-scrubber { animation: storyWaiting 1s ease-in-out infinite; }
   @keyframes storyWaiting { 50% { opacity: 0.35; } }
 
   /* Photo overlay — full screen (photo mode) */
@@ -1515,12 +1516,8 @@
   }
   .story-m-dot-pin.pulse { animation: dotPinPulse 0.75s ease; }
 
-  /* Mobile playback bar — a 14px line of controls along the bottom. Each
-     control's touch area reaches --reach above the bar so it stays easy to hit. */
-  .story-left {
-    --playbar-h: calc(14px + max(0px, var(--sab) - 12px));
-    --reach: 24px;
-  }
+  /* Mobile playback bar — 14px along the bottom, holding only start/stop */
+  .story-left { --playbar-h: calc(14px + max(0px, var(--sab) - 12px)); }
   .story-m-playback {
     display: none;
     position: absolute;
@@ -1528,60 +1525,22 @@
     height: var(--playbar-h);
     background: rgba(255,255,255,0.97);
     border-top: 1px solid var(--border);
+    justify-content: center;
     align-items: flex-start;
-    padding: 0 8px;
     z-index: 25;
-    transition: transform 0.26s ease, visibility 0.26s;
   }
-  .story-m-playback.minimized { transform: translateY(100%); visibility: hidden; }
-  .story-m-ctrl-btn, .story-m-speed-btn, .story-m-minimize-btn {
+  .story-m-play-btn {
     position: relative;
-    width: 40px; height: 13px; padding: 0;
-    background: none; border: none; color: #111;
+    width: 120px; height: 13px; padding: 0;
+    color: #111;
     display: flex; align-items: center; justify-content: center;
-    font-family: var(--font); font-size: 12px; font-weight: 700; line-height: 1;
-    cursor: pointer; flex-shrink: 0;
   }
-  .story-m-ctrl-btn::after, .story-m-speed-btn::after, .story-m-minimize-btn::after {
+  /* The touch area reaches above and below the bar */
+  .story-m-play-btn::after {
     content: ''; position: absolute;
-    inset: calc(-1 * var(--reach)) 0 calc(-1 * var(--sab));
-  }
-  .story-m-scrubber-wrap { flex: 1; min-width: 0; height: 13px; display: flex; align-items: flex-end; }
-  /* The slider is as tall as its touch area; the line and dot are drawn at its foot */
-  .story-m-scrubber {
-    width: 100%; height: calc(13px + var(--reach)); margin: 0;
-    -webkit-appearance: none; appearance: none;
-    background: linear-gradient(#CBD5E1, #CBD5E1) center bottom 5px / calc(100% - 24px) 3px no-repeat;
-    cursor: pointer; outline: none; flex-shrink: 0;
-  }
-  .story-m-scrubber::-webkit-slider-runnable-track { height: 100%; background: none; }
-  .story-m-scrubber::-moz-range-track { height: 100%; background: none; }
-  .story-m-scrubber::-webkit-slider-thumb {
-    -webkit-appearance: none;
-    width: 36px; height: calc(13px + var(--reach)); border: none; border-radius: 0; box-shadow: none;
-    background: radial-gradient(circle at 50% calc(100% - 6.5px), #111 5px, transparent 5.5px);
-    cursor: pointer;
-  }
-  .story-m-scrubber::-moz-range-thumb {
-    width: 36px; height: calc(13px + var(--reach)); border: none; border-radius: 0; box-shadow: none;
-    background: radial-gradient(circle at 50% calc(100% - 6.5px), #111 5px, transparent 5.5px);
-    cursor: pointer;
+    inset: -24px 0 calc(-1 * var(--sab));
   }
   .story-m-playback :focus-visible { outline: 2px solid #3B82F6; outline-offset: -1px; }
-
-  /* Floating play pill — shown when bar is minimized */
-  .story-m-play-pill {
-    display: none;
-    position: absolute;
-    bottom: 20px; right: 16px;
-    width: 52px; height: 52px; border-radius: 50%;
-    background: #111; color: #fff; border: none; cursor: pointer;
-    align-items: center; justify-content: center;
-    box-shadow: 0 4px 16px rgba(0,0,0,0.28);
-    z-index: 26;
-    transition: transform 0.12s;
-  }
-  .story-m-play-pill:active { transform: scale(0.93); }
 
   /* ── Left panel (map) ──────────────────────────────────────── */
   .story-left {
@@ -1899,7 +1858,6 @@
     .story-m-photo-meta { bottom: calc(var(--playbar-h) + 14px); }
     .story-m-photo-coords { font-size: 12px; }
     .story-m-photo-coords { color: rgba(255,255,255,0.75); }
-    .story-m-play-pill  { bottom: calc(20px + var(--sab)); }
     .story-m-nav-btn    { background: rgba(0,0,0,0.45); }
   /* ── end phone layout ── */
   }
@@ -2218,29 +2176,12 @@
 
       <!-- Mobile playback bar -->
       <div class="story-m-playback" id="story-m-playback">
-        <button class="story-m-minimize-btn" id="story-m-minimize-btn" title="Minimize">&#8211;</button>
-        <button class="story-m-ctrl-btn" id="story-m-rewind-btn" title="Rewind">
-          <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-            <path d="M7 2L3 7l4 5M11 2L7 7l4 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-        </button>
-        <button class="story-m-ctrl-btn" id="story-m-play-btn" title="Play / Pause">
+        <button class="story-m-play-btn" id="story-m-play-btn" title="Start / Stop">
           <svg id="story-m-play-icon" width="14" height="14" viewBox="0 0 14 14" fill="none">
             <path d="M4 2.5l7.5 4.5L4 11.5V2.5z" fill="currentColor"/>
           </svg>
         </button>
-        <div class="story-m-scrubber-wrap">
-          <input type="range" class="story-m-scrubber" id="story-m-scrubber" min="0" max="1000" value="0">
-        </div>
-        <button class="story-m-speed-btn" id="story-m-speed-btn">1×</button>
       </div>
-
-      <!-- Floating play pill (visible when bar is minimized) -->
-      <button class="story-m-play-pill" id="story-m-play-pill">
-        <svg id="story-m-pill-icon" width="16" height="16" viewBox="0 0 16 16" fill="none">
-          <path d="M4.5 3l8 4.5-8 4.5V3z" fill="white"/>
-        </svg>
-      </button>
 
       <!-- ═══ END MOBILE-ONLY ELEMENTS ══════════════════════════ -->
 
@@ -2500,7 +2441,7 @@ let storyMiniDots     = [];
 let storyMStripRAF    = null;  // strip scroll under way
 let storyMStripWatch  = null;  // loads strip photos as they come near
 let storyMPhotoIdx    = 0;
-let storyMPlaybarMin  = false;
+let storyMScrub       = null;  // the strip is being swiped, or coasting after a swipe
 let storyMTouchX      = null;
 let storyMTouchY      = null;
 
@@ -4045,7 +3986,6 @@ function storyPlayRewind() {
   storyPlayElapsed   = 0;
   storyLastActivated = -1;
   document.getElementById('story-scrubber').value   = 0;
-  document.getElementById('story-m-scrubber').value = 0;
   if (storyAnimPolyline) storyAnimPolyline.setLatLngs([]);
   storyClearActivePhoto();
   storyLoadAhead(0);
@@ -4093,11 +4033,7 @@ function storyRAFLoop(ts) {
   }
   storySetWaiting(waiting);
 
-  // Sync both scrubbers
-  const _prog = Math.round(storyProgress * 1000);
-  document.getElementById('story-scrubber').value = _prog;
-  const _ms = document.getElementById('story-m-scrubber');
-  if (_ms) _ms.value = _prog;
+  document.getElementById('story-scrubber').value = Math.round(storyProgress * 1000);
 
   // Animated polyline
   if (storyFullRoute.length > 1 && storyAnimPolyline) {
@@ -4119,10 +4055,8 @@ function storyUpdatePlayIcon() {
   const desktopIcon = document.getElementById('story-play-icon');
   if (desktopIcon) desktopIcon.innerHTML = storyPlaying ? pauseSvg : playSvg;
   // Mobile icons
-  const mIcon    = document.getElementById('story-m-play-icon');
-  const pillIcon = document.getElementById('story-m-pill-icon');
-  if (mIcon)    mIcon.innerHTML    = storyPlaying ? pauseSvg : playSvg;
-  if (pillIcon) pillIcon.innerHTML = storyPlaying ? pauseSvg : playSvg;
+  const mIcon = document.getElementById('story-m-play-icon');
+  if (mIcon) mIcon.innerHTML = storyPlaying ? pauseSvg : playSvg;
 }
 
 /* ── Helpers ───────────────────────────────────────────────────── */
@@ -4211,7 +4145,6 @@ document.getElementById('story-speed-btn').addEventListener('click', function() 
   storyPlayStartTime = null;
 });
 
-// Shared scrubber handler (called by both desktop + mobile scrubbers)
 function storyHandleScrubber(value) {
   const progress = parseInt(value) / 1000;
   storySeek(progress, storyPhotoCues.filter(cue => cue <= progress).length - 1);
@@ -4226,11 +4159,7 @@ function storySeek(progress, photoIdx) {
   storyPlayElapsed   = storyProgress * (STORY_DURATION_MS / storySpeed);
   storyPlayStartTime = null;
 
-  // Sync both scrubber UI values
-  const value = Math.round(progress * 1000);
-  document.getElementById('story-scrubber').value = value;
-  const ms = document.getElementById('story-m-scrubber');
-  if (ms) ms.value = value;
+  document.getElementById('story-scrubber').value = Math.round(progress * 1000);
 
   // Update animated polyline
   if (storyFullRoute.length > 1 && storyAnimPolyline) {
@@ -4287,29 +4216,15 @@ function storyIsMobile() { return window.innerWidth < 900; }
 function storyMInit() {
   storyMobileMode  = 'map';
   storyMPhotoIdx   = 0;
-  storyMPlaybarMin = false;
   storyMTouchX     = null;
   storyMTouchY     = null;
 
   document.getElementById('story-m-title').textContent = 'Locating…';
   storyMRenderStrip();
 
-  // Reset controls
-  const mScrubber = document.getElementById('story-m-scrubber');
-  if (mScrubber) mScrubber.value = 0;
-  const mSpeed = document.getElementById('story-m-speed-btn');
-  if (mSpeed) mSpeed.textContent = '1×';
-
   // Reset photo overlay
   document.getElementById('story-m-photo-overlay').classList.remove('open');
   document.getElementById('story-m-minimap').style.display = 'none';
-
-  // Reset playbar
-  const bar = document.getElementById('story-m-playback');
-  const pill = document.getElementById('story-m-play-pill');
-  if (bar)  { bar.classList.remove('minimized'); bar.style.transform = ''; }
-  if (pill) pill.style.display = 'none';
-  document.getElementById('story-m-minimize-btn').classList.add('hidden');
 
   storyMUpdateModeBtn();
   storyUpdatePlayIcon();
@@ -4341,7 +4256,6 @@ function storyMUpdateModeBtn() {
 function storyMSwitchMode(mode) {
   storyMobileMode = mode;
   storyMUpdateModeBtn();
-  document.getElementById('story-m-minimize-btn').classList.toggle('hidden', mode === 'map');
   const overlay = document.getElementById('story-m-photo-overlay');
   const minimap = document.getElementById('story-m-minimap');
 
@@ -4361,13 +4275,13 @@ function storyMSwitchMode(mode) {
   } else {
     overlay.classList.remove('open');
     minimap.style.display = 'none';
-    // Only the photo view can hide the playback bar; the panel has room for it
-    if (storyMPlaybarMin) storyMTogglePlaybar();
   }
 }
 
 /* ── Photo strip (map mode) ────────────────────────────────────── */
 function storyMClearStrip() {
+  storyMScrubEnd(false);
+  storyMTouch = null;
   if (storyMStripRAF)   { cancelAnimationFrame(storyMStripRAF); storyMStripRAF = null; }
   if (storyMStripWatch) { storyMStripWatch.disconnect(); storyMStripWatch = null; }
   document.getElementById('story-m-strip').innerHTML = '';
@@ -4399,6 +4313,7 @@ function storyMRenderStrip() {
     const img = document.createElement('img');
     img.alt      = '';
     img.decoding = 'async';
+    img.draggable = false;
     tile.append(img);
     tile.addEventListener('click', () => {
       if (idx === storyActivePhoto) storyMSwitchMode('photo');
@@ -4408,6 +4323,13 @@ function storyMRenderStrip() {
     storyMStripWatch.observe(tile);
   });
   storyMFocusTile(-1);
+}
+
+// Strip scroll that puts a photo in the middle, or as near as the ends allow
+function storyMTileScroll(tile) {
+  const strip  = document.getElementById('story-m-strip');
+  const middle = tile.offsetLeft - strip.offsetLeft + tile.offsetWidth / 2 - strip.clientWidth / 2;
+  return Math.max(0, Math.min(middle, strip.scrollWidth - strip.clientWidth));
 }
 
 // Enlarge one photo and bring it to the middle, or none (-1) and go back to the start
@@ -4420,16 +4342,16 @@ function storyMFocusTile(idx) {
   [...strip.children].forEach((el, i) => { el.style.zIndex = storyPhotos.length + 1 - Math.abs(i - idx); });
   storyMUpdateSub();
 
-  if (storyMStripRAF) cancelAnimationFrame(storyMStripRAF);
+  if (storyMStripRAF) { cancelAnimationFrame(storyMStripRAF); storyMStripRAF = null; }
+  if (storyMScrub) return;   // the finger is moving the strip
   const from = strip.scrollLeft;
   const ms   = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : STORY_STRIP_MS;
   let start  = null;
   // Measured on every frame, because the tiles change size during the scroll
   const step = ts => {
     if (start === null) start = ts;
-    const t      = ms ? Math.min((ts - start) / ms, 1) : 1;
-    const middle = tile ? tile.offsetLeft - strip.offsetLeft + tile.offsetWidth / 2 - strip.clientWidth / 2 : 0;
-    const to     = Math.max(0, Math.min(middle, strip.scrollWidth - strip.clientWidth));
+    const t  = ms ? Math.min((ts - start) / ms, 1) : 1;
+    const to = tile ? storyMTileScroll(tile) : 0;
     strip.scrollLeft = from + (to - from) * (1 - (1 - t) ** 3);
     storyMStripRAF = t < 1 ? requestAnimationFrame(step) : null;
   };
@@ -4438,7 +4360,94 @@ function storyMFocusTile(idx) {
 
 // Move the walk to a photo's spot (tapping the strip or a pin, or swiping the photo view)
 function storyMGoToPhoto(idx) {
+  storyMScrubEnd();
   storySeek(storyPhotoCues[idx], idx);
+}
+
+/* Swiping the strip scrubs the walk: one photo's width of finger travel is one
+   photo, and a flick coasts on. The position is a fraction (2.5 is halfway from
+   the third photo to the fourth), so the route moves smoothly along. */
+let storyMTouch  = null;    // finger down on the strip
+let storyMSwiped = false;   // that touch turned into a swipe
+
+function storyMScrubDown(e) {
+  if (!e.isPrimary || e.button) return;
+  storyMTouch  = { id: e.pointerId, x: e.clientX, t: e.timeStamp, v: 0 };
+  storyMSwiped = false;
+}
+
+function storyMScrubMove(e) {
+  if (storyMTouch?.id !== e.pointerId || storyPhotos.length < 2) return;
+  const dx = e.clientX - storyMTouch.x;
+  if (!storyMSwiped) {
+    if (Math.abs(dx) < 6) return;
+    storyMSwiped = true;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    storyMScrubStart();
+  }
+  const dt = Math.max(1, e.timeStamp - storyMTouch.t);
+  storyMTouch.v += (dx / dt - storyMTouch.v) * Math.min(1, dt / 40);
+  storyMTouch.x = e.clientX;
+  storyMTouch.t = e.timeStamp;
+  const last = storyPhotos.length - 1;
+  storyMScrub.pos = Math.max(0, Math.min(last, storyMScrub.pos - dx / storyMScrub.stride));
+}
+
+function storyMScrubUp(e) {
+  if (storyMTouch?.id !== e.pointerId) return;
+  const { t, v } = storyMTouch;
+  storyMTouch = null;
+  if (!storyMSwiped || !storyMScrub) return;
+  // Coast on by the speed at release, unless the finger had come to rest
+  const coast = e.timeStamp - t < 60 ? v * 250 / storyMScrub.stride : 0;
+  storyMScrub.to = Math.max(0, Math.min(storyPhotos.length - 1, Math.round(storyMScrub.pos - coast)));
+}
+
+function storyMScrubStart() {
+  const strip  = document.getElementById('story-m-strip');
+  const resume = storyMScrub ? storyMScrub.resume : storyPlaying;
+  storyMScrubEnd(false);
+  if (storyPlaying) storyPlayPause();
+  if (storyMStripRAF) { cancelAnimationFrame(storyMStripRAF); storyMStripRAF = null; }
+  const small = Math.min(...[...strip.children].map(el => el.offsetWidth));
+  storyMScrub = {
+    pos: Math.max(0, storyActivePhoto), to: null, resume, last: null, changed: 0,
+    stride: small + parseFloat(getComputedStyle(strip.children[1]).marginLeft),
+    raf: requestAnimationFrame(storyMScrubStep),
+  };
+}
+
+function storyMScrubStep(ts) {
+  const scrub = storyMScrub;
+  if (scrub.to !== null) {
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    scrub.pos += (scrub.to - scrub.pos) * (still ? 1 : 1 - Math.exp(-(ts - scrub.ts) / 110));
+    if (Math.abs(scrub.to - scrub.pos) < 0.01) scrub.pos = scrub.to;
+  }
+  scrub.ts = ts;
+
+  const lo  = Math.floor(scrub.pos), hi = Math.ceil(scrub.pos), part = scrub.pos - lo;
+  const mix = (a, b) => a + (b - a) * part;
+  if (scrub.pos !== scrub.last) {
+    if (Math.round(scrub.pos) !== storyActivePhoto) scrub.changed = ts;
+    storySeek(mix(storyPhotoCues[lo], storyPhotoCues[hi]), Math.round(scrub.pos));
+    scrub.last = scrub.pos;
+  }
+  const strip = document.getElementById('story-m-strip');
+  strip.scrollLeft = mix(storyMTileScroll(strip.children[lo]), storyMTileScroll(strip.children[hi]));
+
+  // Stay until the last photo has finished growing, so it ends up in the middle
+  if (scrub.pos === scrub.to && ts - scrub.changed > STORY_STRIP_MS) storyMScrubEnd();
+  else scrub.raf = requestAnimationFrame(storyMScrubStep);
+}
+
+// Finish a scrub, and carry on playing if the walk was playing before it
+function storyMScrubEnd(resume = true) {
+  if (!storyMScrub) return;
+  cancelAnimationFrame(storyMScrub.raf);
+  resume = resume && storyMScrub.resume;
+  storyMScrub = null;
+  if (resume && storyProgress < 1) storyPlayStart();
 }
 
 // Line under the place name: the date, then which photo the walk has reached
@@ -4511,20 +4520,6 @@ function storyMUpdateMiniMapDot(activeIdx) {
   });
 }
 
-/* ── Playback bar minimize / expand ────────────────────────────── */
-function storyMTogglePlaybar() {
-  storyMPlaybarMin = !storyMPlaybarMin;
-  const bar  = document.getElementById('story-m-playback');
-  const pill = document.getElementById('story-m-play-pill');
-  if (storyMPlaybarMin) {
-    bar.classList.add('minimized');
-    if (pill) { pill.style.display = 'flex'; }
-  } else {
-    bar.classList.remove('minimized');
-    if (pill) { pill.style.display = 'none'; }
-  }
-}
-
 /* ── Mobile event listeners ────────────────────────────────────── */
 // Mode toggle
 document.getElementById('story-m-mode-btn').addEventListener('click', () => {
@@ -4535,10 +4530,15 @@ document.getElementById('story-m-mode-btn').addEventListener('click', () => {
   }
 });
 
-// A finger on the strip takes over from its automatic scroll
-document.getElementById('story-m-strip').addEventListener('touchstart', () => {
-  if (storyMStripRAF) { cancelAnimationFrame(storyMStripRAF); storyMStripRAF = null; }
-}, { passive: true });
+// Swipe the strip to scrub through the walk
+document.getElementById('story-m-strip').addEventListener('pointerdown', storyMScrubDown);
+document.getElementById('story-m-strip').addEventListener('pointermove', storyMScrubMove);
+document.getElementById('story-m-strip').addEventListener('pointerup', storyMScrubUp);
+document.getElementById('story-m-strip').addEventListener('pointercancel', storyMScrubUp);
+// The end of a swipe is not a tap on the photo under the finger
+document.getElementById('story-m-strip').addEventListener('click', e => {
+  if (storyMSwiped) e.stopPropagation();
+}, true);
 
 // Photo nav arrows
 document.getElementById('story-m-nav-prev').addEventListener('click', () => storyMNavPhoto(-1));
@@ -4558,29 +4558,10 @@ document.getElementById('story-m-photo-overlay').addEventListener('touchend', e 
   dx < 0 ? storyMNavPhoto(1) : storyMNavPhoto(-1);
 });
 
-// Mobile playback controls (call same shared functions as desktop)
-document.getElementById('story-m-rewind-btn').addEventListener('click', storyPlayRewind);
-document.getElementById('story-m-play-btn').addEventListener('click', storyPlayToggle);
-document.getElementById('story-m-play-pill').addEventListener('click', () => {
-  storyMTogglePlaybar();   // expand bar
-  storyPlayToggle();       // also toggle play
-});
-document.getElementById('story-m-minimize-btn').addEventListener('click', storyMTogglePlaybar);
-
-document.getElementById('story-m-scrubber').addEventListener('input', function() {
-  storyHandleScrubber(this.value);
-});
-
-document.getElementById('story-m-speed-btn').addEventListener('click', function() {
-  const speeds = [1, 2, 3];
-  storySpeed   = speeds[(speeds.indexOf(storySpeed) + 1) % speeds.length];
-  this.textContent = `${storySpeed}×`;
-  // Also update desktop speed btn
-  const desktopSpeedBtn = document.getElementById('story-speed-btn');
-  if (desktopSpeedBtn) desktopSpeedBtn.textContent = `${storySpeed}×`;
-  // Recalculate banked elapsed
-  storyPlayElapsed   = storyProgress * (STORY_DURATION_MS / storySpeed);
-  storyPlayStartTime = null;
+// Start / stop. Pressing it while the strip coasts takes over from there.
+document.getElementById('story-m-play-btn').addEventListener('click', () => {
+  storyMScrubEnd(false);
+  storyPlayToggle();
 });
 
 /* ════════════════════════════════════════════════════════════════
