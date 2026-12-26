@@ -1238,7 +1238,7 @@
   .leaflet-container { font-family: var(--font); }
 
   /* ─── Utility ───────────────────────────────────────────────────── */
-  .hidden, .story-m-mode-btn.hidden { display: none !important; }
+  .hidden, .story-m-btn.hidden { display: none !important; }
   .sr-only {
     position: absolute; width: 1px; height: 1px;
     padding: 0; margin: -1px; overflow: hidden;
@@ -1362,9 +1362,8 @@
     .story-info-card        { display: none !important; }
     .story-playback-bar     { display: none !important; }
     /* reveal mobile-only elements */
-    .story-m-panel          { display: block !important; }
-    .story-m-mode-btn       { display: flex !important; }
-    .story-m-playback       { display: flex !important; }
+    .story-m-panel          { display: flex !important; }
+    .story-m-btn            { display: flex !important; }
   }
 
   /* ── Mobile elements (hidden on desktop by default) ─────────── */
@@ -1373,11 +1372,14 @@
      unpositioned so the photo view can cover it. */
   .story-m-panel {
     display: none;
-    flex-shrink: 0;
+    flex: none;
+    flex-direction: column;
+    height: 60%;            /* the map gets the other 40% */
     background: #fff;
     border-top: 1px solid var(--border);
-    padding: 14px 0 var(--playbar-h);   /* clears the playback bar */
+    padding: 14px 0 max(0px, var(--sab) - 12px);
   }
+  .story-m-panel:has(.story-m-strip:empty) { height: auto; padding-bottom: calc(14px + var(--sab)); }
   .story-m-panel-head { display: flex; align-items: center; gap: 12px; padding: 0 16px; }
   .story-m-panel-text { flex: 1; min-width: 0; }
   .story-m-panel-title {
@@ -1388,11 +1390,11 @@
 
   /* Photo strip — the photo at the current spot is larger than the rest */
   .story-m-strip {
-    --focus-h: clamp(110px, 21vh, 180px);
-    height: calc(var(--focus-h) + 28px);
+    --focus-h: min(100%, 80vw);   /* leaves room for the neighbours at the sides */
+    flex: 1; min-height: 0;
     display: flex; align-items: center;
     isolation: isolate;   /* the photos' stacking order stays inside the strip */
-    padding: 0 16px;
+    padding: 14px 16px;
     overflow: hidden;       /* scrolled by storyMScrub* and storyMFocusTile */
     touch-action: pan-y;
     user-select: none; -webkit-user-select: none;
@@ -1401,7 +1403,7 @@
   .story-m-tile {
     flex: none;
     height: calc(var(--focus-h) * 0.58);
-    aspect-ratio: 5 / 6;
+    aspect-ratio: 3 / 4;
     border: 2px solid #fff;   /* separates photos where they overlap */
     box-shadow: 0 1px 5px rgba(0,0,0,0.18);
     border-radius: var(--radius);
@@ -1414,34 +1416,38 @@
   .story-m-tile img { width: 100%; height: 100%; object-fit: cover; }
   .story-m-tile img:not([src]) { visibility: hidden; }
   @media (max-height: 500px) {
-    .story-m-panel { padding-top: 0; }
-    .story-m-panel-head { display: none; }
+    .story-m-panel { padding-top: 6px; }
+    .story-m-strip { padding-top: 6px; padding-bottom: 8px; }
   }
   @media (prefers-reduced-motion: reduce) {
     .story-m-tile { transition: none; }
   }
 
-  /* Mode toggle — beside the place name, or top-right over the photo view */
-  .story-m-mode-btn {
+  /* Play sits beside the place name; the map/photo toggle in the top-right corner */
+  .story-m-btn {
     display: none;
     min-height: 48px;
     padding: 6px 12px;
     border-radius: 14px;
     background: rgba(255,255,255,0.95);
     border: 1px solid var(--border);
+    color: #111;
     align-items: center; justify-content: center;
     gap: 6px;
     cursor: pointer;
     flex-shrink: 0;
   }
-  .story-m-mode-btn svg { width: 22px; height: 22px; }
-  .story-m-mode-btn.over-photo {
+  .story-m-btn svg { width: 22px; height: 22px; }
+  #story-m-mode-btn, #story-m-play-btn.over-photo {
     position: absolute;
-    top: 12px; right: 12px;
+    right: 12px;
     z-index: 20;
     box-shadow: 0 2px 10px rgba(0,0,0,0.12);
   }
-  .story-m-mode-label {
+  #story-m-mode-btn { top: 12px; }
+  #story-m-play-btn { min-width: 98px; }   /* same size for Play and Pause */
+  #story-m-play-btn.over-photo { bottom: calc(14px + var(--sab)); }
+  .story-m-btn-label {
     font-size: 10px;
     font-weight: 600;
     color: #111;
@@ -1515,32 +1521,6 @@
     100% { transform: scale(1);    box-shadow: 0 0 0 0   rgba(59,130,246,0); }
   }
   .story-m-dot-pin.pulse { animation: dotPinPulse 0.75s ease; }
-
-  /* Mobile playback bar — 14px along the bottom, holding only start/stop */
-  .story-left { --playbar-h: calc(14px + max(0px, var(--sab) - 12px)); }
-  .story-m-playback {
-    display: none;
-    position: absolute;
-    bottom: 0; left: 0; right: 0;
-    height: var(--playbar-h);
-    background: rgba(255,255,255,0.97);
-    border-top: 1px solid var(--border);
-    justify-content: center;
-    align-items: flex-start;
-    z-index: 25;
-  }
-  .story-m-play-btn {
-    position: relative;
-    width: 120px; height: 13px; padding: 0;
-    color: #111;
-    display: flex; align-items: center; justify-content: center;
-  }
-  /* The touch area reaches above and below the bar */
-  .story-m-play-btn::after {
-    content: ''; position: absolute;
-    inset: -24px 0 calc(-1 * var(--sab));
-  }
-  .story-m-playback :focus-visible { outline: 2px solid #3B82F6; outline-offset: -1px; }
 
   /* ── Left panel (map) ──────────────────────────────────────── */
   .story-left {
@@ -1852,10 +1832,10 @@
     .detail-stat-lbl   { font-size: 11px; }
 
     /* Story: nothing overlaps, and the map is pinched rather than tapped */
-    .story-m-mode-label { font-size: 12px; }
+    .story-m-btn-label { font-size: 12px; }
     #story-map .leaflet-control-zoom { display: none; }
     #story-m-minimap { top: 72px; width: 96px; height: 132px; }
-    .story-m-photo-meta { bottom: calc(var(--playbar-h) + 14px); }
+    .story-m-photo-meta { bottom: calc(14px + var(--sab)); padding-right: 124px; }
     .story-m-photo-coords { font-size: 12px; }
     .story-m-photo-coords { color: rgba(255,255,255,0.75); }
     .story-m-nav-btn    { background: rgba(0,0,0,0.45); }
@@ -2154,8 +2134,10 @@
             <div class="story-m-panel-title" id="story-m-title">Locating…</div>
             <div class="story-m-panel-sub" id="story-m-sub"></div>
           </div>
-          <!-- Mode toggle: map ↔ photo (filled in by storyMUpdateModeBtn) -->
-          <button class="story-m-mode-btn" id="story-m-mode-btn"></button>
+          <button class="story-m-btn" id="story-m-play-btn">
+            <svg id="story-m-play-icon" viewBox="0 0 15 15" fill="none"></svg>
+            <span class="story-m-btn-label" id="story-m-play-label">Play</span>
+          </button>
         </div>
         <div class="story-m-strip" id="story-m-strip"></div>
       </div>
@@ -2174,14 +2156,8 @@
       <!-- Mini-map (photo mode — floating top-right) -->
       <div id="story-m-minimap"></div>
 
-      <!-- Mobile playback bar -->
-      <div class="story-m-playback" id="story-m-playback">
-        <button class="story-m-play-btn" id="story-m-play-btn" title="Start / Stop">
-          <svg id="story-m-play-icon" width="14" height="14" viewBox="0 0 14 14" fill="none">
-            <path d="M4 2.5l7.5 4.5L4 11.5V2.5z" fill="currentColor"/>
-          </svg>
-        </button>
-      </div>
+      <!-- Mode toggle: map ↔ photo (filled in by storyMUpdateModeBtn) -->
+      <button class="story-m-btn" id="story-m-mode-btn"></button>
 
       <!-- ═══ END MOBILE-ONLY ELEMENTS ══════════════════════════ -->
 
@@ -3754,7 +3730,11 @@ function storyInitMap() {
   if (storyFullRoute.length > 1) {
     const latLngs = storyFullRoute.map(p => [p.lat, p.lng]);
     L.polyline(latLngs, { color: '#D1D5DB', weight: 4, opacity: 0.7, lineJoin: 'round' }).addTo(storyMap);
-    storyMap.fitBounds(L.latLngBounds(latLngs), { padding: storyIsMobile() ? [36, 36] : [70, 90] });
+    // On phones, keep the route clear of the Photo view button when there's room
+    const top = storyMap.getSize().y > 200 ? 72 : 36;
+    storyMap.fitBounds(L.latLngBounds(latLngs), storyIsMobile()
+      ? { paddingTopLeft: [36, top], paddingBottomRight: [36, 36] }
+      : { padding: [70, 90] });
   } else if (storyFullRoute.length === 1) {
     storyMap.setView([storyFullRoute[0].lat, storyFullRoute[0].lng], 16);
   } else {
@@ -4057,6 +4037,7 @@ function storyUpdatePlayIcon() {
   // Mobile icons
   const mIcon = document.getElementById('story-m-play-icon');
   if (mIcon) mIcon.innerHTML = storyPlaying ? pauseSvg : playSvg;
+  document.getElementById('story-m-play-label').textContent = storyPlaying ? 'Pause' : 'Play';
 }
 
 /* ── Helpers ───────────────────────────────────────────────────── */
@@ -4235,21 +4216,21 @@ function storyMUpdateModeBtn() {
   const btn = document.getElementById('story-m-mode-btn');
   if (!btn) return;
   btn.classList.toggle('hidden', storyPhotos.length === 0);
-  btn.classList.toggle('over-photo', storyMobileMode === 'photo');
+  document.getElementById('story-m-play-btn').classList.toggle('over-photo', storyMobileMode === 'photo');
   if (storyMobileMode === 'map') {
     btn.title = 'Switch to Photo mode';
     btn.innerHTML = `
       <svg width="28" height="28" viewBox="0 0 100 100" fill="#111">
         <path d="m89.5 26.602h-12.398l-2.1992-12.5c-0.39844-2.1016-1.5-4-3.3008-5.1992-1.8008-1.1992-3.8984-1.6992-6-1.3008l-56.402 9.8984c-4.3984 0.80078-7.3008 4.8984-6.5 9.3008l8.6992 49.102c0.39844 2.1016 1.6016 3.8984 3.3008 5.1992 1.3984 1 2.8984 1.5 4.6016 1.5 0.5 0 1 0 1.3984-0.10156l3.5-0.60156v2.6992c0 4.3984 3.6016 8 8 8h57.301c4.3984 0 8-3.6016 8-8v-49.898c0-4.5-3.6016-8.0977-8-8.0977zm-4.6016 17.199c0 2.8008-2.1992 5-5 5-2.8008 0-5-2.1992-5-5s2.1992-5 5-5c2.7031 0 5 2.3008 5 5zm-65.5 32.098c-0.5 0.10156-0.89844-0.10156-1-0.19922-0.19922-0.10156-0.5-0.39844-0.60156-0.89844l-8.5977-49.102c-0.10156-0.80078 0.39844-1.5 1.1016-1.6016l56.398-10h0.19922c0.39844 0 0.69922 0.19922 0.80078 0.30078 0.19922 0.10156 0.5 0.39844 0.60156 0.89844l2 11.398-38.102 0.003907c-4.3984 0-8 3.6016-8 8v40.398zm70.102 10h-57.301c-0.80078 0-1.3984-0.60156-1.3984-1.3984v-13.602l18.699-21.5c0.5-0.60156 1.3984-0.60156 1.8984 0l11.602 13.203c0.19922 0.19922 0.30078 0.5 0.19922 0.80078l-1.5 6.8008c-0.10156 0.5 0.5 0.80078 0.80078 0.39844l11.602-12.699c0.39844-0.39844 1-0.39844 1.3008 0l15.398 16.898v9.6992c0 0.80078-0.60156 1.3984-1.3008 1.3984z"/>
       </svg>
-      <span class="story-m-mode-label">Photo view</span>`;
+      <span class="story-m-btn-label">Photo view</span>`;
   } else {
     btn.title = 'Back to Map';
     btn.innerHTML = `
       <svg width="30" height="30" viewBox="0 0 100 100" fill="#111">
         <path d="m60 66c0 3.7695 2.1211 7.2188 5.4805 8.9219 3.3633 1.7031 7.3984 1.3711 10.438-0.85938 3.0352-2.2305 4.5625-5.9805 3.9492-9.6992-0.61719-3.7148-3.2734-6.7734-6.8672-7.9023v-19.301c-0.015625-4.8555-3.4688-9.0234-8.2383-9.9414s-9.5234 1.668-11.34 6.1719l-12.422 31c-0.75781 1.8203-2.6914 2.8594-4.625 2.4844-1.9375-0.37109-3.3477-2.0547-3.375-4.0234v-19.312c4.7109-1.4805 7.6328-6.1758 6.8828-11.055-0.74609-4.8828-4.9453-8.4844-9.8828-8.4844s-9.1367 3.6016-9.8828 8.4844c-0.75 4.8789 2.1719 9.5742 6.8828 11.055v19.301c0.015625 4.8555 3.4688 9.0234 8.2383 9.9414s9.5234-1.668 11.34-6.1719l12.398-31h0.003907c0.75781-1.8203 2.6914-2.8594 4.625-2.4844 1.9375 0.37109 3.3477 2.0547 3.375 4.0234v19.312c-4.1602 1.3164-6.9844 5.1758-6.9805 9.5391zm-30-36c1.6172 0 3.0781 0.97266 3.6953 2.4688 0.62109 1.4961 0.27734 3.2148-0.86719 4.3594s-2.8633 1.4883-4.3594 0.86719c-1.4961-0.61719-2.4688-2.0781-2.4688-3.6953 0-2.2109 1.7891-4 4-4zm40 40c-1.6172 0-3.0781-0.97266-3.6953-2.4688-0.62109-1.4961-0.27734-3.2148 0.86719-4.3594s2.8633-1.4883 4.3594-0.86719c1.4961 0.61719 2.4688 2.0781 2.4688 3.6953 0 1.0625-0.42188 2.0781-1.1719 2.8281s-1.7656 1.1719-2.8281 1.1719z"/>
       </svg>
-      <span class="story-m-mode-label">Map view</span>`;
+      <span class="story-m-btn-label">Map view</span>`;
   }
 }
 
