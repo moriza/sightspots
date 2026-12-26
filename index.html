@@ -2408,6 +2408,8 @@ const STORY_DURATION_MS   = 30000; // full walk compressed into 30s at 1×
 const STORY_PHOTO_MIN_MS  = 1000;  // the route waits so each photo is up at least this long at 1×
 const STORY_PHOTO_WAIT_MS = 10000; // stop waiting for a photo that won't load
 const STORY_STRIP_MS      = 450;   // strip scroll, a little longer than the tile's CSS growth
+const STORY_SHARPEN_MS = 200;   // a quick swipe passes photos without loading them in full
+let   storyMSharpenTimer = null;
 const STORY_PHOTOS_AHEAD  = 3;     // photos to fetch before they are due
 
 /* Mobile story state */
@@ -2451,7 +2453,8 @@ function normalizePhoto(row) {
     lat:          parseFloat(row.lat),
     lng:          parseFloat(row.lng),
     timestamp:    row.taken_at,
-    url:          null,            // short-lived link, added by getPhotosByWalkId
+    url:          null,            // short-lived links, added by getPhotosByWalkId
+    thumbUrl:     null,            // stays null for photos saved without a thumbnail
     bucket:       row.bucket,
     storage_path: row.storage_path
   };
@@ -2592,7 +2595,8 @@ async function deleteFromServer(walkId) {
   // Older photos can have an original and a smaller copy, one in each bucket.
   const paths = photos.map(p => p.storage_path);
   for (const bucket of paths.length ? [CONFIG.PHOTO_BUCKET, CONFIG.OLD_PHOTO_BUCKET] : []) {
-    const { error: fileError } = await sb.storage.from(bucket).remove(paths);
+    const files = bucket === CONFIG.PHOTO_BUCKET ? [...paths, ...paths.map(thumbPath)] : paths;
+    const { error: fileError } = await sb.storage.from(bucket).remove(files);
     if (fileError) throw fileError;
   }
   const { error: photoError } = await sb.from('photos').delete().eq('walk_id', walkId);
@@ -2606,6 +2610,31 @@ const DUPLICATE     = '23505';   // Postgres: this row already exists
 const PHOTO_LINK_S  = 60 * 60;   // photo links stop working after an hour
 const PHOTO_MAX_PX  = 2048;      // sharp when enlarged on a phone, about a sixth of the camera file
 const PHOTO_QUALITY = 0.8;
+const THUMB_MAX_PX  = 400;       // for the map circles and the photo row
+const THUMB_QUALITY = 0.7;
+const PHOTO_LINK_REUSE_MS = 30 * 60 * 1000;
+
+// A thumbnail sits next to its photo, always in the new bucket
+function thumbPath(path) { return path.replace(/\.[^./]+$/, '') + '-thumb.jpg'; }
+
+// The browser keeps a downloaded photo under its link, and every new link is
+// different. So links are reused while they still have at least half an hour left.
+const photoLinks = new Map();    // 'bucket/path' -> { url, until }
+
+async function getPhotoLinks(bucket, paths) {
+  const known = path => photoLinks.get(`${bucket}/${path}`);
+  const now   = Date.now();
+  const ask   = paths.filter(path => !(known(path)?.until > now));
+  if (ask.length) {
+    const { data, error } = await sb.storage.from(bucket).createSignedUrls(ask, PHOTO_LINK_S);
+    if (error) console.error('Photo links:', error);
+    // A file that does not exist comes back without a link
+    for (const link of data || []) {
+      if (link.signedUrl) photoLinks.set(`${bucket}/${link.path}`, { url: link.signedUrl, until: now + PHOTO_LINK_REUSE_MS });
+    }
+  }
+  return path => known(path)?.url || null;
+}
 
 async function getPhotosByWalkId(walkId) {
   const { data, error } = await sb.from('visible_photos')
@@ -2615,34 +2644,48 @@ async function getPhotosByWalkId(walkId) {
   if (error) { console.error('getPhotosByWalkId:', error); return []; }
 
   const photos = (data || []).map(normalizePhoto);
-  for (const bucket of new Set(photos.map(p => p.bucket))) {
-    const group = photos.filter(p => p.bucket === bucket);
-    const { data: links, error: linkError } = await sb.storage.from(bucket)
-      .createSignedUrls(group.map(p => p.storage_path), PHOTO_LINK_S);
-    if (linkError) { console.error('Photo links:', linkError); continue; }
-    const byPath = new Map(links.map(l => [l.path, l.signedUrl]));
-    group.forEach(p => { p.url = byPath.get(p.storage_path) || null; });
+  for (const bucket of new Set([CONFIG.PHOTO_BUCKET, ...photos.map(p => p.bucket)])) {
+    const group  = photos.filter(p => p.bucket === bucket);
+    const paths  = group.map(p => p.storage_path);
+    const thumbs = bucket === CONFIG.PHOTO_BUCKET ? photos.map(p => thumbPath(p.storage_path)) : [];
+    if (!paths.length && !thumbs.length) continue;
+    const linkTo = await getPhotoLinks(bucket, [...paths, ...thumbs]);
+    group.forEach(p => { p.url = linkTo(p.storage_path); });
+    if (thumbs.length) photos.forEach(p => { p.thumbUrl = linkTo(thumbPath(p.storage_path)); });
   }
   return photos;
 }
 
 // Redraw the photo smaller, so it loads fast and the file holds only the picture.
 // Camera files can also hold GPS position, time, phone model and serial numbers.
-async function cleanPhoto(dataUrl) {
+async function cleanPhoto(src, maxPx = PHOTO_MAX_PX, quality = PHOTO_QUALITY) {
   const img = new Image();
-  img.src = dataUrl;
+  img.src = src;
   await img.decode();
-  const scale  = Math.min(1, PHOTO_MAX_PX / Math.max(img.naturalWidth, img.naturalHeight));
+  const scale  = Math.min(1, maxPx / Math.max(img.naturalWidth, img.naturalHeight));
   const canvas = document.createElement('canvas');
   canvas.width  = Math.round(img.naturalWidth  * scale);
   canvas.height = Math.round(img.naturalHeight * scale);
   const ctx = canvas.getContext('2d');
   ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-  const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', PHOTO_QUALITY));
+  const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', quality));
   canvas.width = canvas.height = 0;        // free the memory now, phones have little
   if (!blob) throw new Error('This photo could not be prepared for upload.');
   return blob;
+}
+
+async function makeThumb(photoBlob) {
+  const url = URL.createObjectURL(photoBlob);
+  try { return await cleanPhoto(url, THUMB_MAX_PX, THUMB_QUALITY); }
+  finally { URL.revokeObjectURL(url); }
+}
+
+async function uploadPhotoFile(path, blob) {
+  const { error } = await sb.storage.from(CONFIG.PHOTO_BUCKET)
+    .upload(path, blob, { contentType: 'image/jpeg', upsert: false });
+  const alreadyThere = error && (String(error.statusCode) === '409' || error.error === 'Duplicate');
+  if (error && !alreadyThere) throw error;
 }
 
 async function uploadPhoto(photo) {
@@ -2650,10 +2693,8 @@ async function uploadPhoto(photo) {
   const path = `${photo.walkId}/${photo.id}.jpg`;
   const blob = await cleanPhoto(photo.dataUrl);
 
-  const { error: fileError } = await sb.storage.from(CONFIG.PHOTO_BUCKET)
-    .upload(path, blob, { contentType: 'image/jpeg', upsert: false });
-  const alreadyThere = fileError && (String(fileError.statusCode) === '409' || fileError.error === 'Duplicate');
-  if (fileError && !alreadyThere) throw fileError;
+  await uploadPhotoFile(path, blob);
+  await uploadPhotoFile(thumbPath(path), await makeThumb(blob));
 
   const { error } = await sb.from('photos').insert({
     id:           photo.id,
@@ -3051,7 +3092,7 @@ document.getElementById('camera-input').addEventListener('change', async functio
 
 function addPhotoPin(photo, map, allPhotos) {
   if (photo.lat == null || photo.lng == null || isNaN(photo.lat) || isNaN(photo.lng)) return;
-  const imgSrc = photo.url || photo.dataUrl || '';
+  const imgSrc = photo.thumbUrl || photo.url || photo.dataUrl || '';
   const icon = L.divIcon({
     className: '',
     html:      `<div class="photo-pin-wrap"><img src="${imgSrc}" alt="photo" loading="lazy"></div>`,
@@ -3300,6 +3341,26 @@ function openLightbox(photo, allPhotos) {
   document.getElementById('lightbox').classList.add('open');
 }
 
+// Put a photo in an <img>: its thumbnail at once, then the full photo when that
+// has loaded. Photos without a thumbnail go straight to the full one.
+const photosLoaded = new Set();   // links of full photos the browser already has
+
+function showPhoto(img, photo) {
+  const full = photo.url || photo.dataUrl || '';
+  img.dataset.full = full;
+  if (!photo.thumbUrl || photosLoaded.has(full)) {
+    if (img.getAttribute('src') !== full) storySwapImage(img, full);
+    return;
+  }
+  if (img.getAttribute('src') !== photo.thumbUrl) storySwapImage(img, photo.thumbUrl);
+  const big = new Image();
+  big.src = full;
+  big.decode().then(() => {
+    photosLoaded.add(full);
+    if (img.dataset.full === full) img.src = full;   // unless another photo took its place
+  }).catch(() => {});                                // the thumbnail stays up
+}
+
 function renderLightboxSlide(dir) {
   const photo   = lightboxPhotos[lightboxIndex];
   const imgWrap = document.getElementById('lightbox-img-wrap');
@@ -3311,7 +3372,7 @@ function renderLightboxSlide(dir) {
     imgWrap.classList.add(dir === 'next' ? 'lb-next' : 'lb-prev');
   }
 
-  document.getElementById('lightbox-img').src = photo.url || photo.dataUrl || '';
+  showPhoto(document.getElementById('lightbox-img'), photo);
   document.getElementById('lightbox-ts').textContent = formatTS(photo.timestamp);
   document.getElementById('lightbox-coords').textContent =
     (photo.lat != null && !isNaN(photo.lat))
@@ -3348,7 +3409,11 @@ function lightboxPrev() {
 
 function closeLightbox() {
   document.getElementById('lightbox').classList.remove('open');
-  setTimeout(() => { document.getElementById('lightbox-img').src = ''; }, 300);
+  setTimeout(() => {
+    const img = document.getElementById('lightbox-img');
+    img.src = '';
+    delete img.dataset.full;
+  }, 300);
 }
 
 // Close button & backdrop tap
@@ -3833,7 +3898,7 @@ function storyRenderGallery(view) {
     const cls   = view === 'grid' ? 'story-gallery-grid' : 'story-gallery-scroll';
     const cards = storyPhotos.map((p, i) => `
       <div class="story-photo-card${i === storyActivePhoto ? ' active' : ''}" id="story-photo-card-${i}" data-idx="${i}">
-        <img src="${p.url||''}" alt="Photo ${i+1}" loading="lazy">
+        <img src="${(view === 'grid' && p.thumbUrl) || p.url || ''}" alt="Photo ${i+1}" loading="lazy">
         <div class="story-photo-card-meta">
           <div class="story-photo-card-time">${storyFmtTime(p.timestamp)}</div>
           <div class="story-photo-card-coords">${storyCoordStr(p)}</div>
@@ -4056,17 +4121,30 @@ function storyFindPhotoCues() {
   });
 }
 
-// Start fetching a photo, or return the fetch already under way
+// Start fetching a photo, or return the fetch already under way. Where a
+// thumbnail is shown first, playback waits only for that.
 function storyLoadPhoto(idx) {
   let load = storyPhotoLoads.get(idx);
   if (!load) {
-    load = { img: new Image(), done: false };
+    const photo  = storyPhotos[idx];
     const finish = () => { load.done = true; };
-    load.img.onload = load.img.onerror = finish;
-    if (storyPhotos[idx].url) load.img.src = storyPhotos[idx].url;
-    else finish();
-    setTimeout(finish, STORY_PHOTO_WAIT_MS);
+    load = { done: false };
     storyPhotoLoads.set(idx, load);
+    const loadFull = () => {
+      if (storyPhotoLoads.get(idx) !== load) return;   // playback has moved on
+      load.full = new Image();
+      load.full.onload  = () => { photosLoaded.add(photo.url); finish(); };
+      load.full.onerror = finish;
+      load.full.src     = photo.url;
+    };
+    if (!photo.url) finish();
+    else if (photo.thumbUrl && (storyIsMobile() || storyGalleryView === 'grid')) {
+      load.thumb = new Image();
+      load.thumb.onload  = () => { finish(); loadFull(); };
+      load.thumb.onerror = loadFull;
+      load.thumb.src     = photo.thumbUrl;
+    } else loadFull();
+    setTimeout(finish, STORY_PHOTO_WAIT_MS);
   }
   return load;
 }
@@ -4278,9 +4356,11 @@ function storyMRenderStrip() {
   // pictures is more than a phone can keep in memory
   storyMStripWatch = new IntersectionObserver(entries => {
     for (const { target, isIntersecting } of entries) {
-      const img = target.firstChild;
-      const url = storyPhotos[target.dataset.idx]?.url;
-      if (!isIntersecting) img.removeAttribute('src');
+      const img   = target.firstChild;
+      const photo = storyPhotos[target.dataset.idx];
+      const url   = photo?.thumbUrl || photo?.url;
+      if (!isIntersecting) { img.removeAttribute('src'); delete img.dataset.full; }
+      else if (url && target.classList.contains('active')) storyMSharpenTile();
       else if (url && !img.hasAttribute('src')) img.src = url;
     }
   }, { root: strip, rootMargin: '0px 60%' });
@@ -4313,6 +4393,19 @@ function storyMTileScroll(tile) {
   return Math.max(0, Math.min(middle, strip.scrollWidth - strip.clientWidth));
 }
 
+// The enlarged photo needs the full picture, once the strip has settled on it
+function storyMSharpenTile() {
+  clearTimeout(storyMSharpenTimer);
+  const idx = storyActivePhoto;
+  const img = document.querySelector(`#story-m-tile-${idx}.active img`);
+  if (!img) return;
+  const photo = storyPhotos[idx];
+  if (!img.hasAttribute('src')) img.src = photo.thumbUrl || photo.url;
+  storyMSharpenTimer = setTimeout(() => {
+    if (storyPhotos[idx] === photo && idx === storyActivePhoto) showPhoto(img, photo);
+  }, STORY_SHARPEN_MS);
+}
+
 // Enlarge one photo and bring it to the middle, or none (-1) and go back to the start
 function storyMFocusTile(idx) {
   const strip = document.getElementById('story-m-strip');
@@ -4322,6 +4415,7 @@ function storyMFocusTile(idx) {
   // Photos overlap: the current one is on top, and the rest tuck under in order
   [...strip.children].forEach((el, i) => { el.style.zIndex = storyPhotos.length + 1 - Math.abs(i - idx); });
   storyMUpdateSub();
+  storyMSharpenTile();
 
   if (storyMStripRAF) { cancelAnimationFrame(storyMStripRAF); storyMStripRAF = null; }
   if (storyMScrub) return;   // the finger is moving the strip
@@ -4447,7 +4541,7 @@ function storyMShowPhotoOverlay(idx) {
   if (!photo) return;
   storyMPhotoIdx = idx;
 
-  storySwapImage(document.getElementById('story-m-photo-img'), photo.url);
+  showPhoto(document.getElementById('story-m-photo-img'), photo);
   document.getElementById('story-m-photo-time').textContent   = storyFmtTime(photo.timestamp);
   document.getElementById('story-m-photo-coords').textContent = storyCoordStr(photo);
 

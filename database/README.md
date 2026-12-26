@@ -28,7 +28,7 @@ They have no proven owner. A device ID can't prove it, because device IDs used t
 - Unshared ones on the server are visible to nobody in the app.
 - Walks saved only on a phone stay there until the person shares them.
 
-Once a person owns their old walks, shared or not, they can stop sharing and delete them in the app like any other walk. Deleting also removes the photo files: the original and any smaller copy.
+Once a person owns their old walks, shared or not, they can stop sharing and delete them in the app like any other walk. Deleting also removes the photo files: the original, any smaller copy, and the thumbnail (`<photo>-thumb.jpg`, next to the photo in `walk-photos`).
 
 ### The person still has the browser they recorded with
 
