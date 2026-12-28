@@ -38,7 +38,7 @@ I built it to document street art on foot, but it works for any walk worth remem
 | Sharing | [Supabase](https://supabase.com/) (hosted Postgres database and file storage) |
 | Fonts | DM Sans and DM Mono |
 
-The whole app is one file, `index.html`, with its CSS and JavaScript inside. Icons and the logo are in `public/`.
+The whole app is one file, `index.html`, with its CSS and JavaScript inside. Icons and the logo are in `public/`. The owner page is a second file, `owner.html`; its setup is in `database/README.md`.
 
 ## Run it locally
 

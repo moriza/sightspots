@@ -82,7 +82,32 @@ To hide it (set it to `true` to show it again):
 update public.walks set is_shared = false where id = 'OLD WALK ID';
 ```
 
-To remove it for good, move it to your own phone with the steps above, then delete it in the app. Don't delete the row in SQL, because that leaves the photo files behind.
+To remove it for good, use the owner page below. Don't delete the row in SQL, because that leaves the photo files behind.
+
+## The owner page
+
+`owner.html` lets you stop sharing, share again and delete walks. To set it up:
+
+1. In the Supabase dashboard, open Authentication, then Users, and choose **Add user**. Enter your email and a long password you use nowhere else, and turn on **Auto Confirm User**.
+2. Run `03-owner-page.sql` in the SQL editor. It changes no walk.
+3. Run this with the same email. It prints `added`.
+
+   ```sql
+   select private.add_site_owner('YOUR EMAIL');
+   ```
+
+4. Put `owner.html` next to `index.html` on the site and open it. `index.html` doesn't have to change.
+
+How it behaves:
+
+- The database checks the owner list on every request. Finding the page, or signing in with another account, gives no access.
+- It reaches shared walks, walks you hid, and walks nobody owns. It shows only a count of other people's private walks, because the app promises "Only you can see them".
+- Once you stop sharing a walk, its recorder can't share it again. The app tells them "This walk isn't shared yet. Check your connection and try again." You can share it again from the owner page.
+- Stop sharing removes the username from the walk, as it does in the app. Sharing it again doesn't bring the username back.
+- Delete removes the photo files (originals, smaller copies and thumbnails) and then the walk. It can't be undone.
+- You are signed out when the tab closes.
+
+To remove someone's owner access, delete their user in the Supabase dashboard. To remove the whole feature, run `undo-03.sql` and take `owner.html` off the site.
 
 ## Limits
 
