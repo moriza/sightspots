@@ -109,6 +109,25 @@ How it behaves:
 
 To remove someone's owner access, delete their user in the Supabase dashboard. To remove the whole feature, run `undo-03.sql` and take `owner.html` off the site.
 
+## The street art guide
+
+Anyone can add a place to the public guide with an Instagram name. It shows at once, and you monitor it from the Guide part of `owner.html`.
+
+1. The owner page must be set up first (above). The guide takes no places until there is a site owner.
+2. Run `04-guide.sql` in the SQL editor. It changes no walk.
+3. Put the new `index.html` and `owner.html` on the site. If they go first, the guide only says it isn't open yet.
+
+How it behaves:
+
+- The database checks everything: the spelling of the Instagram name, who may change a place, and a limit of 10 new places an hour for each phone. Nothing checks that an Instagram name belongs to the person typing it.
+- The database never tells the app which phone added a place, only whether it was yours.
+- Someone can delete the places they added, from the same browser.
+- A report never hides a place. It only shows on the owner page.
+- **Remove** hides a place and its photos. Its poster can't bring it back. **Delete for good** can't be undone.
+- Photos are cleaned of hidden data on the phone before they are sent. The server checks only that they are declared as JPEG and are under 3 MB.
+
+`undo-04.sql` removes the guide and everything in it.
+
 ## Limits
 
 - The private identity lives in the browser. Someone who clears their browser data or changes phones can't get back to walks on the server. Linking an email would fix that and isn't built.

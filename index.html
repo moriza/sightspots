@@ -1237,6 +1237,79 @@
   .leaflet-container .leaflet-marker-pane .photo-pin-wrap img { width: 100%; }
   .leaflet-container { font-family: var(--font); }
 
+  /* ════════════════════════════════════════════════════════════════
+     GUIDE — street art anyone can see and add
+  ════════════════════════════════════════════════════════════════ */
+  .home-tabs { display: flex; flex-shrink: 0; background: #fff; border-bottom: 1px solid var(--border); }
+  .home-tabs button {
+    flex: 1; min-height: 46px; font-size: 15px; font-weight: 600; color: var(--text-md);
+    border-bottom: 3px solid transparent;
+  }
+  .home-tabs button[aria-current] { color: #111; border-bottom-color: #111; }
+  .home-tabs button:focus-visible, .guide-add-btn:focus-visible, .guide-card a:focus-visible,
+  .guide-card button:focus-visible, .guide-form button:focus-visible, .guide-pick:focus-within { outline: 2px solid var(--blue-dk); outline-offset: 2px; }
+  #screen-guide, #screen-guide-add { background: #F5F5F3; }
+  .guide-map-wrap { position: relative; z-index: 1; flex: 1; min-height: 0; }
+  #guide-map { position: absolute; inset: 0; }
+  .guide-notice {
+    position: absolute; z-index: 1000; top: 12px; left: 56px; right: 12px; padding: 10px 14px;
+    border-radius: 10px; background: #fff; box-shadow: var(--shadow-md); font-size: 14px; line-height: 1.4;
+  }
+  .guide-locate {
+    position: absolute; z-index: 1000; right: 12px; bottom: 28px; width: 48px; height: 48px; border-radius: 50%;
+    background: #fff; box-shadow: var(--shadow-md); display: grid; place-items: center;
+  }
+  .guide-add-btn {
+    flex-shrink: 0; min-height: calc(60px + var(--sab)); padding: 12px 20px calc(12px + var(--sab));
+    background: #111; color: #fff; font-size: 17px; font-weight: 600;
+  }
+  .guide-add-btn:disabled { background: #4B5563; }
+
+  #guide-place-overlay { z-index: 150; }
+  .guide-card { max-height: 88dvh; overflow-y: auto; padding: 14px 20px calc(20px + var(--sab)); }
+  .guide-photos { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -20px 12px; padding: 0 20px; }
+  .guide-photos button { flex: 0 0 auto; width: 86%; scroll-snap-align: center; border-radius: 12px; overflow: hidden; background: #E5E7EB; }
+  .guide-photos button:only-child { width: 100%; }
+  .guide-photos img { width: 100%; height: 46dvh; max-height: 420px; object-fit: cover; }
+  .guide-card h2 { font-size: 20px; overflow-wrap: anywhere; }
+  .guide-card p { font-size: 14px; line-height: 1.5; color: var(--text-md); margin-top: 4px; overflow-wrap: anywhere; }
+  .guide-card p.guide-note { color: var(--text); font-size: 15px; margin-top: 10px; }
+  .guide-card a { color: var(--blue-dk); }
+  .guide-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  .guide-actions button, .guide-actions a {
+    flex: 1 1 auto; min-height: 46px; padding: 8px 14px; border-radius: 10px; border: 1px solid #D1D5DB; background: #fff;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--text); font-size: 15px; font-weight: 600; text-decoration: none;
+  }
+  .guide-actions .danger { color: #B91C1C; }
+
+  .guide-form-head { display: flex; align-items: center; gap: 12px; flex-shrink: 0; padding: calc(8px + var(--sat)) 12px 8px; background: #fff; border-bottom: 1px solid var(--border); }
+  .guide-form-head h2 { font-size: 17px; }
+  .guide-form { flex: 1; overflow-y: auto; width: 100%; max-width: 560px; margin: 0 auto; padding: 16px 20px calc(24px + var(--sab)); }
+  .guide-form section { margin-bottom: 20px; }
+  .guide-form h3 { font-size: 15px; margin-bottom: 8px; }
+  .guide-form .hint { font-size: 13px; line-height: 1.45; color: var(--text-md); margin: 6px 0; }
+  .guide-form input[type="text"], .guide-form textarea {
+    width: 100%; padding: 12px 14px; border: 1px solid #9CA3AF; border-radius: 10px; font: 16px var(--font); color: var(--text); background: #fff;
+  }
+  .guide-form label { display: block; font-size: 14px; font-weight: 600; margin: 12px 0 6px; }
+  .guide-form [aria-invalid="true"] { border-color: #B91C1C; }
+  .guide-form .modal-btn-primary { width: 100%; }
+  .guide-form .modal-btn-primary:disabled { background: #6B7280; }
+  .guide-thumbs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .guide-thumbs figure { position: relative; }
+  .guide-thumbs img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 10px; }
+  .guide-thumbs figcaption { font-size: 12px; color: var(--text-md); text-align: center; margin-top: 3px; }
+  .guide-thumbs figure button { position: absolute; top: 0; right: 0; width: 44px; height: 44px; display: grid; place-items: start end; padding: 4px; }
+  .guide-thumbs figure button span { width: 24px; height: 24px; border-radius: 50%; background: rgba(0,0,0,.7); color: #fff; line-height: 24px; }
+  .guide-form label.guide-pick {
+    position: relative; margin: 0; display: grid; place-items: center; min-height: 72px; text-align: center;
+    border: 2px dashed #9CA3AF; border-radius: 10px; background: #fff; cursor: pointer;
+  }
+  .guide-pick input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; font-size: 0; cursor: pointer; }
+  #guide-pin-map { position: relative; z-index: 1; height: 240px; border-radius: 12px; overflow: hidden; }
+  .guide-plain-btn { min-height: 46px; width: 100%; margin-top: 8px; border-radius: 10px; border: 1px solid #D1D5DB; background: #fff; font-size: 15px; font-weight: 600; color: var(--text); }
+
   /* ─── Utility ───────────────────────────────────────────────────── */
   .hidden, .story-m-btn.hidden { display: none !important; }
   .sr-only {
@@ -1861,6 +1934,11 @@
       </button>
     </div>
 
+    <nav class="home-tabs" aria-label="Walks and guide">
+      <button type="button" data-home="walks" aria-current="page">Walks</button>
+      <button type="button" data-home="guide">Street art guide</button>
+    </nav>
+
     <!-- Profile sheet -->
     <div class="device-id-sheet-overlay" id="device-id-overlay">
       <div class="device-id-sheet">
@@ -1886,6 +1964,74 @@
     <div class="walk-list-wrap" id="walk-list-wrap">
       <!-- populated by JS -->
     </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       GUIDE — MAP
+  ══════════════════════════════════════ -->
+  <div id="screen-guide" class="screen">
+    <div class="history-header">
+      <img src="public/modomatic-logo.png" class="brand-logo" alt="SightSpots">
+      <span class="header-app-name">SightSpot</span>
+    </div>
+    <nav class="home-tabs" aria-label="Walks and guide">
+      <button type="button" data-home="walks">Walks</button>
+      <button type="button" data-home="guide" aria-current="page">Street art guide</button>
+    </nav>
+    <div class="guide-map-wrap">
+      <div id="guide-map"></div>
+      <p class="guide-notice" id="guide-notice" role="status" hidden></p>
+      <button type="button" class="guide-locate" id="guide-locate" aria-label="Show where I am">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1F2937" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>
+      </button>
+    </div>
+    <button type="button" class="guide-add-btn" id="guide-add-btn">Add street art</button>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       GUIDE — ADD A PLACE
+  ══════════════════════════════════════ -->
+  <div id="screen-guide-add" class="screen">
+    <div class="guide-form-head">
+      <button type="button" class="back-btn" id="guide-add-back" aria-label="Back to the guide">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M15 5l-7 7 7 7" stroke="#1F2937" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <h2>Add street art</h2>
+    </div>
+    <form class="guide-form" id="guide-form" novalidate>
+      <section>
+        <h3>Photos of one place</h3>
+        <div class="guide-thumbs" id="guide-thumbs">
+          <label class="guide-pick" id="guide-pick">+ Photos<input type="file" id="guide-files" accept="image/*" multiple aria-label="Choose photos"></label>
+        </div>
+        <p class="hint" id="guide-photo-hint" role="status">Up to 8. Each one keeps the date it was taken.</p>
+      </section>
+      <section>
+        <h3>Where is it?</h3>
+        <div id="guide-pin-map"></div>
+        <p class="hint" id="guide-pin-hint" role="status"></p>
+        <button type="button" class="guide-plain-btn" id="guide-here-btn">Use my current location</button>
+      </section>
+      <section>
+        <label for="guide-tag">Your Instagram</label>
+        <input type="text" id="guide-tag" placeholder="@yourname" maxlength="80" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-describedby="guide-tag-hint">
+        <p class="hint" id="guide-tag-hint">Shown as "Added by". Use your own.</p>
+        <label for="guide-artist">Artist's Instagram (optional)</label>
+        <input type="text" id="guide-artist" placeholder="@artist, if you know" maxlength="80" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+        <label for="guide-note">Note (optional)</label>
+        <textarea id="guide-note" rows="2" maxlength="300" placeholder="Such as: around the corner, behind the gate"></textarea>
+      </section>
+      <p class="hint">Everyone can see the photos, their dates, the place on the map and your Instagram name.</p>
+      <p class="share-error" id="guide-error" role="alert"></p>
+      <button class="modal-btn-primary" id="guide-share-btn">Share with everyone</button>
+    </form>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       GUIDE — ONE PLACE
+  ══════════════════════════════════════ -->
+  <div id="guide-place-overlay" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="guide-place-title" inert>
+    <div class="modal-sheet guide-card" id="guide-card"></div>
   </div>
 
   <!-- ══════════════════════════════════════
@@ -2681,8 +2827,8 @@ async function makeThumb(photoBlob) {
   finally { URL.revokeObjectURL(url); }
 }
 
-async function uploadPhotoFile(path, blob) {
-  const { error } = await sb.storage.from(CONFIG.PHOTO_BUCKET)
+async function uploadPhotoFile(path, blob, bucket = CONFIG.PHOTO_BUCKET) {
+  const { error } = await sb.storage.from(bucket)
     .upload(path, blob, { contentType: 'image/jpeg', upsert: false });
   const alreadyThere = error && (String(error.statusCode) === '409' || error.error === 'Duplicate');
   if (error && !alreadyThere) throw error;
@@ -2766,6 +2912,7 @@ function showScreen(id) {
   requestAnimationFrame(() => {
     if (id === 'screen-walk'   && walkMap)   walkMap.invalidateSize();
     if (id === 'screen-detail' && detailMap) detailMap.invalidateSize();
+    if (id === 'screen-guide'  && guideMap)  guideMap.invalidateSize();
   });
 }
 
@@ -4724,6 +4871,439 @@ document.getElementById('geo-retry-btn').addEventListener('click', () => {
   if (activeWalk && !activeWalk.endTime) trackWalk(activeWalk, walkPhotos);
   else startWalk();
 });
+
+/* ════════════════════════════════════════════════════════════════
+   GUIDE
+   Street art anyone can see and add. The rules are in database/04-guide.sql.
+════════════════════════════════════════════════════════════════ */
+const GUIDE_BUCKET     = 'guide-photos';
+const GUIDE_MAX_PHOTOS = 8;
+const GUIDE_TAG_KEY    = 'guide_tag';
+const GUIDE_START      = [[40.7205, -73.9900], 14];   // Lower East Side, until there is something to show
+const GUIDE_SAID = {
+  'slow-down': "That's a lot in one hour. Wait a while, then try again.",
+  paused:      "The guide isn't taking new places right now.",
+  full:        'The guide is full right now.',
+  gone:        'This place is no longer in the guide.'
+};
+let guideMap     = null;
+let guideMarkers = [];
+let guideOpen    = false;     // taking new places
+let guidePinMap  = null;
+let guidePin     = null;
+let guideDraft   = null;      // the place being added: { id, photos, sentBefore }
+let guideReturnFocus = null;
+
+const guideEl = id => document.getElementById(id);
+function guideMake(tag, props = {}, ...children) {
+  const el = Object.assign(document.createElement(tag), props);
+  el.append(...children);
+  return el;
+}
+async function guideCall(name, args) {
+  const { data, error } = await sb.rpc(name, args);
+  if (error) throw error;
+  return data;
+}
+function guideWhy(err) {
+  if (err && err.code === 'PGRST202') return "The guide isn't open yet.";
+  return (err && GUIDE_SAID[err.message]) || "That didn't work. Check your connection and try again.";
+}
+
+/* "name", "@name" and a profile link all become "@name". '' when empty, null when it can't be a tag. */
+function cleanTag(text) {
+  const t = text.trim().replace(/^(https?:\/\/)?(www\.)?instagram\.com\//i, '').replace(/[/?#].*$/, '').replace(/^@/, '').toLowerCase();
+  if (!t) return '';
+  return /^(?!\.)(?!.*\.\.)[a-z0-9._]{0,29}[a-z0-9_]$/.test(t) ? '@' + t : null;
+}
+function tagLink(tag) {
+  return guideMake('a', { href: `https://www.instagram.com/${tag.slice(1)}/`, target: '_blank', rel: 'noopener noreferrer', textContent: tag });
+}
+
+/* ─── The map ─────────────────────────────────────────────────── */
+function guideTiles(map) {
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+  }).addTo(map);
+}
+
+function guideSay(text) {
+  guideEl('guide-notice').textContent = text;
+  guideEl('guide-notice').hidden = !text;
+}
+
+async function openGuide() {
+  showScreen('screen-guide');
+  if (!guideMap) {
+    guideMap = L.map('guide-map').setView(...GUIDE_START);
+    guideTiles(guideMap);
+    guideMap.once('movestart', () => { guideMap.moved = true; });
+    guideMap.moved = false;
+  }
+  await loadGuide();
+}
+
+async function loadGuide() {
+  let data;
+  try { data = await guideCall('guide_list'); }
+  catch (err) {
+    console.error('Guide:', err);
+    guideOpen = false;
+    guideEl('guide-add-btn').disabled = true;
+    return guideSay(guideWhy(err));
+  }
+  guideOpen = data.open;
+  guideEl('guide-add-btn').disabled = !guideOpen;
+  guideEl('guide-add-btn').textContent = guideOpen ? 'Add street art' : 'Not taking new places right now';
+  guideSay(data.places.length ? '' : 'Nothing here yet. Be the first to add street art.');
+
+  const covers = data.places.map(p => `${p.id}/${p.photos[0].id}-thumb.jpg`);
+  const linkTo = covers.length ? await getPhotoLinks(GUIDE_BUCKET, covers) : () => null;
+  guideMarkers.forEach(m => m.remove());
+  guideMarkers = data.places.map((place, i) => {
+    const img = guideMake('img', { src: linkTo(covers[i]) || '', alt: '' });
+    const title = place.artist ? `Street art by ${place.artist}` : 'Street art';
+    const marker = L.marker([place.lat, place.lng], {
+      title, alt: title,
+      icon: L.divIcon({ className: '', html: guideMake('div', { className: 'photo-pin-wrap' }, img), iconSize: [44, 44], iconAnchor: [22, 22] })
+    }).addTo(guideMap);
+    marker.on('click', () => openGuidePlace(place));
+    return marker;
+  });
+  if (guideMarkers.length && !guideMap.moved) {
+    guideMap.fitBounds(L.featureGroup(guideMarkers).getBounds(), { padding: [50, 50], maxZoom: 16, animate: false });
+  }
+}
+
+function phonePosition() {
+  return new Promise((resolve, reject) => {
+    if (!navigator.geolocation) return reject(new Error('No location on this device'));
+    navigator.geolocation.getCurrentPosition(p => resolve([p.coords.latitude, p.coords.longitude]), reject,
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 10000 });
+  });
+}
+const NO_POSITION = "Your location isn't available. Check that this site may use it.";
+
+let guideDot = null;
+guideEl('guide-locate').addEventListener('click', async () => {
+  try {
+    const here = await phonePosition();
+    if (guideDot) guideDot.remove();
+    guideDot = L.marker(here, { interactive: false, icon: L.divIcon({ className: '', iconSize: [20, 20],
+      html: '<div class="location-dot-wrap"><div class="location-dot-ring"></div><div class="location-dot"></div></div>' }) }).addTo(guideMap);
+    guideMap.setView(here, 16);
+  } catch (err) {
+    guideSay(NO_POSITION);
+    setTimeout(() => { if (guideEl('guide-notice').textContent === NO_POSITION) guideSay(''); }, 5000);
+  }
+});
+
+/* ─── One place ───────────────────────────────────────────────── */
+async function openGuidePlace(place) {
+  const card = guideEl('guide-card'), overlay = guideEl('guide-place-overlay');
+  const status = guideMake('p', { role: 'status' });
+  const photos = place.photos.map((photo, i) => {
+    const button = guideMake('button', { type: 'button', ariaLabel: `Enlarge photo ${i + 1} of ${place.photos.length}` },
+      guideMake('img', { alt: '' }));
+    return button;
+  });
+  const days = [...new Set(place.photos.map(p => formatDateShort(p.taken_at)))];
+  const close = guideMake('button', { type: 'button', textContent: 'Close', onclick: closeGuidePlace });
+
+  card.replaceChildren(
+    guideMake('div', { className: 'guide-photos' }, ...photos),
+    guideMake('h2', { id: 'guide-place-title' }, ...(place.artist ? ['By ', tagLink(place.artist)] : ['Artist not known'])),
+    guideMake('p', {}, 'Added by ', tagLink(place.posted_by)),
+    guideMake('p', { textContent: `Photo${place.photos.length > 1 ? 's' : ''} taken ${days.join(' and ')}` }),
+    ...(place.note ? [guideMake('p', { className: 'guide-note', textContent: place.note })] : []),
+    status,
+    guideMake('div', { className: 'guide-actions' },
+      guideMake('a', { href: `https://www.google.com/maps/dir/?api=1&destination=${place.lat},${place.lng}`, target: '_blank', rel: 'noopener noreferrer', textContent: 'Directions' }),
+      place.is_mine ? guideDeleteButton(place, status) : guideReportButton(place, status),
+      close));
+  card.scrollTop = 0;
+  if (!overlay.classList.contains('open')) guideReturnFocus = document.activeElement;
+  overlay.inert = false;
+  overlay.classList.add('open');
+  close.focus({ preventScroll: true });
+
+  const paths  = place.photos.map(p => `${place.id}/${p.id}.jpg`);
+  const linkTo = await getPhotoLinks(GUIDE_BUCKET, paths);
+  const inLightbox = place.photos.map((p, i) => ({ id: p.id, lat: place.lat, lng: place.lng, timestamp: p.taken_at, url: linkTo(paths[i]), thumbUrl: null }));
+  photos.forEach((button, i) => {
+    if (!inLightbox[i].url) return;
+    button.firstChild.src = inLightbox[i].url;
+    button.onclick = () => openLightbox(inLightbox[i], inLightbox);
+  });
+}
+
+function closeGuidePlace() {
+  const overlay = guideEl('guide-place-overlay');
+  overlay.classList.remove('open');
+  overlay.inert = true;
+  if (guideReturnFocus && guideReturnFocus.isConnected) guideReturnFocus.focus({ preventScroll: true });
+}
+guideEl('guide-place-overlay').addEventListener('click', e => { if (e.target === e.currentTarget) closeGuidePlace(); });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && guideEl('guide-place-overlay').classList.contains('open')
+      && !guideEl('lightbox').classList.contains('open')) closeGuidePlace();
+});
+
+function guideReportButton(place, status) {
+  const reasons = [['gone', "It's gone"], ['wrong-place', 'Wrong place on the map'], ['not-street-art', "It isn't street art"], ['please-remove', 'It should be taken down']];
+  return guideMake('button', { type: 'button', textContent: 'Report', onclick: e => {
+    const row = e.currentTarget.parentElement;
+    status.textContent = "What's wrong?";
+    row.replaceChildren(...reasons.map(([reason, label]) => guideMake('button', { type: 'button', textContent: label, onclick: async () => {
+      row.querySelectorAll('button').forEach(b => { b.disabled = true; });
+      try {
+        await ensureIdentity();
+        await guideCall('guide_report', { place: place.id, reason });
+        status.textContent = 'Thanks. The person who runs SightSpot will see your report.';
+      } catch (err) { console.error('Report:', err); status.textContent = guideWhy(err); }
+      const close = guideMake('button', { type: 'button', textContent: 'Close', onclick: closeGuidePlace });
+      row.replaceChildren(close);
+      close.focus();
+    } })), guideMake('button', { type: 'button', textContent: 'Cancel', onclick: closeGuidePlace }));
+    row.firstChild.focus();
+  } });
+}
+
+function guideDeleteButton(place, status) {
+  let armed = false;
+  return guideMake('button', { type: 'button', className: 'danger', textContent: 'Delete', onclick: async e => {
+    const button = e.currentTarget;
+    if (!armed) { armed = true; button.textContent = "Tap again: this can't be undone"; return; }
+    button.disabled = true;
+    try {
+      await deleteGuidePlace(place.id);
+      closeGuidePlace();
+    } catch (err) {
+      console.error('Delete from guide:', err);
+      status.textContent = guideWhy(err);
+      button.disabled = false;
+    }
+    loadGuide();
+  } });
+}
+
+// Out of view first, then the photo files, then the place. Can be repeated if it stops halfway.
+async function deleteGuidePlace(id) {
+  await guideCall('guide_unpublish', { place: id });
+  const files = sb.storage.from(GUIDE_BUCKET);
+  const { data: found, error } = await files.list(id, { limit: 100 });
+  if (error) throw error;
+  if (found.length) {
+    const { error: fileError } = await files.remove(found.map(f => `${id}/${f.name}`));
+    if (fileError) throw fileError;
+  }
+  await guideCall('guide_delete', { place: id });
+}
+
+/* ─── What a photo knows about itself ─────────────────────────── */
+// Date and GPS position from a JPEG's hidden data. Phones often leave the position out.
+async function readPhotoFacts(file) {
+  const facts = { takenAt: new Date(Math.min(file.lastModified || Date.now(), Date.now())), at: null };
+  try {
+    const v = new DataView(await file.slice(0, 256 * 1024).arrayBuffer());
+    if (v.getUint16(0) !== 0xFFD8) return facts;
+    let p = 2;
+    while (v.getUint8(p) === 0xFF && v.getUint8(p + 1) !== 0xDA) {
+      if (v.getUint8(p + 1) === 0xE1 && v.getUint32(p + 4) === 0x45786966) { readExif(v, p + 10, facts); break; }
+      p += 2 + v.getUint16(p + 2);
+    }
+  } catch (err) { /* cut short or damaged: keep what was found */ }
+  return facts;
+}
+
+function readExif(v, tiff, facts) {
+  const le = v.getUint16(tiff) === 0x4949;
+  const u16 = o => v.getUint16(o, le), u32 = o => v.getUint32(o, le);
+  const entries = offset => {
+    const at = tiff + offset, map = new Map();
+    for (let i = 0, n = u16(at); i < n; i++) {
+      const e = at + 2 + i * 12;
+      map.set(u16(e), { count: u32(e + 4), here: e + 8, there: tiff + u32(e + 8), value: u32(e + 8) });
+    }
+    return map;
+  };
+  const text = e => {
+    const from = e.count > 4 ? e.there : e.here;
+    let s = '';
+    for (let i = 0; i < e.count; i++) { const c = v.getUint8(from + i); if (!c) break; s += String.fromCharCode(c); }
+    return s;
+  };
+  const main = entries(u32(tiff + 4));
+
+  const gps = main.has(0x8825) && entries(main.get(0x8825).value);
+  if (gps && gps.has(2) && gps.has(4)) {
+    const degrees = (e, ref, negative) => {
+      const [d, m, s] = [0, 8, 16].map(i => { const bottom = u32(e.there + i + 4); return bottom ? u32(e.there + i) / bottom : 0; });
+      return (d + m / 60 + s / 3600) * (ref && text(ref) === negative ? -1 : 1);
+    };
+    const lat = degrees(gps.get(2), gps.get(1), 'S'), lng = degrees(gps.get(4), gps.get(3), 'W');
+    if (Math.abs(lat) <= 90 && Math.abs(lng) <= 180 && (lat || lng)) facts.at = [lat, lng];
+  }
+
+  const more = main.has(0x8769) && entries(main.get(0x8769).value);
+  if (more && more.has(0x9003)) {
+    const m = text(more.get(0x9003)).match(/^(\d{4}):(\d\d):(\d\d) (\d\d:\d\d:\d\d)$/);
+    const zone = more.has(0x9011) ? text(more.get(0x9011)) : '';
+    if (m) {
+      // Without a time zone the photo's clock is read as this phone's
+      const when = new Date(`${m[1]}-${m[2]}-${m[3]}T${m[4]}${/^[+-]\d\d:\d\d$/.test(zone) ? zone : ''}`);
+      if (!isNaN(when)) facts.takenAt = when;
+    }
+  }
+}
+
+/* ─── Adding a place ──────────────────────────────────────────── */
+guideEl('guide-add-btn').addEventListener('click', () => {
+  guideDraft = { id: crypto.randomUUID(), photos: [], sentBefore: false };
+  guideEl('guide-form').reset();
+  guideEl('guide-tag').value = localStorage.getItem(GUIDE_TAG_KEY) || '';
+  guideEl('guide-error').textContent = '';
+  guideEl('guide-photo-hint').textContent = `Up to ${GUIDE_MAX_PHOTOS}. Each one keeps the date it was taken.`;
+  showScreen('screen-guide-add');
+  guideEl('guide-form').scrollTop = 0;
+  if (guidePinMap) guidePinMap.remove();
+  guidePin = null;
+  guidePinMap = L.map('guide-pin-map').setView(guideMap.getCenter(), guideMap.getZoom());
+  guideTiles(guidePinMap);
+  guidePinMap.on('click', e => setGuidePin([e.latlng.lat, e.latlng.lng], 'Drag the pin if it\'s off.'));
+  guideEl('guide-pin-hint').textContent = 'Add a photo, tap the map, or use your location.';
+  renderGuideThumbs();
+});
+
+function setGuidePin(at, hint, zoom) {
+  if (!guidePin) guidePin = L.marker(at, { draggable: true, alt: 'Where the street art is' }).addTo(guidePinMap);
+  guidePin.setLatLng(at);
+  if (zoom) guidePinMap.setView(at, zoom);
+  guideEl('guide-pin-hint').textContent = hint;
+}
+
+guideEl('guide-here-btn').addEventListener('click', async e => {
+  const button = e.currentTarget;
+  button.disabled = true;
+  guideEl('guide-pin-hint').textContent = 'Finding you…';
+  try { setGuidePin(await phonePosition(), "Placed where you are now. Drag the pin if it's off.", 18); }
+  catch (err) { guideEl('guide-pin-hint').textContent = `${NO_POSITION} You can tap the map instead.`; }
+  button.disabled = false;
+});
+
+function renderGuideThumbs() {
+  const box = guideEl('guide-thumbs'), pick = guideEl('guide-pick');
+  box.querySelectorAll('figure').forEach(f => f.remove());
+  guideDraft.photos.forEach((photo, i) => pick.before(guideMake('figure', {},
+    guideMake('img', { src: photo.preview, alt: `Photo ${i + 1}` }),
+    guideMake('figcaption', { textContent: photo.takenAt.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) }),
+    guideMake('button', { type: 'button', ariaLabel: `Remove photo ${i + 1}`, onclick: () => {
+      URL.revokeObjectURL(photo.preview);
+      guideDraft.photos.splice(i, 1);
+      renderGuideThumbs();
+    } }, guideMake('span', { textContent: '×' })))));
+  pick.hidden = guideDraft.photos.length >= GUIDE_MAX_PHOTOS;
+  pick.style.display = pick.hidden ? 'none' : '';
+}
+
+guideEl('guide-files').addEventListener('change', async e => {
+  const draft = guideDraft, files = [...e.target.files], hint = guideEl('guide-photo-hint'), share = guideEl('guide-share-btn');
+  e.target.value = '';
+  const room = GUIDE_MAX_PHOTOS - draft.photos.length;
+  let unread = 0;
+  share.disabled = true;
+  // One at a time, because phones have little memory
+  for (const [i, file] of files.slice(0, room).entries()) {
+    hint.textContent = `Getting photo ${i + 1} of ${Math.min(files.length, room)} ready…`;
+    const source = URL.createObjectURL(file);
+    try {
+      const facts = await readPhotoFacts(file);
+      const blob  = await cleanPhoto(source);
+      const thumb = await makeThumb(blob);
+      if (draft !== guideDraft) return;                      // they went back meanwhile
+      draft.photos.push({ id: crypto.randomUUID(), blob, thumb, preview: URL.createObjectURL(thumb), ...facts });
+      renderGuideThumbs();
+    } catch (err) { console.error('Photo:', err); unread++; }
+    finally { URL.revokeObjectURL(source); }
+  }
+  share.disabled = false;
+
+  const placed = draft.photos.filter(p => p.at);
+  const apart  = placed.some(p => haversine(...p.at, ...placed[0].at) > 0.2);
+  hint.textContent = unread ? `${unread === 1 ? "One photo couldn't" : `${unread} photos couldn't`} be opened.`
+    : files.length > room ? `Only the first ${GUIDE_MAX_PHOTOS} photos fit in one place.`
+    : apart ? 'These photos were taken in different places. Share each place on its own, so it gets its own pin.'
+    : `Up to ${GUIDE_MAX_PHOTOS}. Each one keeps the date it was taken.`;
+  if (guidePin) return;                                      // never move a pin that is already set
+  if (placed.length) setGuidePin(placed[0].at, "Placed from the photo. Drag the pin if it's off.", 17);
+  else if (draft.photos.length) guideEl('guide-pin-hint').textContent = "The photo doesn't say where it was taken. Use your location if you're still there, or tap the map.";
+});
+
+function readTag(input, required) {
+  const tag = cleanTag(input.value);
+  const bad = tag === null || (required && !tag);
+  input.setAttribute('aria-invalid', String(bad));
+  if (!bad) input.value = tag;
+  return bad ? null : tag;
+}
+
+guideEl('guide-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const draft = guideDraft, error = guideEl('guide-error'), button = guideEl('guide-share-btn');
+  const stop = (text, field) => { error.textContent = text; if (field) field.focus(); };
+  if (button.disabled) return;
+  const tag = readTag(guideEl('guide-tag'), true), artist = readTag(guideEl('guide-artist'), false);
+  if (!draft.photos.length) return stop('Add at least one photo.');
+  if (!guidePin) return stop('Show where it is on the map.');
+  if (tag === null) return stop('Add your Instagram name, such as @modomatic.', guideEl('guide-tag'));
+  if (artist === null) return stop("The artist's Instagram name doesn't look right.", guideEl('guide-artist'));
+
+  error.textContent = '';
+  button.disabled = guideEl('guide-add-back').disabled = guideEl('guide-files').disabled = true;
+  try {
+    button.textContent = 'Sharing…';
+    await ensureIdentity();
+    const at = guidePin.getLatLng().wrap();
+    await guideCall('guide_add', { place: {
+      id: draft.id, lat: at.lat, lng: at.lng, posted_by: tag, artist, note: guideEl('guide-note').value.trim(),
+      photos: draft.photos.map(p => ({ id: p.id, taken_at: p.takenAt.toISOString() }))
+    } });
+    draft.sentBefore = true;
+    for (const [i, photo] of draft.photos.entries()) {
+      button.textContent = `Sending photo ${i + 1} of ${draft.photos.length}…`;
+      await uploadPhotoFile(`${draft.id}/${photo.id}.jpg`, photo.blob, GUIDE_BUCKET);
+      await uploadPhotoFile(`${draft.id}/${photo.id}-thumb.jpg`, photo.thumb, GUIDE_BUCKET);
+    }
+    await guideCall('guide_publish', { place: draft.id });
+    try { localStorage.setItem(GUIDE_TAG_KEY, tag); } catch (err) { /* not remembered, still shared */ }
+    guideMap.setView(at, Math.max(guideMap.getZoom(), 16), { animate: false });
+    guideMap.moved = true;
+    draft.sentBefore = false;                                // nothing left to clear up
+    leaveGuideForm();
+  } catch (err) {
+    console.error('Share in guide:', err);
+    // The answer to an earlier try can get lost after the place went up
+    if (err.message === 'taken') { draft.sentBefore = false; leaveGuideForm(); }
+    else error.textContent = guideWhy(err);
+  }
+  button.textContent = 'Share with everyone';
+  button.disabled = guideEl('guide-add-back').disabled = guideEl('guide-files').disabled = false;
+});
+
+function leaveGuideForm() {
+  const draft = guideDraft;
+  guideDraft = null;
+  draft.photos.forEach(p => URL.revokeObjectURL(p.preview));
+  if (draft.sentBefore) deleteGuidePlace(draft.id).catch(err => console.warn('Unfinished place not cleared:', err));
+  openGuide();
+}
+guideEl('guide-add-back').addEventListener('click', leaveGuideForm);
+guideEl('guide-form').addEventListener('input', () => { guideEl('guide-error').textContent = ''; });
+
+document.querySelectorAll('.home-tabs button').forEach(button => button.addEventListener('click', () => {
+  if (button.dataset.home === 'guide') openGuide();
+  else { showScreen('screen-history'); renderHistory(); }
+}));
 
 /* ════════════════════════════════════════════════════════════════
    INIT
