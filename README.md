@@ -23,7 +23,7 @@ I built it to document street art on foot, but it works for any walk worth remem
 - **Story replay.** Swipe through a walk's photos in order, then jump to the route map.
 - **Walk history.** Past walks listed newest first, each with date, duration, distance and photo count.
 - **Private by default.** A finished walk is saved to the server, where only you can see it. If there's no connection, it stays on the phone and uploads later.
-- **Shared walks.** Anyone who opens the app can browse a shared walk, including its full route and photos. Your identity stays hidden unless you pick a username. To hide it again, open the walk on the phone that recorded it and tap **Stop sharing**.
+- **Shared walks.** Anyone who opens the app can browse a shared walk, including its full route and photos. Your identity stays hidden unless you add your Instagram tag. To hide it again, open the walk on the phone that recorded it and tap **Stop sharing**.
 - **Street art guide.** Anyone can browse a public map of street art, or add a place with up to 8 photos and their Instagram name. The site owner can remove a place, put it back or pause new ones from `owner.html`. Needs `database/04-guide.sql` and `05-spot-details.sql`; until that has run, the guide says it isn't open yet.
 - **No accounts.** Each browser gets its own private identity, an anonymous Supabase user. Clearing your browser data loses access to your walks.
 - **Desktop view.** On a laptop, walks show in a grid and open straight into the story.
@@ -35,7 +35,7 @@ I built it to document street art on foot, but it works for any walk worth remem
 | App | Vanilla HTML, CSS and JavaScript, no framework and no build step |
 | Map | [Leaflet](https://leafletjs.com/) 1.9.4 with OpenStreetMap tiles |
 | Distance | Haversine formula (the standard way to measure distance between two GPS points on a sphere) |
-| Local storage | IndexedDB for walks being recorded or waiting to upload, LocalStorage for the private identity and username |
+| Local storage | IndexedDB for walks being recorded or waiting to upload, LocalStorage for the private identity and Instagram tag |
 | Sharing | [Supabase](https://supabase.com/) (hosted Postgres database and file storage) |
 | Fonts | DM Sans and DM Mono |
 
@@ -97,7 +97,7 @@ Its photos, stored in the browser:
 
 Saving a walk copies it to Supabase, always as private, and then removes the local copy:
 
-- **`walks`**: `id`, `creator_name` (the optional username), `name`, `description`, `started_at`, `ended_at`, `duration`, `distance`, `photo_count`, `route`, `is_shared`, `uploaded`
+- **`walks`**: `id`, `creator_name` (the optional Instagram tag, or a username on older walks), `name`, `description`, `started_at`, `ended_at`, `duration`, `distance`, `photo_count`, `route`, `is_shared`, `uploaded`
 - **`photos`**: `id`, `walk_id`, `lat`, `lng`, `taken_at`, `bucket`, `storage_path`
 
 Who owns a walk is kept in a separate table that the app can't read. Photo files are redrawn before upload, which removes GPS position, phone model and other hidden details.

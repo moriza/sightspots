@@ -103,7 +103,7 @@ How it behaves:
 - The database checks the owner list on every request. Finding the page, or signing in with another account, gives no access.
 - It reaches shared walks, walks you hid, and walks nobody owns. It shows only a count of other people's private walks, because the app promises "Only you can see them".
 - Once you stop sharing a walk, its recorder can't share it again. The app tells them "This walk isn't shared yet. Check your connection and try again." You can share it again from the owner page.
-- Stop sharing removes the username from the walk, as it does in the app. Sharing it again doesn't bring the username back.
+- Stop sharing removes the Instagram tag (or old username) from the walk, as it does in the app. Sharing it again doesn't bring it back.
 - Delete removes the photo files (originals, smaller copies and thumbnails) and then the walk. It can't be undone.
 - You are signed out when the tab closes.
 

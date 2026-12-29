@@ -102,6 +102,12 @@ const make = (tag, props = {}, ...children) => {
   el.append(...children);
   return el;
 };
+// Same rule as walkTag in index.html: "@name", or a full 30 characters without the "@"
+const walkTag = name => {
+  const t = name.replace(/^@/, '').toLowerCase();
+  return (name.startsWith('@') || name.length === 30) && /^(?!\.)(?!.*\.\.)[a-z0-9._]{0,29}[a-z0-9_]$/.test(t) ? '@' + t : null;
+};
+const tagLink = tag => make('a', { href: `https://www.instagram.com/${tag.slice(1)}/`, target: '_blank', rel: 'noopener noreferrer', textContent: tag });
 const must = ({ data, error }) => { if (error) throw error; return data; };
 const OFFLINE = "Couldn't reach the server. Try again in a moment.";
 
@@ -189,7 +195,6 @@ function spotDetails(d) {
 }
 
 function placeCard(place) {
-  const tagLink = tag => make('a', { href: `https://www.instagram.com/${tag.slice(1)}/`, target: '_blank', rel: 'noopener noreferrer', textContent: tag });
   const title = `place added by ${place.posted_by}`;
   const el = make('article', { className: 'card' });
   const imgs = place.photos.map((_, i) => make('img', { alt: `Photo ${i + 1} of ${title}` }));
@@ -265,7 +270,7 @@ function card(walk) {
   el.append(make('div', {},
     make('h3', { textContent: title }),
     make('p', { className: 'muted', textContent: facts }),
-    make('p', { className: 'muted', textContent: walk.username ? `By ${walk.username}` : 'No username' })));
+    make('p', { className: 'muted' }, ...(walk.username ? ['By ', walkTag(walk.username) ? tagLink(walkTag(walk.username)) : `${walk.username} (old username)`] : ['No Instagram tag']))));
   if (walk.description) el.append(make('p', { textContent: walk.description }));
 
   if (n > 1) {

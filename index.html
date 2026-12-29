@@ -1384,7 +1384,7 @@
   .guide-choice input:focus-visible + span { outline: 2px solid var(--blue-dk); outline-offset: 2px; }
   .guide-form label.guide-check { display: flex; align-items: center; gap: 10px; min-height: 46px; margin: 0; font-size: 15px; cursor: pointer; }
   .guide-check input { width: 22px; height: 22px; accent-color: #111; }
-  .guide-form [aria-invalid="true"] { border-color: #B91C1C; }
+  .guide-form [aria-invalid="true"], .device-id-alias-input[aria-invalid="true"] { border-color: #B91C1C; }
   .guide-form .modal-btn-primary { width: 100%; }
   .guide-form .modal-btn-primary:disabled { background: #6B7280; }
   .guide-thumbs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
@@ -2034,11 +2034,13 @@
     <div class="device-id-sheet-overlay" id="device-id-overlay">
       <div class="device-id-sheet">
         <h3>Your Profile</h3>
-        <p>Your identity is hidden. If you pick a username, it shows on every walk you share, so people can tell they come from the same person.</p>
-        <label class="device-id-alias-label" for="device-id-alias-input">Username (optional)</label>
+        <p>Your identity is hidden unless you add your Instagram. It then shows on every walk you share, including the ones you already shared.</p>
+        <p id="old-name-note" hidden></p>
+        <label class="device-id-alias-label" for="device-id-alias-input">Your Instagram (optional)</label>
         <input class="device-id-alias-input" id="device-id-alias-input"
-               type="text" placeholder="Leave empty to stay hidden" maxlength="30" autocomplete="off">
-        <button class="device-id-alias-save-btn" id="device-id-alias-save-btn">Save username</button>
+               type="text" placeholder="@yourname" maxlength="80" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-describedby="device-id-error">
+        <p class="share-error" id="device-id-error" role="alert"></p>
+        <button class="device-id-alias-save-btn" id="device-id-alias-save-btn">Save Instagram</button>
         <div id="old-walks-area" hidden>
           <p id="old-walks-text">Recorded walks here before private saving was added?</p>
           <button class="device-id-alias-save-btn" id="old-walks-btn">Ask for my older walks</button>
@@ -2362,13 +2364,13 @@
     <div class="modal-sheet">
       <div class="modal-title" id="share-title">Share this walk?</div>
       <div class="share-points">
-        <p><strong>Your identity is hidden.</strong> Other people can't see who recorded this walk.</p>
+        <p id="share-who" aria-live="polite"></p>
         <p><strong>The whole route is public,</strong> including where it starts and ends. So are its name, description, photos, times and places.</p>
       </div>
-      <label class="device-id-alias-label" for="share-username-input">Username (optional)</label>
-      <input class="device-id-alias-input" id="share-username-input" type="text"
-             placeholder="Leave empty to stay hidden" maxlength="30" autocomplete="off">
-      <p class="share-hint">If you add one, people can tell which shared walks are yours.</p>
+      <label class="device-id-alias-label" for="share-tag-input">Your Instagram (optional)</label>
+      <input class="device-id-alias-input" id="share-tag-input" type="text"
+             placeholder="@yourname" maxlength="80" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-describedby="share-tag-hint">
+      <p class="share-hint" id="share-tag-hint">Leave it empty to share this walk without your name.</p>
       <p class="share-error" id="share-error" role="alert"></p>
       <div class="modal-actions">
         <button id="share-confirm-btn" class="modal-btn-primary">Share Walk</button>
@@ -2585,12 +2587,25 @@ function ensureIdentity() {
 // Older versions kept a device ID. It is only used to ask for older walks back.
 const OLD_DEVICE_ID = localStorage.getItem('device_id');
 
-// Public name, only if the person picked one. Older versions stored "Your name"
-// under another key without saying it was public, so that one is not reused.
-function getUsername() { return localStorage.getItem('public_username') || null; }
-function setUsername(name) {
-  if (name) localStorage.setItem('public_username', name);
-  else      localStorage.removeItem('public_username');
+// The person's Instagram tag, only if they added it for their walks. Add Spot suggests
+// it too, but a tag typed there stays there, because walks are hidden by default.
+const TAG_KEY       = 'instagram_tag';
+const GUIDE_TAG_KEY = 'guide_tag';
+const OLD_NAME_KEY  = 'public_username';   // a free-text username, from before Instagram tags
+function getTag() { return localStorage.getItem(TAG_KEY) || walkTag(getOldName()) || ''; }
+function setTag(tag) {
+  if (!tag) return localStorage.removeItem(TAG_KEY);
+  localStorage.setItem(TAG_KEY, tag);
+  localStorage.setItem(GUIDE_TAG_KEY, tag);
+}
+function getOldName() { return localStorage.getItem(OLD_NAME_KEY) || ''; }
+
+// Walks keep the tag in creator_name, which holds 30 characters. The longest Instagram
+// names need all 30, so those are kept without the "@". Any other name without "@" is
+// an old username: it is shown as it was typed and never treated as an Instagram tag.
+const tagForWalk = tag => (tag.length > 30 ? tag.slice(1) : tag) || null;
+function walkTag(name) {
+  return name && (name.startsWith('@') || name.length === 30) ? cleanTag(name) || null : null;
 }
 
 /* ════════════════════════════════════════════════════════════════
@@ -2900,9 +2915,9 @@ async function saveWaitingWalks() {
 window.addEventListener('online', () => saveWaitingWalks().catch(console.error));
 
 /* ─── Sharing ─────────────────────────────────────────────────── */
-async function publishWalk(walkId, username) {
+async function publishWalk(walkId, tag) {
   await saveWalkToServer(walkId);
-  await updateWalk(walkId, { is_shared: true, creator_name: username });
+  await updateWalk(walkId, { is_shared: true, creator_name: tagForWalk(tag) });
 }
 
 async function unshareWalk(walkId) {
@@ -3176,7 +3191,7 @@ async function renderHistory() {
     const count  = walk.photo_count || 0;
     const isOwn   = walk.isLocal || walk.isMine;
     const title   = walk.name || formatDate(walk.startTime);
-    const creator = isOwn ? 'You' : (walk.creatorName || 'Anonymous');
+    const creator = isOwn ? 'You' : (walkTag(walk.creatorName) || walk.creatorName || 'Anonymous');
     const sub     = walk.name ? `${formatDateShort(walk.startTime)} · ${creator}` : creator;
     const badge   = walk.isLocal
       ? `<span class="walk-local-badge">${savesInProgress.has(walk.id) ? 'Saving…' : walk.saveToServer ? 'Waiting to save' : 'On this phone'}</span>`
@@ -3580,12 +3595,22 @@ function goToHistory() {
 ════════════════════════════════════════════════════════════════ */
 function openShareSheet(walkId) {
   const overlay = document.getElementById('share-overlay');
-  const input   = document.getElementById('share-username-input');
+  const input   = document.getElementById('share-tag-input');
+  const who     = document.getElementById('share-who');
   const errorEl = document.getElementById('share-error');
   const confirm = document.getElementById('share-confirm-btn');
   const cancel  = document.getElementById('share-cancel-btn');
 
-  input.value = getUsername() || '';
+  const sayWho = () => {
+    const tag = cleanTag(input.value);
+    who.innerHTML = tag
+      ? `<strong>${escapeHtml(tag)} will be shown.</strong> Anyone can see that you recorded this walk.`
+      : "<strong>Your identity is hidden.</strong> Other people can't see who recorded this walk.";
+  };
+  input.value = getTag();
+  input.removeAttribute('aria-invalid');
+  input.oninput = () => { errorEl.textContent = ''; input.removeAttribute('aria-invalid'); sayWho(); };
+  sayWho();
   errorEl.textContent = '';
   confirm.textContent = 'Share Walk';
   confirm.disabled = cancel.disabled = input.disabled = false;
@@ -3596,13 +3621,15 @@ function openShareSheet(walkId) {
     cancel.onclick  = () => close(false);
     overlay.onclick = e => { if (e.target === overlay && !cancel.disabled) close(false); };
     confirm.onclick = async () => {
-      const username = input.value.trim() || null;
+      const tag = readTag(input, true);
+      if (tag === null) { errorEl.textContent = NOT_A_TAG; input.focus(); return; }
+      sayWho();
       confirm.textContent = 'Sharing…';
       confirm.disabled = cancel.disabled = input.disabled = true;
       errorEl.textContent = '';
       try {
-        await publishWalk(walkId, username);
-        setUsername(username);
+        await publishWalk(walkId, tag);
+        if (tag) setTag(tag);              // left empty, it only hides this walk
         close(true);
       } catch (err) {
         console.error('Share failed:', err);
@@ -3853,11 +3880,12 @@ function renderShareArea(walk) {
     return;
   }
 
+  const shownAs = walk.creatorName ? `Shows ${walkTag(walk.creatorName) || walk.creatorName}` : 'Your identity is hidden';
   shareArea.innerHTML = `
     <div class="detail-share-row">
       <div>
         <span class="detail-share-label">This walk is public</span>
-        <span class="detail-share-sub">Anyone can see it</span>
+        <span class="detail-share-sub">${escapeHtml(shownAs)}</span>
       </div>
       <button class="detail-unshare-btn" id="detail-unshare-btn">Stop sharing</button>
     </div>`;
@@ -4986,32 +5014,43 @@ document.getElementById('start-walk-btn').addEventListener('click', startWalk);
   const aliasInput = document.getElementById('device-id-alias-input');
   const saveBtn    = document.getElementById('device-id-alias-save-btn');
 
+  const errorEl    = document.getElementById('device-id-error');
+  const oldNote    = document.getElementById('old-name-note');
+
+  aliasInput.addEventListener('input', () => { errorEl.textContent = ''; aliasInput.removeAttribute('aria-invalid'); });
   btn.addEventListener('click', () => {
-    aliasInput.value = getUsername() || '';
+    aliasInput.value = getTag();
+    aliasInput.removeAttribute('aria-invalid');
+    errorEl.textContent = '';
+    oldNote.hidden = !getOldName() || !!walkTag(getOldName());
+    oldNote.textContent = `Walks you shared before can still show your old username, ${getOldName()}. Save your Instagram to replace it, or save this empty to remove it.`;
     document.getElementById('old-walks-area').hidden = !OLD_DEVICE_ID;
     overlay.classList.add('open');
   });
 
   saveBtn.addEventListener('click', async () => {
-    const name = aliasInput.value.trim() || null;
+    const tag = readTag(aliasInput, true);
+    if (tag === null) { errorEl.textContent = NOT_A_TAG; aliasInput.focus(); return; }
     saveBtn.disabled = true;
     try {
       // Keep walks that are already shared in step with the new choice
       if (await currentUserId()) {
-        const { error } = await sb.from('walks').update({ creator_name: name }).eq('is_shared', true);
+        const { error } = await sb.from('walks').update({ creator_name: tagForWalk(tag) }).eq('is_shared', true);
         if (error) throw error;
       }
-      setUsername(name);
+      setTag(tag);
+      localStorage.removeItem(OLD_NAME_KEY);
+      oldNote.hidden = true;
       saveBtn.textContent = '✓ Saved!';
       saveBtn.classList.add('saved');
       renderHistory(); // refresh cards
     } catch(err) {
-      console.error('Username update failed:', err);
+      console.error('Instagram update failed:', err);
       saveBtn.textContent = 'Not saved. Try again';
     }
     saveBtn.disabled = false;
     setTimeout(() => {
-      saveBtn.textContent = 'Save username';
+      saveBtn.textContent = 'Save Instagram';
       saveBtn.classList.remove('saved');
     }, 2000);
   });
@@ -5065,7 +5104,6 @@ document.getElementById('geo-retry-btn').addEventListener('click', () => {
 ════════════════════════════════════════════════════════════════ */
 const GUIDE_BUCKET     = 'guide-photos';
 const GUIDE_MAX_PHOTOS = 8;
-const GUIDE_TAG_KEY    = 'guide_tag';
 const GUIDE_START      = [[40.7205, -73.9900], 14];   // Lower East Side, until there is something to show
 const GUIDE_SAID = {
   'slow-down': "That's a lot in one hour. Wait a while, then try again.",
@@ -5367,7 +5405,7 @@ function readExif(v, tiff, facts) {
 guideEl('guide-add-btn').addEventListener('click', () => {
   guideDraft = { id: crypto.randomUUID(), photos: [], sentBefore: false };
   guideEl('guide-form').reset();
-  guideEl('guide-tag').value = localStorage.getItem(GUIDE_TAG_KEY) || '';
+  guideEl('guide-tag').value = localStorage.getItem(GUIDE_TAG_KEY) || getTag();
   guideEl('guide-error').textContent = '';
   guideEl('guide-photo-hint').textContent = `Up to ${GUIDE_MAX_PHOTOS}. Each one keeps the date it was taken.`;
   heroUp(true);                                              // back to the whole map afterwards
@@ -5446,9 +5484,11 @@ guideEl('guide-files').addEventListener('change', async e => {
   else if (draft.photos.length) guideEl('guide-pin-hint').textContent = "The photo doesn't say where it was taken. Use your location if you're still there, or tap the map.";
 });
 
-function readTag(input) {
+const NOT_A_TAG = "That isn't an Instagram name. It should look like @modomatic.";
+/* The tag in a field, or null if it has to be fixed first. An optional field may be left empty. */
+function readTag(input, optional = false) {
   const tag = cleanTag(input.value);
-  const bad = !tag;
+  const bad = optional ? tag === null : !tag;
   input.setAttribute('aria-invalid', String(bad));
   if (!bad) input.value = tag;
   return bad ? null : tag;
