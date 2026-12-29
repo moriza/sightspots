@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>SightSpots: owner</title>
+<link rel="icon" href="public/favicon-32x32.png">
+<!-- Exact version with a fingerprint: this page can delete walks, so it must not load a changed file -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"
+        integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p" crossorigin="anonymous"></script>
+<style>
+  :root { --blue-dk:#2563EB; --red:#B91C1C; --text:#1F2937; --text-md:#4B5563; --bg:#F5F5F3; --card:#FFFFFF; --border:#D1D5DB; }
+  * { box-sizing: border-box; margin: 0; }
+  [hidden] { display: none !important; }
+  body { max-width: 1100px; margin: 0 auto; padding: 20px 16px 48px; background: var(--bg); color: var(--text); font: 16px/1.45 'DM Sans', system-ui, sans-serif; }
+  h1 { font-size: 22px; } h2 { font-size: 18px; margin: 28px 0 4px; }
+  .muted { color: var(--text-md); font-size: 14px; }
+  button, input { font: inherit; min-height: 44px; padding: 8px 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); color: var(--text); }
+  button { cursor: pointer; font-weight: 600; } button:disabled { opacity: .55; cursor: default; }
+  button.go { background: var(--blue-dk); border-color: transparent; color: #fff; }
+  button.delete { color: var(--red); } button.armed { background: var(--red); border-color: transparent; color: #fff; }
+  :focus-visible { outline: 2px solid var(--blue-dk); outline-offset: 2px; }
+  #login { display: grid; gap: 8px; max-width: 340px; margin-top: 20px; }
+  #msg { min-height: 1.5em; margin: 12px 0; font-weight: 600; }
+  .bar, .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; margin-top: 12px; align-items: start; }
+  .card { display: flex; flex-direction: column; gap: 10px; padding: 12px; border-radius: 12px; background: var(--card); border: 1px solid var(--border); overflow-wrap: anywhere; }
+  .card h3 { font-size: 16px; }
+  .cover, .none { width: 100%; height: 180px; border-radius: 8px; background: #E5E7EB; }
+  .cover { display: block; object-fit: cover; } .none { display: grid; place-items: center; }
+  .card .actions { margin-top: auto; } .actions button { flex: 1 1 auto; }
+  .tabs { display: flex; gap: 8px; margin: 14px 0; } .tabs button[aria-current] { background: var(--text); border-color: transparent; color: #fff; }
+  .tag { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 13px; font-weight: 600; background: #DBEAFE; color: #1E40AF; margin-right: 6px; }
+  .tag.alert { background: #FEE2E2; color: #991B1B; } .card a { color: var(--blue-dk); }
+  summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; font-size: 14px; }
+  .photos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+  .photos img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 4px; background: #E5E7EB; display: block; }
+</style>
+</head>
+<body>
+  <h1>SightSpots owner</h1>
+  <p class="muted">Changes here reach everyone straight away.</p>
+
+  <form id="login" hidden>
+    <label for="email">Owner email</label>
+    <input id="email" type="email" autocomplete="username" required>
+    <label for="pw">Password</label>
+    <input id="pw" type="password" autocomplete="current-password" required>
+    <button class="go">Sign in</button>
+  </form>
+
+  <p id="msg" role="status"></p>
+
+  <main id="main" hidden>
+    <div class="bar"><button id="refresh">Refresh</button><button id="logout">Sign out</button></div>
+    <nav class="tabs" aria-label="What to manage">
+      <button type="button" id="walksTab" aria-current="page">Walks</button>
+      <button type="button" id="guideTab">Guide</button>
+    </nav>
+
+    <section id="guidePart" hidden>
+      <p id="guideOff" class="muted" hidden>The guide isn't set up on the server yet.</p>
+      <div id="guideOn">
+        <div class="bar"><button type="button" id="pause"></button><button type="button" id="seen">Mark all as seen</button></div>
+        <h2 id="reportedH"></h2>
+        <p class="muted">People said something is wrong. The place stays up until you remove it.</p>
+        <div id="reported" class="grid"></div>
+        <h2 id="newH"></h2>
+        <p class="muted">Added since you last marked everything as seen.</p>
+        <div id="new" class="grid"></div>
+        <h2 id="liveH"></h2>
+        <div id="live" class="grid"></div>
+        <h2 id="goneH"></h2>
+        <p class="muted">Only you can see these: places you removed, and uploads that stopped halfway.</p>
+        <div id="gone" class="grid"></div>
+      </div>
+    </section>
+
+    <section id="walksPart">
+    <h2 id="sharedH"></h2>
+    <p class="muted">Anyone can see these.</p>
+    <div id="shared" class="grid"></div>
+    <h2 id="hiddenH"></h2>
+    <p class="muted">Walks you stopped sharing, and older walks that belong to nobody.</p>
+    <div id="hidden" class="grid"></div>
+    <p id="private" class="muted" style="margin-top:28px"></p>
+    </section>
+  </main>
+
+<script>
+const BUCKETS = ['walk-photos', 'sightspots-photos'];
+// Its own sign-in, apart from the walks identity the app keeps on this phone.
+// It ends when the tab closes.
+const sb = supabase.createClient('https://youftofragbqwhbayury.supabase.co', 'sb_publishable_0AejEjbj0TAKyMMPZPyUIQ_4Rx79O4O', {
+  auth: { storageKey: 'sightspots-owner', storage: sessionStorage, detectSessionInUrl: false }
+});
+const $ = id => document.getElementById(id);
+const say = text => { $('msg').textContent = text; };
+const make = (tag, props = {}, ...children) => {
+  const el = Object.assign(document.createElement(tag), props);
+  el.append(...children);
+  return el;
+};
+// Same rule as walkTag in index.html: "@name", or a full 30 characters without the "@"
+const walkTag = name => {
+  const t = name.replace(/^@/, '').toLowerCase();
+  return (name.startsWith('@') || name.length === 30) && /^(?!\.)(?!.*\.\.)[a-z0-9._]{0,29}[a-z0-9_]$/.test(t) ? '@' + t : null;
+};
+const tagLink = tag => make('a', { href: `https://www.instagram.com/${tag.slice(1)}/`, target: '_blank', rel: 'noopener noreferrer', textContent: tag });
+const must = ({ data, error }) => { if (error) throw error; return data; };
+const OFFLINE = "Couldn't reach the server. Try again in a moment.";
+
+function showLogin(text = '') {
+  $('main').hidden = true;
+  $('login').hidden = false;
+  $('shared').replaceChildren();
+  $('hidden').replaceChildren();
+  for (const id of ['reported', 'new', 'live', 'gone']) $(id).replaceChildren();
+  say(text);
+}
+
+/* ── List ─────────────────────────────────────────────────────── */
+async function load() {
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) return showLogin();
+  const { data, error } = await sb.rpc('owner_list_walks');
+  if (error) {
+    if (error.code === '42501') {
+      await sb.auth.signOut({ scope: 'local' });
+      return showLogin("That account isn't the owner of this site.");
+    }
+    if (error.code === 'PGRST202') return showLogin("The server isn't set up for this page yet.");
+    return say(OFFLINE);
+  }
+  $('login').hidden = true;
+  $('main').hidden = false;
+  const shared = data.walks.filter(w => w.is_shared), hidden = data.walks.filter(w => !w.is_shared);
+  $('sharedH').textContent = `Shared (${shared.length})`;
+  $('hiddenH').textContent = `Not shared (${hidden.length})`;
+  $('shared').replaceChildren(...shared.map(card));
+  $('hidden').replaceChildren(...hidden.map(card));
+  const n = data.private_count;
+  $('private').textContent = n ? `${n} private ${n === 1 ? 'walk isn\'t' : 'walks aren\'t'} shown, because only the person who recorded a private walk can see it.` : '';
+  await loadGuide();
+}
+
+/* ── Guide ────────────────────────────────────────────────────── */
+const GUIDE = 'guide-photos';
+const REASONS = { 'gone': "it's gone", 'wrong-place': 'wrong place on the map', 'not-street-art': "it isn't street art", 'please-remove': 'it should be taken down' };
+let guide = null;
+
+function showPart(part) {
+  for (const name of ['walks', 'guide']) {
+    $(`${name}Part`).hidden = name !== part;
+    if (name === part) $(`${name}Tab`).setAttribute('aria-current', 'page');
+    else $(`${name}Tab`).removeAttribute('aria-current');
+  }
+}
+$('walksTab').onclick = () => showPart('walks');
+$('guideTab').onclick = () => showPart('guide');
+
+async function loadGuide() {
+  const { data, error } = await sb.rpc('owner_guide_list');
+  const missing = !!error && error.code === 'PGRST202';
+  $('guideOff').hidden = !missing;
+  $('guideOn').hidden = missing;
+  if (missing) return;
+  if (error) return say(OFFLINE);
+  guide = data;
+  const live = data.places.filter(p => p.status === 'live');
+  const isReported = p => Object.keys(p.reports).length > 0;
+  const groups = {
+    reported: live.filter(isReported),
+    new:      live.filter(p => p.is_new && !isReported(p)),
+    live:     live.filter(p => !p.is_new && !isReported(p)),
+    gone:     data.places.filter(p => p.status !== 'live')
+  };
+  const titles = { reported: 'Reported', new: 'New', live: 'In the guide', gone: 'Not in the guide' };
+  for (const [id, places] of Object.entries(groups)) {
+    $(`${id}H`).textContent = `${titles[id]} (${places.length})`;
+    $(id).replaceChildren(...places.map(placeCard));
+  }
+  const attention = groups.reported.length + groups.new.length;
+  $('guideTab').textContent = attention ? `Guide (${attention})` : 'Guide';
+  $('pause').textContent = data.paused ? 'Allow new places' : 'Pause new places';
+  $('seen').disabled = !data.places.some(p => p.is_new);
+}
+
+// Room, surface, paste time and ladder in words.
+function spotDetails(d) {
+  if (!d) return '';
+  return [d.room.length && `room for ${d.room.join(', ')}`, d.surface && `${d.surface} surface`,
+    d.paste_time && `paste by ${d.paste_time}`, d.needs_ladder && 'needs a ladder'].filter(Boolean).join(' · ');
+}
+
+function placeCard(place) {
+  const title = `place added by ${place.posted_by}`;
+  const el = make('article', { className: 'card' });
+  const imgs = place.photos.map((_, i) => make('img', { alt: `Photo ${i + 1} of ${title}` }));
+  imgs[0].className = 'cover';
+  el.append(imgs[0]);
+  if (imgs.length > 1) el.append(make('div', { className: 'photos' }, ...imgs.slice(1)));
+  const paths = place.photos.map(id => `${place.id}/${id}-thumb.jpg`);
+  sb.storage.from(GUIDE).createSignedUrls(paths, 3600).then(({ data }) => {
+    for (const l of data || []) if (l.signedUrl) imgs[paths.indexOf(l.path)].src = l.signedUrl;
+  });
+
+  const labels = make('p');
+  if (place.is_new) labels.append(make('span', { className: 'tag', textContent: 'New' }));
+  if (place.status === 'draft') labels.append(make('span', { className: 'tag', textContent: 'Upload not finished' }));
+  for (const [reason, n] of Object.entries(place.reports)) {
+    labels.append(make('span', { className: 'tag alert', textContent: `${n} said ${REASONS[reason] || reason}` }));
+  }
+  el.append(labels, make('div', {},
+    make('h3', {}, 'Added by ', tagLink(place.posted_by)),
+    ...(place.artist ? [make('p', { className: 'muted' }, 'Art by ', tagLink(place.artist))] : []),
+    ...(spotDetails(place.details) ? [make('p', { textContent: `Private: ${spotDetails(place.details)}` })] : []),
+    make('p', { className: 'muted', textContent: new Date(place.created_at).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) }),
+    make('a', { href: `https://www.openstreetmap.org/?mlat=${place.lat}&mlon=${place.lng}#map=18/${place.lat}/${place.lng}`, target: '_blank', rel: 'noopener noreferrer', textContent: 'See it on a map' })));
+  if (place.note) el.append(make('p', { textContent: place.note }));
+
+  const call = (name, args) => async () => { must(await sb.rpc(name, args)); };
+  const actions = place.status === 'live'
+    ? [action('Remove', title, call('owner_guide_set_live', { place: place.id, live: false }), 'Removed from the guide.')]
+    : [...(place.status === 'removed' ? [action('Put back', title, call('owner_guide_set_live', { place: place.id, live: true }), 'Back in the guide.')] : []),
+       action('Delete for good', title, () => deletePlace(place.id), 'Deleted for good.', true)];
+  if (place.status === 'live' && Object.keys(place.reports).length) {
+    actions.push(action('Keep it', title, call('owner_guide_clear_reports', { place: place.id }), 'Kept. Its reports are cleared.'));
+  }
+  el.append(make('div', { className: 'actions' }, ...actions));
+  return el;
+}
+
+async function deletePlace(id) {
+  must(await sb.rpc('owner_guide_set_live', { place: id, live: false }));
+  await deleteFolder(GUIDE, id);
+  must(await sb.rpc('owner_guide_delete', { place: id }));
+}
+
+$('pause').onclick = async () => {
+  const pause = !guide.paused;
+  const { error } = await sb.rpc('owner_guide_pause', { pause });
+  await loadGuide();
+  say(error ? "That didn't work. Try again." : pause ? 'New places are paused.' : 'New places are allowed.');
+};
+$('seen').onclick = async () => {
+  const newest = guide.places.filter(p => p.is_new).map(p => p.created_at).sort((a, b) => new Date(a) - new Date(b)).pop();
+  const { error } = await sb.rpc('owner_guide_seen', { up_to: newest });
+  await loadGuide();
+  say(error ? "That didn't work. Try again." : 'Marked as seen.');
+};
+
+function card(walk) {
+  const title = walk.name || 'Walk without a name';
+  const facts = [
+    new Date(walk.started_at).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }),
+    `${(Number(walk.distance || 0) * 0.621371).toFixed(1)} mi`,
+    `${Math.round((walk.duration || 0) / 60)} min`
+  ].join(' · ');
+  const n = walk.photos.length;
+
+  const el = make('article', { className: 'card' });
+  if (n) {
+    const cover = make('img', { className: 'cover', alt: `First photo of ${title}` });
+    showPhotos([cover], walk.photos.slice(0, 1));
+    el.append(cover);
+  } else el.append(make('div', { className: 'none muted', textContent: 'No photos' }));
+
+  el.append(make('div', {},
+    make('h3', { textContent: title }),
+    make('p', { className: 'muted', textContent: facts }),
+    make('p', { className: 'muted' }, ...(walk.username ? ['By ', walkTag(walk.username) ? tagLink(walkTag(walk.username)) : `${walk.username} (old username)`] : ['No Instagram tag']))));
+  if (walk.description) el.append(make('p', { textContent: walk.description }));
+
+  if (n > 1) {
+    const box = make('div', { className: 'photos' });
+    const more = make('details', {}, make('summary', { textContent: `See all ${n} photos` }), box);
+    more.addEventListener('toggle', () => {
+      if (!more.open || box.childElementCount) return;
+      const imgs = walk.photos.map((_, i) => make('img', { alt: `Photo ${i + 1} of ${n}` }));
+      box.append(...imgs);
+      showPhotos(imgs, walk.photos);
+    });
+    el.append(more);
+  }
+
+  el.append(make('div', { className: 'actions' },
+    walk.is_shared
+      ? action('Stop sharing', title, () => setShared(walk.id, false), `Stopped sharing “${title}”.`)
+      : action('Share', title, () => setShared(walk.id, true), `“${title}” is shared again.`),
+    action('Delete', title, () => deleteWalk(walk.id), `Deleted “${title}”.`, true)));
+  return el;
+}
+
+// Small versions where they exist, the full photo where they don't
+async function showPhotos(imgs, photos) {
+  const thumb = p => p.path.replace(/\.[^./]+$/, '') + '-thumb.jpg';
+  const links = new Map();
+  const ask = async (bucket, paths) => {
+    if (!paths.length) return;
+    const { data } = await sb.storage.from(bucket).createSignedUrls(paths, 3600);
+    for (const l of data || []) if (l.signedUrl) links.set(`${bucket}/${l.path}`, l.signedUrl);
+  };
+  await Promise.all([
+    ask(BUCKETS[0], [...photos.map(thumb), ...photos.filter(p => p.bucket === BUCKETS[0]).map(p => p.path)]),
+    ask(BUCKETS[1], photos.filter(p => p.bucket === BUCKETS[1]).map(p => p.path))
+  ]);
+  photos.forEach((p, i) => {
+    const url = links.get(`${BUCKETS[0]}/${thumb(p)}`) || links.get(`${p.bucket}/${p.path}`);
+    if (url) imgs[i].src = url;
+  });
+}
+
+/* ── Actions ──────────────────────────────────────────────────── */
+function action(label, title, run, done, askTwice = false) {
+  const button = make('button', { type: 'button', textContent: label, className: askTwice ? 'delete' : '' });
+  button.setAttribute('aria-label', `${label}: ${title}`);
+  let timer;
+  const disarm = () => {
+    clearTimeout(timer); timer = null;
+    button.classList.remove('armed');
+    button.textContent = label;
+    button.setAttribute('aria-label', `${label}: ${title}`);
+  };
+  button.onclick = async () => {
+    if (askTwice && !timer) {
+      button.classList.add('armed');
+      button.textContent = "Tap again: this can't be undone";
+      button.setAttribute('aria-label', `Tap again to delete ${title}. This can't be undone.`);
+      timer = setTimeout(disarm, 4000);
+      return;
+    }
+    if (askTwice) disarm();
+    const buttons = button.parentElement.querySelectorAll('button');
+    buttons.forEach(b => { b.disabled = true; });
+    say('Working…');
+    let result = done;
+    try { await run(); }
+    catch (err) {
+      console.error(label, err);
+      result = askTwice
+        ? `“${title}” isn't fully deleted. Try Delete again.`
+        : "That didn't work. Try again.";
+    }
+    await load();
+    // load() may have sent us back to the sign-in form with its own message
+    if (!$('main').hidden) say(result);
+    buttons.forEach(b => { b.disabled = false; });
+  };
+  return button;
+}
+
+async function setShared(id, shared) {
+  must(await sb.rpc('owner_set_shared', { walk: id, shared }));
+}
+
+// Out of public view first, then the photo files, then the walk. If it stops
+// halfway the walk stays in the list, hidden, and Delete can be tried again.
+async function deleteWalk(id) {
+  await setShared(id, false);
+  for (const bucket of BUCKETS) await deleteFolder(bucket, id);
+  must(await sb.rpc('owner_delete_walk', { walk: id }));
+}
+
+// Everything in the folder: originals, smaller copies and thumbnails
+async function deleteFolder(bucket, id) {
+  const files = sb.storage.from(bucket);
+  for (;;) {
+    const found = must(await files.list(id, { limit: 100 }));
+    if (!found.length) break;
+    const gone = must(await files.remove(found.map(f => `${id}/${f.name}`)));
+    if (!gone.length) throw new Error('Photo files could not be deleted');
+  }
+}
+
+/* ── Sign in and out ──────────────────────────────────────────── */
+$('login').onsubmit = async e => {
+  e.preventDefault();
+  const button = $('login').querySelector('button');
+  button.disabled = true;
+  const { error } = await sb.auth.signInWithPassword({ email: $('email').value.trim(), password: $('pw').value });
+  button.disabled = false;
+  $('pw').value = '';
+  if (!error) { say(''); return load(); }
+  say(error.status === 429 ? 'Too many tries. Wait a while and try again.'
+    : error.status === 400 ? "That email or password isn't right."
+    : OFFLINE);
+};
+$('logout').onclick = async () => { await sb.auth.signOut({ scope: 'local' }); showLogin('Signed out.'); };
+$('refresh').onclick = () => { say(''); load(); };
+load();
+</script>
+</body>
+</html>
