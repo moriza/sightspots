@@ -1293,6 +1293,15 @@
     width: 100%; padding: 12px 14px; border: 1px solid #9CA3AF; border-radius: 10px; font: 16px var(--font); color: var(--text); background: #fff;
   }
   .guide-form label { display: block; font-size: 14px; font-weight: 600; margin: 12px 0 6px; }
+  .guide-choice { display: flex; flex-wrap: wrap; gap: 8px; border: 0; margin-bottom: 14px; }
+  .guide-choice legend { font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+  .guide-form .guide-choice label { position: relative; flex: 1; margin: 0; }
+  .guide-choice input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+  .guide-choice span { display: grid; place-items: center; min-height: 46px; border: 1px solid #9CA3AF; border-radius: 10px; background: #fff; font-size: 15px; }
+  .guide-choice input:checked + span { background: #111; border-color: #111; color: #fff; }
+  .guide-choice input:focus-visible + span { outline: 2px solid var(--blue-dk); outline-offset: 2px; }
+  .guide-form label.guide-check { display: flex; align-items: center; gap: 10px; min-height: 46px; margin: 0; font-size: 15px; cursor: pointer; }
+  .guide-check input { width: 22px; height: 22px; accent-color: #111; }
   .guide-form [aria-invalid="true"] { border-color: #B91C1C; }
   .guide-form .modal-btn-primary { width: 100%; }
   .guide-form .modal-btn-primary:disabled { background: #6B7280; }
@@ -1985,7 +1994,7 @@
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1F2937" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>
       </button>
     </div>
-    <button type="button" class="guide-add-btn" id="guide-add-btn">Add street art</button>
+    <button type="button" class="guide-add-btn" id="guide-add-btn">Add Spot</button>
   </div>
 
   <!-- ══════════════════════════════════════
@@ -1996,7 +2005,7 @@
       <button type="button" class="back-btn" id="guide-add-back" aria-label="Back to the guide">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M15 5l-7 7 7 7" stroke="#1F2937" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </button>
-      <h2>Add street art</h2>
+      <h2>Add Spot</h2>
     </div>
     <form class="guide-form" id="guide-form" novalidate>
       <section>
@@ -2016,12 +2025,30 @@
         <label for="guide-tag">Your Instagram</label>
         <input type="text" id="guide-tag" placeholder="@yourname" maxlength="80" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-describedby="guide-tag-hint">
         <p class="hint" id="guide-tag-hint">Shown as "Added by". Use your own.</p>
-        <label for="guide-artist">Artist's Instagram (optional)</label>
-        <input type="text" id="guide-artist" placeholder="@artist, if you know" maxlength="80" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
-        <label for="guide-note">Note (optional)</label>
+        <label for="guide-note">Note on location (optional)</label>
         <textarea id="guide-note" rows="2" maxlength="300" placeholder="Such as: around the corner, behind the gate"></textarea>
       </section>
-      <p class="hint">Everyone can see the photos, their dates, the place on the map and your Instagram name.</p>
+      <section id="guide-details" hidden>
+        <fieldset class="guide-choice">
+          <legend>Room for</legend>
+          <label><input type="checkbox" name="room" value="sticker"><span>Sticker</span></label>
+          <label><input type="checkbox" name="room" value="paste"><span>Paste</span></label>
+          <label><input type="checkbox" name="room" value="spray"><span>Spray</span></label>
+        </fieldset>
+        <fieldset class="guide-choice">
+          <legend>Surface</legend>
+          <label><input type="radio" name="surface" value="rough"><span>Rough</span></label>
+          <label><input type="radio" name="surface" value="smooth"><span>Smooth</span></label>
+        </fieldset>
+        <fieldset class="guide-choice">
+          <legend>Paste time</legend>
+          <label><input type="radio" name="paste_time" value="night"><span>Night</span></label>
+          <label><input type="radio" name="paste_time" value="day"><span>Day</span></label>
+        </fieldset>
+        <label class="guide-check"><input type="checkbox" id="guide-ladder"> Need ladder</label>
+        <p class="hint">Room, surface, paste time and ladder are private. Only you and the person who runs SightSpot can see them.</p>
+      </section>
+      <p class="hint">Everyone can see the photos, their dates, the place on the map, your note and your Instagram name.</p>
       <p class="share-error" id="guide-error" role="alert"></p>
       <button class="modal-btn-primary" id="guide-share-btn">Share with everyone</button>
     </form>
@@ -4874,7 +4901,7 @@ document.getElementById('geo-retry-btn').addEventListener('click', () => {
 
 /* ════════════════════════════════════════════════════════════════
    GUIDE
-   Street art anyone can see and add. The rules are in database/04-guide.sql.
+   Street art anyone can see and add. The rules are in database/04-guide.sql and 05-spot-details.sql.
 ════════════════════════════════════════════════════════════════ */
 const GUIDE_BUCKET     = 'guide-photos';
 const GUIDE_MAX_PHOTOS = 8;
@@ -4953,9 +4980,10 @@ async function loadGuide() {
     return guideSay(guideWhy(err));
   }
   guideOpen = data.open;
+  guideEl('guide-details').hidden = !data.takes_details;     // needs database/05-spot-details.sql
   guideEl('guide-add-btn').disabled = !guideOpen;
-  guideEl('guide-add-btn').textContent = guideOpen ? 'Add street art' : 'Not taking new places right now';
-  guideSay(data.places.length ? '' : 'Nothing here yet. Be the first to add street art.');
+  guideEl('guide-add-btn').textContent = guideOpen ? 'Add Spot' : 'Not taking new places right now';
+  guideSay(data.places.length ? '' : 'Nothing here yet. Be the first to add a spot.');
 
   const covers = data.places.map(p => `${p.id}/${p.photos[0].id}-thumb.jpg`);
   const linkTo = covers.length ? await getPhotoLinks(GUIDE_BUCKET, covers) : () => null;
@@ -4998,6 +5026,13 @@ guideEl('guide-locate').addEventListener('click', async () => {
   }
 });
 
+// Room, surface, paste time and ladder in words. The server leaves them out for everyone who may not see them.
+function spotDetails(d) {
+  if (!d) return '';
+  return [d.room.length && `room for ${d.room.join(', ')}`, d.surface && `${d.surface} surface`,
+    d.paste_time && `paste by ${d.paste_time}`, d.needs_ladder && 'needs a ladder'].filter(Boolean).join(' · ');
+}
+
 /* ─── One place ───────────────────────────────────────────────── */
 async function openGuidePlace(place) {
   const card = guideEl('guide-card'), overlay = guideEl('guide-place-overlay');
@@ -5012,10 +5047,11 @@ async function openGuidePlace(place) {
 
   card.replaceChildren(
     guideMake('div', { className: 'guide-photos' }, ...photos),
-    guideMake('h2', { id: 'guide-place-title' }, ...(place.artist ? ['By ', tagLink(place.artist)] : ['Artist not known'])),
-    guideMake('p', {}, 'Added by ', tagLink(place.posted_by)),
+    guideMake('h2', { id: 'guide-place-title' }, 'Added by ', tagLink(place.posted_by)),
+    ...(place.artist ? [guideMake('p', {}, 'Art by ', tagLink(place.artist))] : []),
     guideMake('p', { textContent: `Photo${place.photos.length > 1 ? 's' : ''} taken ${days.join(' and ')}` }),
     ...(place.note ? [guideMake('p', { className: 'guide-note', textContent: place.note })] : []),
+    ...(spotDetails(place.details) ? [guideMake('p', { textContent: `Only you see this: ${spotDetails(place.details)}` })] : []),
     status,
     guideMake('div', { className: 'guide-actions' },
       guideMake('a', { href: `https://www.google.com/maps/dir/?api=1&destination=${place.lat},${place.lng}`, target: '_blank', rel: 'noopener noreferrer', textContent: 'Directions' }),
@@ -5239,9 +5275,9 @@ guideEl('guide-files').addEventListener('change', async e => {
   else if (draft.photos.length) guideEl('guide-pin-hint').textContent = "The photo doesn't say where it was taken. Use your location if you're still there, or tap the map.";
 });
 
-function readTag(input, required) {
+function readTag(input) {
   const tag = cleanTag(input.value);
-  const bad = tag === null || (required && !tag);
+  const bad = !tag;
   input.setAttribute('aria-invalid', String(bad));
   if (!bad) input.value = tag;
   return bad ? null : tag;
@@ -5252,11 +5288,10 @@ guideEl('guide-form').addEventListener('submit', async e => {
   const draft = guideDraft, error = guideEl('guide-error'), button = guideEl('guide-share-btn');
   const stop = (text, field) => { error.textContent = text; if (field) field.focus(); };
   if (button.disabled) return;
-  const tag = readTag(guideEl('guide-tag'), true), artist = readTag(guideEl('guide-artist'), false);
+  const tag = readTag(guideEl('guide-tag')), chosen = new FormData(e.target);
   if (!draft.photos.length) return stop('Add at least one photo.');
   if (!guidePin) return stop('Show where it is on the map.');
   if (tag === null) return stop('Add your Instagram name, such as @modomatic.', guideEl('guide-tag'));
-  if (artist === null) return stop("The artist's Instagram name doesn't look right.", guideEl('guide-artist'));
 
   error.textContent = '';
   button.disabled = guideEl('guide-add-back').disabled = guideEl('guide-files').disabled = true;
@@ -5265,7 +5300,8 @@ guideEl('guide-form').addEventListener('submit', async e => {
     await ensureIdentity();
     const at = guidePin.getLatLng().wrap();
     await guideCall('guide_add', { place: {
-      id: draft.id, lat: at.lat, lng: at.lng, posted_by: tag, artist, note: guideEl('guide-note').value.trim(),
+      id: draft.id, lat: at.lat, lng: at.lng, posted_by: tag, note: guideEl('guide-note').value.trim(),
+      room: chosen.getAll('room'), surface: chosen.get('surface'), paste_time: chosen.get('paste_time'), needs_ladder: guideEl('guide-ladder').checked,
       photos: draft.photos.map(p => ({ id: p.id, taken_at: p.takenAt.toISOString() }))
     } });
     draft.sentBefore = true;

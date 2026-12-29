@@ -181,6 +181,13 @@ async function loadGuide() {
   $('seen').disabled = !data.places.some(p => p.is_new);
 }
 
+// Room, surface, paste time and ladder in words.
+function spotDetails(d) {
+  if (!d) return '';
+  return [d.room.length && `room for ${d.room.join(', ')}`, d.surface && `${d.surface} surface`,
+    d.paste_time && `paste by ${d.paste_time}`, d.needs_ladder && 'needs a ladder'].filter(Boolean).join(' · ');
+}
+
 function placeCard(place) {
   const tagLink = tag => make('a', { href: `https://www.instagram.com/${tag.slice(1)}/`, target: '_blank', rel: 'noopener noreferrer', textContent: tag });
   const title = `place added by ${place.posted_by}`;
@@ -202,7 +209,8 @@ function placeCard(place) {
   }
   el.append(labels, make('div', {},
     make('h3', {}, 'Added by ', tagLink(place.posted_by)),
-    make('p', { className: 'muted' }, ...(place.artist ? ['Art by ', tagLink(place.artist)] : ['Artist not known'])),
+    ...(place.artist ? [make('p', { className: 'muted' }, 'Art by ', tagLink(place.artist))] : []),
+    ...(spotDetails(place.details) ? [make('p', { textContent: `Private: ${spotDetails(place.details)}` })] : []),
     make('p', { className: 'muted', textContent: new Date(place.created_at).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) }),
     make('a', { href: `https://www.openstreetmap.org/?mlat=${place.lat}&mlon=${place.lng}#map=18/${place.lat}/${place.lng}`, target: '_blank', rel: 'noopener noreferrer', textContent: 'See it on a map' })));
   if (place.note) el.append(make('p', { textContent: place.note }));

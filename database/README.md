@@ -126,6 +126,8 @@ How it behaves:
 - **Remove** hides a place and its photos. Its poster can't bring it back. **Delete for good** can't be undone.
 - Photos are cleaned of hidden data on the phone before they are sent. The server checks only that they are declared as JPEG and are under 3 MB.
 
+Then run `05-spot-details.sql`. It adds room (sticker, paste, spray), surface, paste time and ladder to a spot. The app shows those fields only once it has run. The database gives them back only to the phone that added the spot and to the site owner. The app before this version keeps working with it.
+
 `undo-04.sql` removes the guide and everything in it.
 
 ## Limits
