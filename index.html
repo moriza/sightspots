@@ -1265,6 +1265,88 @@
   }
   .guide-add-btn:disabled { background: #4B5563; }
 
+  /* ─── Hero bars ───────────────────────────────────────────────────
+     Walks: the bar is the top of the scrolling list, so it slides up under the tabs.
+     Guide: it lies over the map and slides up as soon as the map is used.
+     The drawing without its animations is the finished picture: that is what stays
+     when the loops end, and what people who asked for less motion get. */
+  .walk-scroll { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  .walk-scroll .walk-list-wrap { overflow: visible; }
+  .hero { --hero-h: 150px; position: relative; height: var(--hero-h); overflow: hidden; color: #16130F; }
+  .hero-walks { background: #FFCF24; }
+  .hero-guide { background: #D92B20; color: #fff; }
+  .hero p { position: relative; padding: 12px 20px 0; font-size: clamp(14px, 4.8vw, 22px); line-height: 1.2; font-weight: 700; letter-spacing: -0.02em; }
+  .hero-art { position: absolute; left: 0; bottom: 0; width: 100%; height: 108px; }
+  .hero-guide .hero-art { height: 108px; }
+  @media (min-width: 900px) { .hero p { padding-left: 48px; } }     /* in line with the logo */
+  .guide-map-wrap { overflow: hidden; }
+  #guide-hero { position: absolute; z-index: 1100; inset: 0 0 auto; touch-action: none; cursor: pointer; transition: transform .45s cubic-bezier(.5,0,.2,1), visibility 0s; }
+  .guide-map-wrap .leaflet-top, .guide-notice { transform: translateY(150px); transition: transform .45s cubic-bezier(.5,0,.2,1); }
+  .hero-up #guide-hero { transform: translateY(-100%); visibility: hidden; transition-delay: 0s, .45s; }
+  .hero-up .leaflet-top, .hero-up .guide-notice { transform: none; }
+  .hero-up #guide-hero * { animation-play-state: paused !important; }
+
+  .hw-pin1 { transform: translate(-434px, 92px); } .hw-pin2 { transform: translate(-274px, 92px); } .hw-pin3 { transform: translate(-114px, 92px); }
+  .hw-flash, .hw-frame, .hg-roller, .hg-mist { opacity: 0; }
+  .hw-leg { transform-origin: 0 60px; transform: rotate(-24deg); } .hw-leg-b { transform: rotate(24deg); } .hw-shin { transform-origin: 0 75px; }
+  .hg-can { transform: translate(66px, 44px); }
+  .hg-eye { transform-origin: 0 41px; }
+  .hg-stroke, .hg-drip { stroke-dasharray: 100 200; }
+  @media (prefers-reduced-motion: reduce) { #guide-hero, .guide-map-wrap .leaflet-top, .guide-notice { transition: none; } }
+  @media (prefers-reduced-motion: no-preference) {
+    .hw-wall  { animation: hw-wall 4.8s linear 5; }
+    .hw-route { animation: hw-wall 4.8s linear 5; }
+    .hw-leg   { animation: hw-leg .8s ease-in-out 30; }
+    .hw-shin  { animation: hw-shin .8s ease-in-out 30; }
+    .hw-leg-b, .hw-leg-b .hw-shin { animation-delay: -.4s; }
+    .hw-body  { animation: hw-bob .4s ease-in-out 60; }
+    .hw-flash { transform-box: fill-box; transform-origin: center; animation: hw-flash 1.6s 15; }
+    .hw-frame { transform-box: fill-box; transform-origin: center; animation: hw-frame 1.6s 15; }
+    .hw-pin   { animation: hw-pin 4.8s linear 5; }
+    .hw-drop  { animation: hw-drop 4.8s 5; }
+    .hw-pin2, .hw-pin2 .hw-drop { animation-delay: -3.2s; }
+    .hw-pin3, .hw-pin3 .hw-drop { animation-delay: -1.6s; }
+
+    .hg-can    { animation: hg-can 7s linear 4; }
+    .hg-shake  { animation: hg-shake 7s linear 4; }
+    .hg-mist   { animation: hg-mist 7s linear 4; }
+    .hg-stroke { animation: hg-stroke 7s linear 4; }
+    .hg-drip   { animation: hg-drip 7s ease-out 4; }
+    .hg-eye    { animation: hg-eye 7s 4; }
+    .hg-slap   { transform-box: fill-box; transform-origin: center; animation: hg-slap1 7s 4; }
+    .hg-slap2  { animation-name: hg-slap2; } .hg-slap3 { animation-name: hg-slap3; }
+    .hg-roller { animation: hg-roller 7s linear 4; }
+  }
+  @keyframes hw-wall  { to { transform: translateX(-480px); } }
+  @keyframes hw-leg   { 0%, 100% { transform: rotate(-32deg); } 50% { transform: rotate(30deg); } }
+  @keyframes hw-shin  { 0%, 45%, 100% { transform: rotate(4deg); } 72% { transform: rotate(58deg); } }
+  @keyframes hw-bob   { 0%, 100% { transform: translateY(2px); } 50% { transform: translateY(-2px); } }
+  @keyframes hw-flash { 0%, 44% { opacity: 0; transform: scale(.2); } 50% { opacity: 1; transform: scale(1.25) rotate(20deg); } 62%, 100% { opacity: 0; transform: scale(1.5) rotate(40deg); } }
+  @keyframes hw-frame { 0%, 34% { opacity: 0; transform: scale(1.35); } 46%, 56% { opacity: 1; transform: scale(1); } 64%, 100% { opacity: 0; transform: scale(.9); } }
+  @keyframes hw-pin   { 0% { transform: translate(46px, 92px); } 100% { transform: translate(-434px, 92px); } }
+  @keyframes hw-drop  { 0%, 16.6% { transform: translateY(-46px) scale(0); } 20% { transform: translateY(-20px) scale(1.2); } 23% { transform: scale(1.25, .75); } 26%, 100% { transform: none; } }
+
+  @keyframes hg-can {
+    0% { transform: translate(420px, -10px); } 5%, 9% { transform: translate(60px, 20px); }
+    12% { transform: translate(-48px, 6px); }
+    19% { transform: translate(108px, 20px); }
+    26% { transform: translate(-48px, 34px); }
+    33% { transform: translate(108px, 48px); }
+    40% { transform: translate(-48px, 62px); }
+    47% { transform: translate(108px, 76px); }
+    54% { transform: translate(-48px, 90px); }
+    60% { transform: translate(66px, 44px); } 82% { transform: translate(66px, 44px); } 88%, 100% { transform: translate(420px, -10px); }
+  }
+  @keyframes hg-shake { 0%, 5%, 9.5%, 100% { transform: none; } 6%, 8% { transform: translateY(-9px) rotate(-14deg); } 7%, 9% { transform: translateY(7px) rotate(12deg); } }
+  @keyframes hg-mist { 0%, 11.9% { opacity: 0; } 12%, 54% { opacity: .75; } 54.1%, 100% { opacity: 0; } }
+  @keyframes hg-stroke { 0%, 12% { stroke-dashoffset: 101; } 54%, 100% { stroke-dashoffset: 0; } }
+  @keyframes hg-drip { 0%, 52% { stroke-dashoffset: 101; opacity: 0; } 53% { opacity: 1; stroke-dashoffset: 100; } 68%, 100% { stroke-dashoffset: 0; opacity: 1; } }
+  @keyframes hg-eye { 0%, 55% { transform: scale(0); } 58%, 70% { transform: scale(1); } 71.5% { transform: scaleY(.1); } 73%, 100% { transform: scale(1); } }
+  @keyframes hg-slap1 { 0%, 57% { opacity: 0; transform: scale(1.9) rotate(14deg); } 60% { opacity: 1; transform: scale(.92); } 62%, 100% { opacity: 1; transform: none; } }
+  @keyframes hg-slap2 { 0%, 62% { opacity: 0; transform: scale(1.9) rotate(-30deg); } 65% { opacity: 1; transform: scale(.9); } 67%, 100% { opacity: 1; transform: none; } }
+  @keyframes hg-slap3 { 0%, 66% { opacity: 0; transform: scale(1.9) rotate(20deg); } 69% { opacity: 1; transform: scale(.9); } 71%, 100% { opacity: 1; transform: none; } }
+  @keyframes hg-roller { 0%, 87.9% { opacity: 0; transform: translateX(-240px); } 88% { opacity: 1; transform: translateX(-240px); } 99.9% { opacity: 1; transform: translateX(700px); } 100% { opacity: 0; transform: translateX(700px); } }
+
   #guide-place-overlay { z-index: 150; }
   .guide-card { max-height: 88dvh; overflow-y: auto; padding: 14px 20px calc(20px + var(--sab)); }
   .guide-photos { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -20px 12px; padding: 0 20px; }
@@ -1970,8 +2052,54 @@
       Start Walk
     </button>
 
-    <div class="walk-list-wrap" id="walk-list-wrap">
-      <!-- populated by JS -->
+    <div class="walk-scroll">
+      <div class="hero hero-walks">
+        <p>Record your street art findings</p>
+        <svg class="hero-art" aria-hidden="true" focusable="false">
+          <defs>
+            <!-- One stretch of wall: three pieces, 160 apart, so one passes the phone every 1.6s -->
+            <g id="hero-wall">
+              <path d="M14 14h30v11h-30zM46 14h30v11h-30zM30 27h30v11h-30zM176 52h30v11h-30zM208 52h30v11h-30zM192 65h30v11h-30zM330 10h30v11h-30zM362 10h30v11h-30zM346 23h30v11h-30zM420 60h30v11h-30zM452 60h30v11h-30zM436 73h30v11h-30z" fill="none" stroke="#E0A800" stroke-width="2"/>
+              <g transform="translate(106 46) rotate(-5)">
+                <path d="M-23-29h46v58h-46z" fill="#fff"/><path d="M-23-29h46v58h-46z" fill="none" stroke="#16130F" stroke-width="2"/>
+                <circle cy="-3" r="17" fill="#2B59FF"/><path d="M-13-4q13-13 26 0q-13 13-26 0z" fill="#fff"/><circle cy="-4" r="5" fill="#16130F"/>
+                <path d="M-14 21h28" stroke="#16130F" stroke-width="4"/>
+              </g>
+              <g transform="translate(266 48)" stroke-linejoin="round" stroke-linecap="round">
+                <path d="M-34 20c-12-8-8-24 4-26c-2-18 22-24 30-10c10-14 34-4 28 12c14 4 12 22 0 25z" fill="#FF5C9A" stroke="#16130F" stroke-width="4"/>
+                <path d="M-18 21v12M4 21v18M20 21v8" stroke="#FF5C9A" stroke-width="5"/>
+                <path d="M-20 2l8 10l8-12M4 6a7 7 0 1 0 14 0a7 7 0 1 0-14 0" fill="none" stroke="#fff" stroke-width="5"/>
+              </g>
+              <g transform="translate(426 44)">
+                <circle cx="-9" cy="6" r="20" fill="#E5281F" stroke="#fff" stroke-width="4"/><path d="M-18 8q9 11 18 0M-15-1v1M-3-1v1" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+                <path d="M18-26l5 11l12 1l-9 8l3 12l-11-6l-11 6l3-12l-9-8l12-1z" fill="#12B886" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>
+              </g>
+            </g>
+          </defs>
+          <svg x="50%" overflow="visible">
+            <g class="hw-wall"><g transform="translate(42)"><use href="#hero-wall" x="-1440"/><use href="#hero-wall" x="-960"/><use href="#hero-wall" x="-480"/><use href="#hero-wall"/><use href="#hero-wall" x="480"/><use href="#hero-wall" x="960"/><use href="#hero-wall" x="1440"/></g></g>
+            <path d="M-3000 92h6000v40h-6000z" fill="#16130F"/>
+            <path class="hw-route" d="M-1500 101h3000" stroke="#fff" stroke-width="3" stroke-dasharray="14 18"/>
+            <g class="hw-pin hw-pin1"><path class="hw-drop" d="M0 0c-3-7-11-11-11-20a11 11 0 1 1 22 0c0 9-8 13-11 20zM0-25a5 5 0 1 0 0 10a5 5 0 1 0 0-10z" fill="#E5281F" stroke="#16130F" stroke-width="2" fill-rule="evenodd"/></g><g class="hw-pin hw-pin2"><path class="hw-drop" d="M0 0c-3-7-11-11-11-20a11 11 0 1 1 22 0c0 9-8 13-11 20zM0-25a5 5 0 1 0 0 10a5 5 0 1 0 0-10z" fill="#E5281F" stroke="#16130F" stroke-width="2" fill-rule="evenodd"/></g><g class="hw-pin hw-pin3"><path class="hw-drop" d="M0 0c-3-7-11-11-11-20a11 11 0 1 1 22 0c0 9-8 13-11 20zM0-25a5 5 0 1 0 0 10a5 5 0 1 0 0-10z" fill="#E5281F" stroke="#16130F" stroke-width="2" fill-rule="evenodd"/></g>
+            <g fill="none" stroke="#16130F" stroke-linecap="round" stroke-linejoin="round">
+              <g class="hw-leg hw-leg-b"><path d="M0 60v15" stroke-width="8"/><g class="hw-shin"><path d="M0 75v14" stroke-width="7"/><path d="M0 89h7" stroke="#fff" stroke-width="6"/></g></g>
+              <g class="hw-leg"><path d="M0 60v15" stroke-width="8"/><g class="hw-shin"><path d="M0 75v14" stroke-width="7"/><path d="M0 89h7" stroke="#fff" stroke-width="6"/></g></g>
+              <g class="hw-body">
+                <path d="M-14 38v15" stroke="#E5281F" stroke-width="11"/>
+                <path d="M0 37v21" stroke="#2B59FF" stroke-width="17"/>
+                <circle cx="2" cy="18" r="9" fill="#8A4B2A" stroke="none"/><path d="M-8 17a10 10 0 0 1 20 0h7" fill="#16130F" stroke-width="3"/>
+                <path d="M1 37l11 7l10-8" stroke="#2B59FF" stroke-width="6"/><circle cx="22" cy="36" r="3.4" fill="#8A4B2A" stroke="none"/>
+                <rect x="21" y="25" width="6" height="15" rx="1.5" fill="#16130F" stroke="#fff" stroke-width="1.5"/>
+              </g>
+            </g>
+            <g transform="translate(32 31)"><g class="hw-flash"><path d="M0-17l4 12l12-5l-7 10l12 5l-13 2l3 13l-10-8l-8 10l1-13l-13-2l11-6l-7-11l12 5z" fill="#fff"/></g></g>
+            <path class="hw-frame" d="M30 24v-14h14M92 10h14v14M106 70v14h-14M44 84h-14v-14" fill="none" stroke="#16130F" stroke-width="4"/>
+          </svg>
+        </svg>
+      </div>
+      <div class="walk-list-wrap" id="walk-list-wrap">
+        <!-- populated by JS -->
+      </div>
     </div>
   </div>
 
@@ -1987,7 +2115,39 @@
       <button type="button" data-home="walks">Walks</button>
       <button type="button" data-home="guide" aria-current="page">Street art guide</button>
     </nav>
-    <div class="guide-map-wrap">
+    <div class="guide-map-wrap" id="guide-map-wrap">
+    <div class="hero hero-guide" id="guide-hero">
+      <p>Share a street art spot you discover</p>
+      <svg class="hero-art" aria-hidden="true" focusable="false">
+        <defs>
+          <mask id="hero-sprayed" maskUnits="userSpaceOnUse" x="-110" y="-20" width="220" height="150"><path class="hg-stroke" pathLength="100" d="M-78 6L78 20L-78 34L78 48L-78 62L78 76L-78 90" fill="none" stroke="#fff" stroke-width="25" stroke-linecap="round" stroke-linejoin="round"/></mask>
+          <g id="hero-joints"><path d="M18 1v14M54 1v14M90 1v14M126 1v14M162 1v14M198 1v14M234 1v14M0 15v14M36 15v14M72 15v14M108 15v14M144 15v14M180 15v14M216 15v14M18 29v14M54 29v14M90 29v14M126 29v14M162 29v14M198 29v14M234 29v14M0 43v14M36 43v14M72 43v14M108 43v14M144 43v14M180 43v14M216 43v14M18 57v14M54 57v14M90 57v14M126 57v14M162 57v14M198 57v14M234 57v14M0 71v14M36 71v14M72 71v14M108 71v14M144 71v14M180 71v14M216 71v14M18 85v14M54 85v14M90 85v14M126 85v14M162 85v14M198 85v14M234 85v14M0 99v14M36 99v14M72 99v14M108 99v14M144 99v14M180 99v14M216 99v14"/></g>
+        </defs>
+        <svg x="50%" overflow="visible">
+          <g class="hg-art">
+            <g mask="url(#hero-sprayed)">
+              <path d="M-70 60c-14-22 4-44 22-40c8-22 40-24 50-8c18-12 48 0 46 20c22 4 26 34 6 42c-8 20-34 20-44 10c-18 14-40 8-46-4c-14 6-30-4-34-20z" fill="#2B59FF"/>
+              <path d="M-62 30l10 6M58 14l-9 9M66 68l-12-3M-50 80l9-8" stroke="#FFCF24" stroke-width="6" stroke-linecap="round"/>
+              <path d="M0 96c-8-19-31-30-31-55a31 31 0 1 1 62 0c0 25-23 36-31 55z" fill="#FFCF24" stroke="#16130F" stroke-width="5" stroke-linejoin="round"/>
+              <path d="M-21 41q21-23 42 0q-21 23-42 0z" fill="#fff" stroke="#16130F" stroke-width="4" stroke-linejoin="round"/>
+            </g>
+            <g class="hg-eye"><circle cy="41" r="8" fill="#16130F"/><circle cx="3" cy="38" r="2.5" fill="#fff"/></g>
+            <g stroke-width="5" stroke-linecap="round"><path class="hg-drip" d="M-52 70v22" stroke="#2B59FF"/><path class="hg-drip" d="M46 78v20" stroke="#2B59FF"/><path class="hg-drip" d="M-14 74v20" stroke="#FFCF24"/></g>
+            <g transform="translate(-130 50)"><g class="hg-slap hg-slap1"><g transform="rotate(-6)"><path d="M-22-32h44v64h-44z" fill="#fff"/><path d="M-13-6a13 13 0 0 1 26 0v14h-26z" fill="#16130F"/><path d="M-7-4h4M4-4h4" stroke="#fff" stroke-width="4"/><path d="M-15 19h30M-15 25h18" stroke="#E5281F" stroke-width="3"/></g></g></g>
+            <g transform="translate(120 30)"><g class="hg-slap hg-slap2"><path d="M0-20l6 13l14 1l-11 9l4 14l-13-8l-13 8l4-14l-11-9l14-1z" fill="#12B886" stroke="#fff" stroke-width="4" stroke-linejoin="round"/></g></g>
+            <g transform="translate(150 72)"><g class="hg-slap hg-slap3"><g transform="rotate(8)"><rect x="-24" y="-12" width="48" height="24" rx="5" fill="#fff"/><path d="M-15 3q5-12 9 0t9-2t11-3" fill="none" stroke="#FF5C9A" stroke-width="5" stroke-linecap="round"/></g></g></g>
+          </g>
+          <g class="hg-roller"><path d="M-900-20h900v160h-900z" fill="#D92B20"/></g>
+          <g fill="none" stroke="#16130F" stroke-width="1.5" opacity=".2"><path d="M-3000 1h6000M-3000 15h6000M-3000 29h6000M-3000 43h6000M-3000 57h6000M-3000 71h6000M-3000 85h6000M-3000 99h6000"/><use href="#hero-joints" x="-1440"/><use href="#hero-joints" x="-1224"/><use href="#hero-joints" x="-1008"/><use href="#hero-joints" x="-792"/><use href="#hero-joints" x="-576"/><use href="#hero-joints" x="-360"/><use href="#hero-joints" x="-144"/><use href="#hero-joints" x="72"/><use href="#hero-joints" x="288"/><use href="#hero-joints" x="504"/><use href="#hero-joints" x="720"/><use href="#hero-joints" x="936"/><use href="#hero-joints" x="1152"/><use href="#hero-joints" x="1368"/></g>
+          <g class="hg-roller"><path d="M4 50h14v44" fill="none" stroke="#16130F" stroke-width="5"/><rect x="-10" y="4" width="20" height="88" rx="6" fill="#F4F0EA" stroke="#16130F" stroke-width="3"/></g>
+          <g class="hg-can"><g class="hg-shake">
+            <path class="hg-mist" d="M-4-1L-30-15V13z" fill="#FFCF24" opacity=".75"/>
+            <path d="M0-4h9v7h-9z" fill="#fff" stroke="#16130F" stroke-width="2.5"/><path d="M-4 13q1-9 9-9t9 9z" fill="#C9CED6" stroke="#16130F" stroke-width="2.5"/>
+            <rect x="-6" y="13" width="22" height="44" rx="3" fill="#FFCF24" stroke="#16130F" stroke-width="2.5"/><path d="M-6 26h22v14h-22z" fill="#16130F"/><circle cx="5" cy="33" r="4" fill="#fff"/>
+          </g></g>
+        </svg>
+      </svg>
+    </div>
       <div id="guide-map"></div>
       <p class="guide-notice" id="guide-notice" role="status" hidden></p>
       <button type="button" class="guide-locate" id="guide-locate" aria-label="Show where I am">
@@ -4970,6 +5130,15 @@ async function openGuide() {
   await loadGuide();
 }
 
+/* The hero bar slides up at the first tap, drag, pinch, scroll or key on the map or the bar itself, and stays up until the tab is tapped again. */
+const heroUp = up => guideEl('guide-map-wrap').classList.toggle('hero-up', up);
+for (const type of ['click', 'wheel', 'touchmove', 'pointermove', 'keydown']) {
+  guideEl('guide-map-wrap').addEventListener(type, e => {
+    if (type === 'pointermove' && !e.buttons) return;      // the mouse is only passing over
+    if (e.key !== 'Tab') heroUp(true);
+  }, { passive: true, capture: true });
+}
+
 async function loadGuide() {
   let data;
   try { data = await guideCall('guide_list'); }
@@ -4999,7 +5168,8 @@ async function loadGuide() {
     return marker;
   });
   if (guideMarkers.length && !guideMap.moved) {
-    guideMap.fitBounds(L.featureGroup(guideMarkers).getBounds(), { padding: [50, 50], maxZoom: 16, animate: false });
+    guideMap.fitBounds(L.featureGroup(guideMarkers).getBounds(), {
+      paddingTopLeft: [50, guideEl('guide-map-wrap').classList.contains('hero-up') ? 50 : 200], paddingBottomRight: [50, 50], maxZoom: 16, animate: false });
   }
 }
 
@@ -5200,6 +5370,7 @@ guideEl('guide-add-btn').addEventListener('click', () => {
   guideEl('guide-tag').value = localStorage.getItem(GUIDE_TAG_KEY) || '';
   guideEl('guide-error').textContent = '';
   guideEl('guide-photo-hint').textContent = `Up to ${GUIDE_MAX_PHOTOS}. Each one keeps the date it was taken.`;
+  heroUp(true);                                              // back to the whole map afterwards
   showScreen('screen-guide-add');
   guideEl('guide-form').scrollTop = 0;
   if (guidePinMap) guidePinMap.remove();
@@ -5337,7 +5508,7 @@ guideEl('guide-add-back').addEventListener('click', leaveGuideForm);
 guideEl('guide-form').addEventListener('input', () => { guideEl('guide-error').textContent = ''; });
 
 document.querySelectorAll('.home-tabs button').forEach(button => button.addEventListener('click', () => {
-  if (button.dataset.home === 'guide') openGuide();
+  if (button.dataset.home === 'guide') { heroUp(false); openGuide(); }
   else { showScreen('screen-history'); renderHistory(); }
 }));
 
