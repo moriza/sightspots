@@ -1385,6 +1385,10 @@
   .guide-form label.guide-check { display: flex; align-items: center; gap: 10px; min-height: 46px; margin: 0; font-size: 15px; cursor: pointer; }
   .guide-check input { width: 22px; height: 22px; accent-color: #111; }
   .guide-form [aria-invalid="true"], .device-id-alias-input[aria-invalid="true"] { border-color: #B91C1C; }
+  /* The "@" is already there, so people type only the name */
+  .tag-field { position: relative; margin-bottom: 6px; }
+  .tag-field::before { content: "@"; content: "@" / ""; position: absolute; left: 14px; top: 0; bottom: 0; display: grid; place-items: center; font: 16px var(--font); color: var(--text-md); pointer-events: none; }
+  .tag-field input[type="text"] { display: block; margin: 0; padding-left: 33px; font-size: 16px; }
   .guide-form .modal-btn-primary { width: 100%; }
   .guide-form .modal-btn-primary:disabled { background: #6B7280; }
   .guide-thumbs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
@@ -2037,8 +2041,8 @@
         <p>Your identity is hidden unless you add your Instagram. It then shows on every walk you share, including the ones you already shared.</p>
         <p id="old-name-note" hidden></p>
         <label class="device-id-alias-label" for="device-id-alias-input">Your Instagram (optional)</label>
-        <input class="device-id-alias-input" id="device-id-alias-input"
-               type="text" placeholder="@yourname" maxlength="80" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-describedby="device-id-error">
+        <div class="tag-field"><input class="device-id-alias-input" id="device-id-alias-input"
+               type="text" placeholder="yourname" maxlength="80" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-describedby="device-id-error"></div>
         <p class="share-error" id="device-id-error" role="alert"></p>
         <button class="device-id-alias-save-btn" id="device-id-alias-save-btn">Save Instagram</button>
         <div id="old-walks-area" hidden>
@@ -2185,7 +2189,7 @@
       </section>
       <section>
         <label for="guide-tag">Your Instagram</label>
-        <input type="text" id="guide-tag" placeholder="@yourname" maxlength="80" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-describedby="guide-tag-hint">
+        <div class="tag-field"><input type="text" id="guide-tag" placeholder="yourname" maxlength="80" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-describedby="guide-tag-hint"></div>
         <p class="hint" id="guide-tag-hint">Shown as "Added by". Use your own.</p>
         <label for="guide-note">Note on location (optional)</label>
         <textarea id="guide-note" rows="2" maxlength="300" placeholder="Such as: around the corner, behind the gate"></textarea>
@@ -2368,8 +2372,8 @@
         <p><strong>The whole route is public,</strong> including where it starts and ends. So are its name, description, photos, times and places.</p>
       </div>
       <label class="device-id-alias-label" for="share-tag-input">Your Instagram (optional)</label>
-      <input class="device-id-alias-input" id="share-tag-input" type="text"
-             placeholder="@yourname" maxlength="80" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-describedby="share-tag-hint">
+      <div class="tag-field"><input class="device-id-alias-input" id="share-tag-input" type="text"
+             placeholder="yourname" maxlength="80" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-describedby="share-tag-hint"></div>
       <p class="share-hint" id="share-tag-hint">Leave it empty to share this walk without your name.</p>
       <p class="share-error" id="share-error" role="alert"></p>
       <div class="modal-actions">
@@ -3607,7 +3611,7 @@ function openShareSheet(walkId) {
       ? `<strong>${escapeHtml(tag)} will be shown.</strong> Anyone can see that you recorded this walk.`
       : "<strong>Your identity is hidden.</strong> Other people can't see who recorded this walk.";
   };
-  input.value = getTag();
+  input.value = getTag().slice(1);
   input.removeAttribute('aria-invalid');
   input.oninput = () => { errorEl.textContent = ''; input.removeAttribute('aria-invalid'); sayWho(); };
   sayWho();
@@ -5019,7 +5023,7 @@ document.getElementById('start-walk-btn').addEventListener('click', startWalk);
 
   aliasInput.addEventListener('input', () => { errorEl.textContent = ''; aliasInput.removeAttribute('aria-invalid'); });
   btn.addEventListener('click', () => {
-    aliasInput.value = getTag();
+    aliasInput.value = getTag().slice(1);
     aliasInput.removeAttribute('aria-invalid');
     errorEl.textContent = '';
     oldNote.hidden = !getOldName() || !!walkTag(getOldName());
@@ -5405,7 +5409,7 @@ function readExif(v, tiff, facts) {
 guideEl('guide-add-btn').addEventListener('click', () => {
   guideDraft = { id: crypto.randomUUID(), photos: [], sentBefore: false };
   guideEl('guide-form').reset();
-  guideEl('guide-tag').value = localStorage.getItem(GUIDE_TAG_KEY) || getTag();
+  guideEl('guide-tag').value = (localStorage.getItem(GUIDE_TAG_KEY) || getTag()).slice(1);
   guideEl('guide-error').textContent = '';
   guideEl('guide-photo-hint').textContent = `Up to ${GUIDE_MAX_PHOTOS}. Each one keeps the date it was taken.`;
   heroUp(true);                                              // back to the whole map afterwards
@@ -5484,13 +5488,16 @@ guideEl('guide-files').addEventListener('change', async e => {
   else if (draft.photos.length) guideEl('guide-pin-hint').textContent = "The photo doesn't say where it was taken. Use your location if you're still there, or tap the map.";
 });
 
-const NOT_A_TAG = "That isn't an Instagram name. It should look like @modomatic.";
+document.querySelectorAll('.tag-field input').forEach(input => input.addEventListener('input', () => {
+  if (input.value.startsWith('@')) input.value = input.value.replace(/^@+/, '');
+}));
+const NOT_A_TAG = "That isn't an Instagram name. It should look like modomatic.";
 /* The tag in a field, or null if it has to be fixed first. An optional field may be left empty. */
 function readTag(input, optional = false) {
   const tag = cleanTag(input.value);
   const bad = optional ? tag === null : !tag;
   input.setAttribute('aria-invalid', String(bad));
-  if (!bad) input.value = tag;
+  if (!bad) input.value = tag.slice(1);
   return bad ? null : tag;
 }
 
@@ -5502,7 +5509,7 @@ guideEl('guide-form').addEventListener('submit', async e => {
   const tag = readTag(guideEl('guide-tag')), chosen = new FormData(e.target);
   if (!draft.photos.length) return stop('Add at least one photo.');
   if (!guidePin) return stop('Show where it is on the map.');
-  if (tag === null) return stop('Add your Instagram name, such as @modomatic.', guideEl('guide-tag'));
+  if (tag === null) return stop('Add your Instagram name, such as modomatic.', guideEl('guide-tag'));
 
   error.textContent = '';
   button.disabled = guideEl('guide-add-back').disabled = guideEl('guide-files').disabled = true;
